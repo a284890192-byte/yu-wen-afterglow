@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>《余温》AFTERGLOW · 真 3D 低多边形街区原型 v3</title>
+<title>《余温》AFTERGLOW · 真 3D 街区原型 v4（搜索 + 背包）</title>
 <style>
   :root{
     --bg:#0f1113; --panel:rgba(20,23,26,0.92); --panel-solid:#181c1f; --line:#2c3338;
@@ -15,14 +15,14 @@
   canvas#view{display:block;width:100%;height:100%;cursor:crosshair}
 
   .hud{position:fixed;inset:0;pointer-events:none;z-index:10}
-  .hud button{pointer-events:auto}
+  .hud button,.hud .slot{pointer-events:auto}
 
-  .top-left{position:absolute;top:12px;left:12px;width:288px;background:var(--panel);border:1px solid var(--line);padding:11px 13px;backdrop-filter:blur(6px)}
+  .top-left{position:absolute;top:12px;left:12px;width:282px;background:var(--panel);border:1px solid var(--line);padding:11px 13px;backdrop-filter:blur(6px)}
   .eyebrow{font-size:10px;letter-spacing:.22em;color:var(--cyan);text-transform:uppercase}
   .title-row{display:flex;align-items:baseline;justify-content:space-between;margin-top:2px}
   .title-row h1{font-size:17px;letter-spacing:.08em}
   .title-row span{font-size:11px;color:var(--amber)}
-  .anim-pill{margin-top:7px;display:flex;gap:5px;flex-wrap:wrap}
+  .anim-pill{margin-top:7px;display:flex;gap:4px;flex-wrap:wrap}
   .anim-tag{font-size:10px;padding:2px 6px;border:1px solid var(--line);color:var(--muted);background:#121518}
   .anim-tag.on{border-color:var(--cyan);color:var(--cyan);background:rgba(94,199,214,.14)}
   .obj-box{margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.5}
@@ -45,10 +45,18 @@
 
   .quick-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
   .qbtn{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:5px 9px;font-size:11px;cursor:pointer;transition:.15s}
-  .qbtn:hover{border-color:var(--cyan);color:var(--text)}
+  .qbtn:hover{border-color:var(--amber);color:var(--text)}
 
-  .bottom-left{position:absolute;bottom:12px;left:12px;width:240px;background:var(--panel);border:1px solid var(--line);padding:10px 12px;backdrop-filter:blur(6px)}
-  .stat-row{display:grid;grid-template-columns:52px 1fr 32px;align-items:center;gap:8px;margin-bottom:5px;font-size:11px;color:var(--muted)}
+  /* Timed Search Progress Bar */
+  .search-hud{position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);width:240px;background:var(--panel);border:1px solid var(--amber);padding:10px 12px;display:none;text-align:center}
+  .search-hud.show{display:block}
+  .search-title{font-size:12px;color:var(--amber);margin-bottom:6px}
+  .search-bar{height:8px;background:#0c0e10;border:1px solid var(--line);overflow:hidden}
+  .search-fill{height:100%;background:var(--amber);width:0%}
+  .search-tip{font-size:10px;color:var(--muted);margin-top:5px}
+
+  .bottom-left{position:absolute;bottom:12px;left:12px;width:236px;background:var(--panel);border:1px solid var(--line);padding:10px 12px;backdrop-filter:blur(6px)}
+  .stat-row{display:grid;grid-template-columns:50px 1fr 32px;align-items:center;gap:8px;margin-bottom:5px;font-size:11px;color:var(--muted)}
   .stat-row:last-child{margin-bottom:0}
   .bar{height:7px;background:#0c0e10;border:1px solid #262c30;overflow:hidden}
   .fill{height:100%;transition:width .2s}
@@ -60,10 +68,17 @@
   .mut-tag.show{display:block}
 
   .bottom-center{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
-  .stance-bar{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:5px 12px;font-size:11px;color:var(--muted)}
+  .stance-bar{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:4px 12px;font-size:11px;color:var(--muted)}
   .stance-bar b{color:var(--text)}
+  .hotbar{display:flex;gap:5px}
+  .slot{width:50px;height:50px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;cursor:pointer;transition:.15s}
+  .slot:hover{border-color:var(--amber)}
+  .slot .key{position:absolute;top:2px;left:4px;font-size:9px;color:var(--dim)}
+  .slot .cnt{position:absolute;bottom:2px;right:4px;font-size:10px;color:var(--amber);font-weight:700}
+  .slot .ico{font-size:18px;line-height:1}
+  .slot .lbl{font-size:9px;color:var(--muted);margin-top:2px;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-  .bottom-right{position:absolute;bottom:12px;right:12px;width:295px;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+  .bottom-right{position:absolute;bottom:12px;right:12px;width:290px;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
   .feed{width:100%;max-height:115px;overflow:hidden;display:flex;flex-direction:column;gap:4px}
   .feed-msg{background:rgba(15,17,19,.86);border-left:2px solid var(--line);padding:5px 9px;font-size:11px;color:var(--muted);line-height:1.4}
   .feed-msg.amber{border-color:var(--amber);color:var(--text)}
@@ -72,13 +87,45 @@
   .controls-hint{background:var(--panel);border:1px solid var(--line);padding:6px 9px;font-size:10px;color:var(--dim);line-height:1.6;width:100%}
   .controls-hint kbd{background:#23282c;border:1px solid #394147;color:var(--text);padding:0 4px;border-radius:2px;font-family:monospace}
 
+  /* Modals */
   .modal-backdrop{position:fixed;inset:0;background:rgba(8,10,12,.84);display:none;align-items:center;justify-content:center;z-index:30;backdrop-filter:blur(4px)}
   .modal-backdrop.open{display:flex}
-  .modal{background:var(--panel-solid);border:1px solid var(--line);width:min(680px,92vw);max-height:88vh;overflow:auto}
+  .modal{background:var(--panel-solid);border:1px solid var(--line);width:min(720px,94vw);max-height:88vh;overflow:auto}
   .modal-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
   .modal-head h2{font-size:15px;letter-spacing:.08em;color:var(--amber)}
   .modal-close{background:none;border:1px solid var(--line);color:var(--muted);padding:4px 10px;cursor:pointer;font-size:12px}
+  .modal-close:hover{color:var(--text);border-color:var(--text)}
   .modal-body{padding:16px}
+
+  /* Backpack & Container Dual-Pane UI */
+  .inv-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:12px;color:var(--muted)}
+  .cap-bar{width:180px;height:8px;background:#0c0e10;border:1px solid var(--line);display:inline-block;vertical-align:middle;margin-left:8px;overflow:hidden}
+  .cap-fill{height:100%;background:var(--amber);transition:width .2s}
+  .inv-grid{display:grid;grid-template-columns:1fr 240px;gap:14px}
+  .inv-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;align-content:start}
+  .item-card{background:#13171a;border:1px solid var(--line);padding:9px 10px;cursor:pointer;display:flex;align-items:center;gap:9px;transition:.15s}
+  .item-card:hover,.item-card.sel{border-color:var(--amber);background:rgba(223,164,91,.09)}
+  .item-ico{font-size:22px;width:28px;text-align:center;flex-shrink:0}
+  .item-info{min-width:0;flex:1}
+  .item-name{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item-meta{font-size:10px;color:var(--muted);margin-top:2px}
+  .detail-box{background:#13171a;border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;min-height:220px}
+  .detail-title{font-size:15px;font-weight:700;color:var(--amber)}
+  .detail-cat{font-size:11px;color:var(--dim);margin-top:2px}
+  .detail-desc{font-size:12px;color:var(--text);line-height:1.65;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);flex:1}
+  .detail-actions{display:flex;gap:8px;margin-top:12px}
+  .act-btn{flex:1;padding:7px 10px;font-size:12px;cursor:pointer;border:1px solid var(--amber);background:rgba(223,164,91,.15);color:var(--amber);font-weight:600}
+  .act-btn:hover{background:var(--amber);color:#111}
+  .act-btn.danger{border-color:var(--rust);background:rgba(180,85,60,.12);color:#f0b6a6}
+  .act-btn.danger:hover{background:var(--rust);color:#fff}
+  .act-btn:disabled{opacity:.35;cursor:not-allowed}
+
+  .loot-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .loot-row{display:flex;align-items:center;justify-content:space-between;background:#13171a;border:1px solid var(--line);padding:9px 12px}
+  .loot-left{display:flex;align-items:center;gap:10px}
+  .take-btn{background:#1f2428;border:1px solid var(--amber);color:var(--amber);padding:5px 12px;font-size:11px;cursor:pointer}
+  .take-btn:hover{background:var(--amber);color:#111}
+
   .radio-grid{display:grid;grid-template-columns:165px 1fr;gap:16px}
   .portrait-frame{background:#121518;border:1px solid var(--amber);aspect-ratio:1/1;overflow:hidden;display:flex;align-items:center;justify-content:center}
   .portrait-frame img{width:100%;height:100%;object-fit:contain}
@@ -91,10 +138,12 @@
 
   @media(max-width:920px){
     .top-left,.bottom-right{display:none}
-    .bottom-left{width:205px;padding:8px 10px}
-    .bottom-center{left:auto;right:12px;transform:none;bottom:12px}
-    .stance-bar{gap:7px;padding:5px 9px;font-size:10px}
-    .radio-grid{grid-template-columns:1fr}
+    .bottom-left{width:195px;padding:8px 10px}
+    .bottom-center{left:auto;right:12px;transform:none;bottom:12px;align-items:flex-end}
+    .stance-bar{gap:6px;padding:4px 8px;font-size:10px}
+    .slot{width:42px;height:42px}
+    .inv-grid,.radio-grid{grid-template-columns:1fr}
+    .inv-list{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -103,7 +152,7 @@
 
 <div class="hud">
   <div class="top-left">
-    <div class="eyebrow">FULL 3D LOW-POLY BLOCK · V3</div>
+    <div class="eyebrow">FULL 3D LOW-POLY · V4</div>
     <div class="title-row">
       <h1>《余温》3D</h1>
       <span>第三人民医院街区</span>
@@ -116,9 +165,9 @@
       <span class="anim-tag" id="tag-attack">SWING</span>
     </div>
     <div class="obj-box">
-      <div class="obj-item" id="obj-loot"><span class="obj-dot"></span>搜刮 3D 物资箱（按 E，共 3 处）</div>
+      <div class="obj-item" id="obj-loot"><span class="obj-dot"></span>按 E 搜索 3D 物资点（共 3 处）</div>
+      <div class="obj-item" id="obj-bag"><span class="obj-dot"></span>按 B / Tab 打开背包查看并使用物资</div>
       <div class="obj-item" id="obj-fire"><span class="obj-dot"></span>点燃街口 3D 篝火（按 E）</div>
-      <div class="obj-item" id="obj-radio"><span class="obj-dot"></span>18:00 收听 FM 87.6 林夏播报（按 R）</div>
     </div>
   </div>
 
@@ -132,16 +181,25 @@
       <span id="radio-label">FM 87.6 灯塔 · 18:00 播报</span>
     </button>
     <div class="quick-btns">
-      <button class="qbtn" onclick="openMap()">🗺️ 世界地图 (M)</button>
-      <button class="qbtn" onclick="rotateCam()">🔄 旋转3D视角 (Q)</button>
+      <button class="qbtn" onclick="openBackpack()">🎒 背包 (B)</button>
+      <button class="qbtn" onclick="tryInteract()">🔎 搜索/交互 (E)</button>
+      <button class="qbtn" onclick="openMap()">🗺️ 地图 (M)</button>
+      <button class="qbtn" onclick="rotateCam()">🔄 视角 (Q)</button>
       <button class="qbtn" onclick="cycleZoom()">📷 缩放 (Z)</button>
     </div>
   </div>
 
+  <!-- Timed Search Progress Bar -->
+  <div class="search-hud" id="search-hud">
+    <div class="search-title" id="search-title">🔎 正在翻找物资...</div>
+    <div class="search-bar"><div class="search-fill" id="search-fill"></div></div>
+    <div class="search-tip">翻找会发出声响，移动可随时中断</div>
+  </div>
+
   <div class="bottom-left">
     <div class="stat-row"><span>生命</span><div class="bar"><div class="fill hp" id="bar-hp" style="width:100%"></div></div><span id="val-hp">100</span></div>
-    <div class="stat-row"><span>饱食</span><div class="bar"><div class="fill hunger" id="bar-hunger" style="width:82%"></div></div><span id="val-hunger">82</span></div>
-    <div class="stat-row"><span>水分</span><div class="bar"><div class="fill thirst" id="bar-thirst" style="width:76%"></div></div><span id="val-thirst">76</span></div>
+    <div class="stat-row"><span>饱食</span><div class="bar"><div class="fill hunger" id="bar-hunger" style="width:74%"></div></div><span id="val-hunger">74</span></div>
+    <div class="stat-row"><span>水分</span><div class="bar"><div class="fill thirst" id="bar-thirst" style="width:68%"></div></div><span id="val-thirst">68</span></div>
     <div class="stat-row"><span>回响值</span><div class="bar"><div class="fill echo" id="bar-echo" style="width:12%"></div></div><span id="val-echo">12</span></div>
     <div class="mut-tag" id="mut-tag">🧬 突变觉醒：夜瞳（视野扩大）</div>
   </div>
@@ -149,17 +207,59 @@
   <div class="bottom-center">
     <div class="stance-bar">
       <span>动作：<b id="anim-txt">IDLE</b></span>
-      <span>姿态：<b id="stance-txt">行走</b></span>
+      <span>负重：<b id="weight-txt">0.0/12.0kg</b></span>
       <span>提灯：<b id="lamp-txt">开</b></span>
       <span>空壳：<b id="kill-txt">0</b></span>
     </div>
+    <div class="hotbar" id="hotbar"></div>
   </div>
 
   <div class="bottom-right">
     <div class="feed" id="feed"></div>
     <div class="controls-hint">
       <kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 奔跑 · <kbd>C</kbd> 潜行 · <kbd>左键/Space</kbd> 挥棒<br>
-      <kbd>E</kbd> 搜刮/点火 · <kbd>F</kbd> 提灯 · <kbd>Q</kbd> 旋转3D视角 · <kbd>Z</kbd> 缩放 · <kbd>M</kbd> 大地图
+      <kbd>E</kbd> 搜索物资/点火 · <kbd>B/Tab</kbd> 打开背包 · <kbd>1-5</kbd> 快捷使用 · <kbd>Q/Z</kbd> 视角
+    </div>
+  </div>
+</div>
+
+<!-- Backpack Modal -->
+<div class="modal-backdrop" id="bag-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🎒 幸存者背包（按 B / Tab / Esc 关闭）</h2>
+      <button class="modal-close" onclick="closeModal('bag-modal')">关闭 [Esc]</button>
+    </div>
+    <div class="modal-body">
+      <div class="inv-header">
+        <span>点击物品查看详情、使用或丢弃</span>
+        <span>负重：<b id="bag-cap-txt" style="color:var(--text)">0.0 / 12.0 kg</b><span class="cap-bar"><span class="cap-fill" id="bag-cap-fill"></span></span></span>
+      </div>
+      <div class="inv-grid">
+        <div class="inv-list" id="bag-list"></div>
+        <div class="detail-box" id="bag-detail">
+          <div class="detail-title">选择一件物品</div>
+          <div class="detail-cat">—</div>
+          <div class="detail-desc">生存，就是不断地选择带走什么、放弃什么。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Container Search / Scavenge Modal -->
+<div class="modal-backdrop" id="loot-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="loot-title">🔎 搜索结果</h2>
+      <button class="modal-close" onclick="closeModal('loot-modal')">关闭 [Esc]</button>
+    </div>
+    <div class="modal-body">
+      <div class="inv-header">
+        <span id="loot-sub">发现以下物资，点击拿取进入背包：</span>
+        <button class="take-btn" onclick="takeAllLoot()">全部拿取</button>
+      </div>
+      <div class="loot-list" id="loot-list"></div>
     </div>
   </div>
 </div>
@@ -179,8 +279,8 @@
         <div>
           <div class="dialog-text">
             “滋……这里是 FM 87.6 灯塔。现在是 18:00。<br>
-            第三人民医院街区的空壳正在向东侧裂隙聚集。利用建筑物和废弃救护车卡住它们的路线，尽量在入夜前点燃街口篝火。<br>
-            按 M 可以查看整个 8 大区域的宏观世界地图。明天 18:00 见。”
+            医院门口的急救箱、救护车后备箱和东侧便利店里还有残余物资。翻找时会发出声响，注意周围空壳。<br>
+            按 B 或 Tab 随时整理背包。明天 18:00 见。”
           </div>
           <button class="choice-btn" onclick="addFeed('📻 已记录林夏播报的安全路线。','amber');closeModal('radio-modal')">① 记下路线并关闭电台</button>
           <button class="choice-btn" onclick="gainEcho(20);addFeed('📻 捕捉到 7.83Hz 深井共振（回响值 +20）。','cyan');closeModal('radio-modal')">② 监听 7.83Hz 深井底噪（回响值 +20，觉醒夜瞳）</button>
@@ -190,7 +290,7 @@
   </div>
 </div>
 
-<!-- Tactical World Map Modal (where world-map-expanded.png belongs!) -->
+<!-- World Map Modal -->
 <div class="modal-backdrop" id="map-modal">
   <div class="modal">
     <div class="modal-head">
@@ -200,11 +300,8 @@
     <div class="modal-body">
       <div class="world-map-wrap">
         <img id="world-map-img" src="../assets/maps/world-map-expanded.png" alt="世界大地图">
-        <div class="map-pin" title="当前所在：第三人民医院"></div>
+        <div class="map-pin"></div>
       </div>
-      <p style="margin-top:10px;font-size:12px;color:var(--muted);line-height:1.5">
-        宏观大地图用于跨区域行军与纪元演化总览；当前场景为放大至 1:1 人体比例的 <b style="color:var(--amber)">真 3D 低多边形街区</b>（含实心建筑碰撞、废弃车辆、路灯、篝火与裂隙晶簇）。
-      </p>
     </div>
   </div>
 </div>
@@ -221,613 +318,664 @@ let W = canvas.width = window.innerWidth;
 let H = canvas.height = window.innerHeight;
 window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
 
-// --- 3D Camera & Math ---
-let camYaw = Math.PI * 0.25; // True 45° isometric 3D angle!
-let targetYaw = camYaw;
-let camPitch = 0.62;
-let camScale = 44;
-let targetScale = 44;
-let camTarget = [0, 0.85, 0];
+// --- Item Database (aligned with data/items.json & docs/game-script.md) ---
+const ITEM_DB = {
+  nailed_bat: { id:'nailed_bat', name:'自制钉板球棒', icon:'🏏', cat:'近战武器', weight:1.8, usable:false, desc:'一根棒球棒，十几颗钉子，以及一个不想死的理由。（已装备，左键/Space 挥击）' },
+  handcrank_radio: { id:'handcrank_radio', name:'手摇收音机', icon:'📻', cat:'通讯工具', weight:0.9, usable:true, desc:'转动手柄，就能听到世界上还有别人活着。大多数时候，只有沙沙声。（使用可打开 FM 87.6）' },
+  family_photo: { id:'family_photo', name:'全家福照片', icon:'🖼️', cat:'遗物 · 不可丢弃', weight:0.1, usable:false, undroppable:true, desc:'照片里的人都在笑。你不记得上一次笑是什么时候了。（心情 +5，不可丢弃）' },
+  expired_spam: { id:'expired_spam', name:'过期午餐肉罐头', icon:'🥫', cat:'食物', weight:0.6, usable:true, desc:'保质期两年前就过了。但在今天，它比黄金更珍贵。（使用：饱食 +35）' },
+  water_bottle: { id:'water_bottle', name:'净水壶', icon:'💧', cat:'饮水', weight:0.8, usable:true, desc:'经过净水药片处理的饮用水。耐心是末日里最廉价的奢侈品。（使用：水分 +40）' },
+  med_bandage: { id:'med_bandage', name:'急救绷带', icon:'🩹', cat:'医疗', weight:0.3, usable:true, desc:'医院隔离区遗留的消毒绷带，能迅速止血。（使用：生命 +30）' },
+  glintstone_shard: { id:'glintstone_shard', name:'辉石碎片', icon:'💎', cat:'能源 / 货币', weight:0.4, usable:true, desc:'温热，微微发光，像一颗还在跳动的心脏。握久了，你会听到低语。（使用：生命 +15，回响值 +18）' },
+  log_011: { id:'log_011', name:'日志碎片 #011', icon:'📜', cat:'环境叙事', weight:0.05, usable:true, desc:'无名士兵（第 5 天）：“上面命令我们开火。人群里有个小女孩，她手里拿着一只兔子玩偶。我闭上了眼睛。”' }
+};
 
-const SUN = norm3([0.55, 0.88, 0.42]);
-function norm3(v) { const l = Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; }
-function dot3(a,b) { return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
-function cross3(a,b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
-function sub3(a,b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
-function add3(a,b) { return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
-function rotX(v,a){ const c=Math.cos(a),s=Math.sin(a); return [v[0], v[1]*c-v[2]*s, v[1]*s+v[2]*c]; }
-function rotY(v,a){ const c=Math.cos(a),s=Math.sin(a); return [v[0]*c+v[2]*s, v[1], -v[0]*s+v[2]*c]; }
-function rotZ(v,a){ const c=Math.cos(a),s=Math.sin(a); return [v[0]*c-v[1]*s, v[0]*s+v[1]*c, v[2]]; }
-
-function shadeHex(hex, factor) {
-  const r = Math.min(255, Math.max(0, Math.round(((hex>>16)&255)*factor)));
-  const g = Math.min(255, Math.max(0, Math.round(((hex>>8)&255)*factor)));
-  const b = Math.min(255, Math.max(0, Math.round((hex&255)*factor)));
-  return `rgb(${r},${g},${b})`;
-}
-
-function project(p) {
-  const dx = p[0]-camTarget[0], dy = p[1]-camTarget[1], dz = p[2]-camTarget[2];
-  const cy = Math.cos(-camYaw), sy = Math.sin(-camYaw);
-  const rx = dx*cy + dz*sy, rz = -dx*sy + dz*cy;
-  const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
-  const ry = dy*cp - rz*sp;
-  const depth = dy*sp + rz*cp;
-  const persp = 1 / Math.max(0.35, 1 - depth * 0.011);
-  return { x: W*0.5 + rx*camScale*persp, y: H*0.5 - ry*camScale*persp, z: depth, persp };
-}
-
-const BOX_V = [
-  [-.5,-.5,-.5],[.5,-.5,-.5],[.5,.5,-.5],[-.5,.5,-.5],
-  [-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]
+const MAX_WEIGHT = 12.0;
+const backpack = [
+  { id:'nailed_bat', qty:1 },
+  { id:'handcrank_radio', qty:1 },
+  { id:'family_photo', qty:1 },
+  { id:'expired_spam', qty:1 },
+  { id:'water_bottle', qty:1 }
 ];
-const BOX_F = [[4,5,6,7],[1,0,3,2],[3,7,6,2],[0,1,5,4],[5,1,2,6],[0,4,7,3]];
+let selectedBagId = 'expired_spam';
+let activeContainer = null;
 
-function pushBox(polys, size, offset, xform, colorHex, emissive=0, sortBias=0) {
-  const wv = BOX_V.map(v => xform([v[0]*size[0]+offset[0], v[1]*size[1]+offset[1], v[2]*size[2]+offset[2]]));
-  const pv = wv.map(project);
-  for (const f of BOX_F) {
-    const p0=pv[f[0]], p1=pv[f[1]], p2=pv[f[2]], p3=pv[f[3]];
-    const area = (p1.x-p0.x)*(p2.y-p0.y) - (p1.y-p0.y)*(p2.x-p0.x);
-    if (area > 0) continue;
-    const a=wv[f[0]], b=wv[f[1]], c=wv[f[2]];
-    const n = norm3(cross3(sub3(b,a), sub3(c,a)));
-    const lit = emissive > 0 ? (0.95 + emissive*0.25) : (0.44 + Math.max(0, dot3(n, SUN))*0.68);
-    const z = (p0.z+p1.z+p2.z+p3.z)*0.25 + sortBias;
-    polys.push({ pts:[p0,p1,p2,p3], z, fill: shadeHex(colorHex, lit) });
+function getBagWeight() {
+  return backpack.reduce((s, e) => s + (ITEM_DB[e.id].weight * e.qty), 0);
+}
+function addItemToBag(id, qty=1) {
+  const def = ITEM_DB[id];
+  if (getBagWeight() + def.weight * qty > MAX_WEIGHT + 0.001) {
+    addFeed('你的背包已经塞不下了。生存，就是不断地选择放弃什么。', 'rust');
+    return false;
+  }
+  const ex = backpack.find(e => e.id === id);
+  if (ex) ex.qty += qty;
+  else backpack.push({ id, qty });
+  renderHotbar();
+  return true;
+}
+function useItemById(id) {
+  const entry = backpack.find(e => e.id === id);
+  if (!entry || entry.qty <= 0) return;
+  const def = ITEM_DB[id];
+  if (id === 'handcrank_radio') { closeModal('bag-modal'); openRadio(); return; }
+  if (id === 'log_011') { addFeed(`📜 ${def.desc}`, 'amber'); return; }
+  if (id === 'expired_spam') { player.hunger = Math.min(100, player.hunger + 35); addFeed('吃下过期午餐肉罐头（饱食 +35）。', 'amber'); }
+  else if (id === 'water_bottle') { player.thirst = Math.min(100, player.thirst + 40); addFeed('喝下净水（水分 +40）。', 'amber'); }
+  else if (id === 'med_bandage') { player.hp = Math.min(100, player.hp + 30); addFeed('包扎伤口（生命 +30）。', 'amber'); }
+  else if (id === 'glintstone_shard') { player.hp = Math.min(100, player.hp + 15); gainEcho(18); addFeed('吸收辉石微光（生命 +15，回响值 +18）。', 'cyan'); }
+  else return;
+  entry.qty--;
+  if (entry.qty <= 0) {
+    const idx = backpack.indexOf(entry);
+    backpack.splice(idx, 1);
+    selectedBagId = backpack[0] ? backpack[0].id : null;
+  }
+  renderHotbar();
+  renderBackpack();
+}
+function dropItemById(id) {
+  const def = ITEM_DB[id];
+  if (def.undroppable) { addFeed('你没法丢弃这张全家福照片。', 'rust'); return; }
+  const idx = backpack.findIndex(e => e.id === id);
+  if (idx >= 0) {
+    backpack[idx].qty--;
+    if (backpack[idx].qty <= 0) backpack.splice(idx, 1);
+    selectedBagId = backpack[0] ? backpack[0].id : null;
+    addFeed(`丢弃了 1 个【${def.name}】。`);
+    renderHotbar();
+    renderBackpack();
   }
 }
 
-function drawGroundQuad(pts3, fill, stroke=null) {
-  const p = pts3.map(project);
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.moveTo(p[0].x, p[0].y);
-  for (let i=1;i<p.length;i++) ctx.lineTo(p[i].x, p[i].y);
-  ctx.closePath();
-  ctx.fill();
-  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+function renderHotbar() {
+  const hb = document.getElementById('hotbar');
+  hb.innerHTML = '';
+  const quick = ['expired_spam','water_bottle','med_bandage','handcrank_radio','glintstone_shard'];
+  quick.forEach((id, i) => {
+    const def = ITEM_DB[id];
+    const entry = backpack.find(e => e.id === id);
+    const cnt = entry ? entry.qty : 0;
+    const d = document.createElement('div');
+    d.className = 'slot';
+    d.onclick = () => useItemById(id);
+    d.innerHTML = `<span class="key">${i+1}</span><span class="ico" style="opacity:${cnt>0?1:.35}">${def.icon}</span><span class="lbl">${def.name.slice(0,4)}</span>${cnt>0?`<span class="cnt">${cnt}</span>`:''}`;
+    hb.appendChild(d);
+  });
+  const w = getBagWeight();
+  document.getElementById('weight-txt').textContent = `${w.toFixed(1)}/${MAX_WEIGHT.toFixed(1)}kg`;
 }
 
-// --- 1:1 Scale True 3D Low-Poly Street Block Architecture ---
-const BLOCK = { minX: -24, maxX: 24, minZ: -20, maxZ: 20 };
+function renderBackpack() {
+  const w = getBagWeight();
+  document.getElementById('bag-cap-txt').textContent = `${w.toFixed(1)} / ${MAX_WEIGHT.toFixed(1)} kg`;
+  document.getElementById('bag-cap-fill').style.width = `${Math.min(100, w/MAX_WEIGHT*100)}%`;
 
-// Solid 3D Colliders (buildings + vehicles + barricades)
+  const list = document.getElementById('bag-list');
+  list.innerHTML = '';
+  backpack.forEach(entry => {
+    const def = ITEM_DB[entry.id];
+    const card = document.createElement('div');
+    card.className = 'item-card' + (entry.id === selectedBagId ? ' sel' : '');
+    card.onclick = () => { selectedBagId = entry.id; renderBackpack(); };
+    card.innerHTML = `<div class="item-ico">${def.icon}</div><div class="item-info"><div class="item-name">${def.name} ×${entry.qty}</div><div class="item-meta">${def.cat} · ${(def.weight*entry.qty).toFixed(1)}kg</div></div>`;
+    list.appendChild(card);
+  });
+
+  const box = document.getElementById('bag-detail');
+  if (!selectedBagId || !backpack.some(e => e.id === selectedBagId)) {
+    box.innerHTML = `<div class="detail-title">背包空空如也</div><div class="detail-cat">—</div><div class="detail-desc">按 E 去搜索街区里的 3D 物资箱与救护车。</div>`;
+    return;
+  }
+  const def = ITEM_DB[selectedBagId];
+  box.innerHTML = `
+    <div class="detail-title">${def.icon} ${def.name}</div>
+    <div class="detail-cat">${def.cat} · 单重 ${def.weight} kg</div>
+    <div class="detail-desc">${def.desc}</div>
+    <div class="detail-actions">
+      <button class="act-btn" ${def.usable?'':'disabled'} onclick="useItemById('${def.id}')">使用</button>
+      <button class="act-btn danger" ${def.undroppable?'disabled':''} onclick="dropItemById('${def.id}')">丢弃</button>
+    </div>`;
+}
+
+function openBackpack() {
+  paused = true;
+  document.getElementById('obj-bag').classList.add('done');
+  renderBackpack();
+  document.getElementById('bag-modal').classList.add('open');
+}
+
+function openLootModal(container) {
+  activeContainer = container;
+  paused = true;
+  document.getElementById('loot-title').textContent = `🔎 搜索完成 · ${container.name}`;
+  renderLootList();
+  document.getElementById('loot-modal').classList.add('open');
+}
+function renderLootList() {
+  const box = document.getElementById('loot-list');
+  if (!activeContainer || activeContainer.items.length === 0) {
+    box.innerHTML = `<div style="padding:14px;color:var(--muted);font-size:12px;text-align:center">这里已经被搜刮空了。</div>`;
+    return;
+  }
+  box.innerHTML = activeContainer.items.map((it, idx) => {
+    const def = ITEM_DB[it.id];
+    return `<div class="loot-row">
+      <div class="loot-left"><span style="font-size:20px">${def.icon}</span><div><div style="font-size:13px;font-weight:600">${def.name} ×${it.qty}</div><div style="font-size:11px;color:var(--muted)">${def.cat} · ${(def.weight*it.qty).toFixed(1)}kg</div></div></div>
+      <button class="take-btn" onclick="takeLootItem(${idx})">拿取</button>
+    </div>`;
+  }).join('');
+}
+function takeLootItem(idx) {
+  if (!activeContainer) return;
+  const it = activeContainer.items[idx];
+  if (addItemToBag(it.id, it.qty)) {
+    addFeed(`放入背包：${ITEM_DB[it.id].name} ×${it.qty}`, 'amber');
+    activeContainer.items.splice(idx, 1);
+    if (activeContainer.items.length === 0) activeContainer.done = true;
+    renderLootList();
+  }
+}
+function takeAllLoot() {
+  if (!activeContainer) return;
+  for (let i = activeContainer.items.length - 1; i >= 0; i--) {
+    const it = activeContainer.items[i];
+    if (addItemToBag(it.id, it.qty)) activeContainer.items.splice(i, 1);
+  }
+  if (activeContainer.items.length === 0) {
+    activeContainer.done = true;
+    addFeed(`已清空【${activeContainer.name}】中的所有物资。`, 'amber');
+    closeModal('loot-modal');
+  } else {
+    renderLootList();
+  }
+}
+
+// --- 3D Camera & Math ---
+let camYaw = Math.PI * 0.25, targetYaw = camYaw, camPitch = 0.62, camScale = 44, targetScale = 44;
+let camTarget = [0, 0.85, 0];
+const SUN = norm3([0.55, 0.88, 0.42]);
+function norm3(v){ const l=Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; }
+function dot3(a,b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+function cross3(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+function sub3(a,b){ return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+function add3(a,b){ return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+function rotX(v,a){ const c=Math.cos(a),s=Math.sin(a); return [v[0], v[1]*c-v[2]*s, v[1]*s+v[2]*c]; }
+function rotY(v,a){ const c=Math.cos(a),s=Math.sin(a); return [v[0]*c+v[2]*s, v[1], -v[0]*s+v[2]*c]; }
+function rotZ(v,a){ const c=Math.cos(a),s=Math.sin(a); return [v[0]*c-v[1]*s, v[0]*s+v[1]*c, v[2]]; }
+function shadeHex(hex, f){
+  const r=Math.min(255,Math.max(0,Math.round(((hex>>16)&255)*f)));
+  const g=Math.min(255,Math.max(0,Math.round(((hex>>8)&255)*f)));
+  const b=Math.min(255,Math.max(0,Math.round((hex&255)*f)));
+  return `rgb(${r},${g},${b})`;
+}
+function project(p){
+  const dx=p[0]-camTarget[0], dy=p[1]-camTarget[1], dz=p[2]-camTarget[2];
+  const cy=Math.cos(-camYaw), sy=Math.sin(-camYaw);
+  const rx=dx*cy+dz*sy, rz=-dx*sy+dz*cy;
+  const cp=Math.cos(camPitch), sp=Math.sin(camPitch);
+  const ry=dy*cp-rz*sp, depth=dy*sp+rz*cp;
+  const persp=1/Math.max(0.35, 1-depth*0.011);
+  return { x:W*0.5+rx*camScale*persp, y:H*0.5-ry*camScale*persp, z:depth, persp };
+}
+const BOX_V=[[-.5,-.5,-.5],[.5,-.5,-.5],[.5,.5,-.5],[-.5,.5,-.5],[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]];
+const BOX_F=[[4,5,6,7],[1,0,3,2],[3,7,6,2],[0,1,5,4],[5,1,2,6],[0,4,7,3]];
+function pushBox(polys, size, offset, xform, hex, em=0){
+  const wv=BOX_V.map(v=>xform([v[0]*size[0]+offset[0], v[1]*size[1]+offset[1], v[2]*size[2]+offset[2]]));
+  const pv=wv.map(project);
+  for(const f of BOX_F){
+    const p0=pv[f[0]],p1=pv[f[1]],p2=pv[f[2]],p3=pv[f[3]];
+    if((p1.x-p0.x)*(p2.y-p0.y)-(p1.y-p0.y)*(p2.x-p0.x)>0) continue;
+    const n=norm3(cross3(sub3(wv[f[1]],wv[f[0]]), sub3(wv[f[2]],wv[f[0]])));
+    const lit=em>0?(0.95+em*0.25):(0.44+Math.max(0,dot3(n,SUN))*0.68);
+    polys.push({ pts:[p0,p1,p2,p3], z:(p0.z+p1.z+p2.z+p3.z)*0.25, fill:shadeHex(hex,lit) });
+  }
+}
+function drawGroundQuad(pts3, fill, stroke=null){
+  const p=pts3.map(project);
+  ctx.fillStyle=fill; ctx.beginPath(); ctx.moveTo(p[0].x,p[0].y);
+  for(let i=1;i<p.length;i++) ctx.lineTo(p[i].x,p[i].y);
+  ctx.closePath(); ctx.fill();
+  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=1; ctx.stroke(); }
+}
+
+// --- 3D Street Block ---
+const BLOCK = { minX:-24, maxX:24, minZ:-20, maxZ:20 };
 const buildings = [
-  // 第三人民医院急诊楼 (North-West)
-  { x:-12, z:-10, w:11, d:7.5, h:5.4, wall:0x666057, roof:0x4b4741, trim:0xb4553c, kind:'hospital', label:'第三人民医院 · 急诊翼' },
-  // 废弃便利店 (North-East)
-  { x:11, z:-9, w:8.5, d:6.5, h:3.8, wall:0x52574f, roof:0x3c403a, trim:0xdfa45b, kind:'shop', label:'废弃便利店' },
-  // 旧城公寓残骸 (South-West)
-  { x:-13, z:11, w:9.5, d:7.0, h:6.2, wall:0x554f48, roof:0x3b3732, trim:0x7c7469, kind:'ruin', label:'旧城公寓残骸' },
-  // 警卫亭 (South-East)
-  { x:12, z:10, w:5.5, d:5.0, h:3.2, wall:0x4c524a, roof:0x353a34, trim:0x8a9a6b, kind:'guard', label:'旧城警卫亭' }
+  { x:-12, z:-10, w:11, d:7.5, h:5.4, wall:0x666057, roof:0x4b4741, trim:0xb4553c, kind:'hospital' },
+  { x:11, z:-9, w:8.5, d:6.5, h:3.8, wall:0x52574f, roof:0x3c403a, trim:0xdfa45b, kind:'shop' },
+  { x:-13, z:11, w:9.5, d:7.0, h:6.2, wall:0x554f48, roof:0x3b3732, trim:0x7c7469, kind:'ruin' },
+  { x:12, z:10, w:5.5, d:5.0, h:3.2, wall:0x4c524a, roof:0x353a34, trim:0x8a9a6b, kind:'guard' }
 ];
-
 const vehicles = [
-  // 废弃救护车（医院门口）
   { x:-3.5, z:-2.8, w:4.2, d:2.0, body:0xc9c3b6, stripe:0xb4553c, rot:0.15, kind:'ambulance' },
-  // 报废军用吉普（十字路口）
   { x:5.8, z:4.5, w:3.6, d:1.9, body:0x555e49, stripe:0x3a4032, rot:-0.35, kind:'jeep' }
 ];
-
 const barriers = [
   { x:-1.2, z:5.2, w:2.6, d:0.7 }, { x:1.8, z:5.6, w:2.6, d:0.7 },
   { x:-5.5, z:3.2, w:0.7, d:2.4 }, { x:8.5, z:-2.5, w:2.4, d:0.7 }
 ];
-
 const streetLamps = [
   { x:-5.8, z:-5.2, lit:true }, { x:5.8, z:-5.2, lit:false },
   { x:-5.8, z:5.2, lit:false }, { x:6.2, z:6.2, lit:true }
 ];
-
 const deadTrees = [
   { x:-20, z:-3, s:1.1 }, { x:-19, z:4, s:0.9 }, { x:19, z:-4, s:1.2 },
   { x:19, z:6, s:0.95 }, { x:-4, z:-16, s:1.0 }, { x:4, z:16, s:1.15 }
 ];
 
-// Interactive 3D Props
+// Searchable 3D Containers with real item lists!
 const interactables = [
-  { id:'crate1', x:-6.0, z:-6.8, type:'loot', done:false, name:'医院急救箱', reward:'获得绷带与罐头（生命 +20，饱食 +25）' },
-  { id:'crate2', x:10.5, z:-4.8, type:'loot', done:false, name:'便利店补给箱', reward:'找到净水与压缩饼干（水分 +30，饱食 +20）' },
-  { id:'crate3', x:-3.5, z:-0.8, type:'loot', done:false, name:'救护车后备箱', reward:'找到旧世界医疗包（生命 +25）' },
+  { id:'crate1', x:-6.0, z:-6.8, type:'loot', searched:false, done:false, name:'医院急救箱', items:[{id:'med_bandage',qty:2},{id:'log_011',qty:1}] },
+  { id:'crate2', x:10.5, z:-4.8, type:'loot', searched:false, done:false, name:'便利店补给箱', items:[{id:'expired_spam',qty:2},{id:'water_bottle',qty:2}] },
+  { id:'crate3', x:-3.5, z:-0.8, type:'loot', searched:false, done:false, name:'救护车后备箱', items:[{id:'med_bandage',qty:1},{id:'expired_spam',qty:1}] },
   { id:'campfire', x:-1.5, z:1.8, type:'fire', done:false, name:'街口据点篝火' },
-  { id:'rift', x:16.5, z:1.5, type:'rift', done:false, name:'东侧碧瞳小裂隙' }
+  { id:'rift', x:16.5, z:1.5, type:'rift', searched:false, done:false, name:'东侧碧瞳小裂隙', items:[{id:'glintstone_shard',qty:2}] }
 ];
 
-function collideWorld(nx, nz, r) {
-  if (nx < BLOCK.minX+r || nx > BLOCK.maxX-r || nz < BLOCK.minZ+r || nz > BLOCK.maxZ-r) return true;
-  for (const b of buildings) {
-    if (nx+r > b.x - b.w/2 && nx-r < b.x + b.w/2 && nz+r > b.z - b.d/2 && nz-r < b.z + b.d/2) return true;
-  }
-  for (const v of vehicles) {
-    if (nx+r > v.x - v.w/2 && nx-r < v.x + v.w/2 && nz+r > v.z - v.d/2 && nz-r < v.z + v.d/2) return true;
-  }
-  for (const br of barriers) {
-    if (nx+r > br.x - br.w/2 && nx-r < br.x + br.w/2 && nz+r > br.z - br.d/2 && nz-r < br.z + br.d/2) return true;
-  }
+function collideWorld(nx, nz, r){
+  if(nx<BLOCK.minX+r||nx>BLOCK.maxX-r||nz<BLOCK.minZ+r||nz>BLOCK.maxZ-r) return true;
+  for(const b of buildings) if(nx+r>b.x-b.w/2&&nx-r<b.x+b.w/2&&nz+r>b.z-b.d/2&&nz-r<b.z+b.d/2) return true;
+  for(const v of vehicles) if(nx+r>v.x-v.w/2&&nx-r<v.x+v.w/2&&nz+r>v.z-v.d/2&&nz-r<v.z+v.d/2) return true;
+  for(const br of barriers) if(nx+r>br.x-br.w/2&&nx-r<br.x+br.w/2&&nz+r>br.z-br.d/2&&nz-r<br.z+br.d/2) return true;
   return false;
 }
 
-// --- 14-Joint 3D Humanoid Skeleton ---
-function renderHumanoid3D(polys, entity, t, isHollow=false) {
-  const { x, z, rotY: yaw, anim, swingT } = entity;
+// --- 14-Joint 3D Humanoid ---
+function renderHumanoid3D(polys, entity, t, isHollow=false){
+  const { x, z, rotY:yaw, anim, swingT } = entity;
   const pal = isHollow
     ? { jacket:0x4b514f, pants:0x363938, boots:0x242626, skin:0x869a98, hair:0x2c3032 }
     : { jacket:0x324554, pants:0x525c44, boots:0x543f2e, skin:0xdcb89e, hair:0x1f2328 };
-
   let hipY=0.92, hipYaw=0, spineX=0.04, spineY=0, headY=0;
   let lThighX=0, lShinX=0.06, rThighX=0, rShinX=0.06;
   let lArmX=0.1, lArmZ=0.12, lForeX=-0.35, rArmX=-0.1, rArmZ=-0.12, rForeX=-0.4;
 
-  if (anim === 'idle') {
-    hipY = 0.92 + Math.sin(t*2.4)*0.02;
-    spineX = isHollow ? 0.28 : 0.04;
-    headY = Math.sin(t*1.0)*0.22;
-    if (isHollow) { lArmX=-0.85; rArmX=-0.92; }
+  if(anim==='search'){
+    hipY=0.62; spineX=0.55; lThighX=-0.65; lShinX=1.1; rThighX=-0.55; rShinX=1.0;
+    lArmX=-0.9+Math.sin(t*10)*0.25; rArmX=-0.9-Math.sin(t*10)*0.25;
+  } else if(anim==='idle'){
+    hipY=0.92+Math.sin(t*2.4)*0.02; spineX=isHollow?0.28:0.04; headY=Math.sin(t)*0.22;
+    if(isHollow){ lArmX=-0.85; rArmX=-0.92; }
   } else {
-    const freq = anim==='run' ? 12.0 : (anim==='sneak' ? 5.6 : 8.2);
-    const amp = anim==='run' ? 0.85 : (anim==='sneak' ? 0.42 : 0.62);
-    const s = Math.sin(t*freq), c = Math.cos(t*freq);
-    hipY = (anim==='sneak' ? 0.72 : 0.92) + Math.abs(c)*(anim==='run' ? 0.085 : 0.05);
-    hipYaw = s*0.09;
-    spineX = anim==='run' ? 0.34 : (anim==='sneak' ? 0.42 : (isHollow ? 0.36 : 0.10));
-    spineY = -s*0.14;
-    lThighX = s*amp; lShinX = (anim==='sneak'?0.7:0.1) + Math.max(0,-c)*amp*1.2;
-    rThighX = -s*amp; rShinX = (anim==='sneak'?0.7:0.1) + Math.max(0,c)*amp*1.2;
-    if (isHollow) { lArmX=-1.15+s*0.28; rArmX=-1.15-s*0.28; }
+    const freq=anim==='run'?12.0:(anim==='sneak'?5.6:8.2);
+    const amp=anim==='run'?0.85:(anim==='sneak'?0.42:0.62);
+    const s=Math.sin(t*freq), c=Math.cos(t*freq);
+    hipY=(anim==='sneak'?0.72:0.92)+Math.abs(c)*(anim==='run'?0.085:0.05);
+    hipYaw=s*0.09; spineX=anim==='run'?0.34:(anim==='sneak'?0.42:(isHollow?0.36:0.10)); spineY=-s*0.14;
+    lThighX=s*amp; lShinX=(anim==='sneak'?0.7:0.1)+Math.max(0,-c)*amp*1.2;
+    rThighX=-s*amp; rShinX=(anim==='sneak'?0.7:0.1)+Math.max(0,c)*amp*1.2;
+    if(isHollow){ lArmX=-1.15+s*0.28; rArmX=-1.15-s*0.28; }
     else { lArmX=-s*amp*0.65-0.25; lForeX=-0.65; rArmX=s*amp*0.9; rForeX=anim==='run'?-1.15:-0.45; }
   }
-  if (swingT > 0) {
-    const p = 1 - swingT/0.32;
-    spineY = -0.75 + p*1.6;
-    rArmX = -1.9 + p*2.5;
-    rArmZ = -0.4 - Math.sin(p*Math.PI)*0.45;
-    rForeX = -0.25;
+  if(swingT>0){ const p=1-swingT/0.32; spineY=-0.75+p*1.6; rArmX=-1.9+p*2.5; rArmZ=-0.4-Math.sin(p*Math.PI)*0.45; rForeX=-0.25; }
+
+  const wRoot=p=>add3(rotY(p,yaw),[x,0,z]);
+  const xHip=p=>wRoot(add3(rotY(p,hipYaw),[0,hipY,0]));
+  const xSpine=p=>xHip(add3(rotY(rotX(p,spineX),spineY),[0,0.12,0]));
+  const xHead=p=>xSpine(add3(rotY(p,headY),[0,0.56,0]));
+
+  const sp=project([x,0.02,z]);
+  polys.push({ shadow:true, x:sp.x, y:sp.y, rx:0.42*camScale*sp.persp, ry:0.22*camScale*sp.persp, z:sp.z-2 });
+  pushBox(polys,[0.40,0.22,0.24],[0,0,0],xHip,pal.pants);
+  pushBox(polys,[0.46,0.54,0.26],[0,0.27,0],xSpine,pal.jacket);
+  if(!isHollow){
+    pushBox(polys,[0.34,0.42,0.18],[0,0.28,-0.20],xSpine,0x4c4a3c);
+    pushBox(polys,[0.09,0.12,0.03],[-0.12,0.36,0.14],xSpine,0xe6e2da);
+    pushBox(polys,[0.07,0.12,0.10],[0.16,0.54,0.03],xSpine,0x9aa09e);
+    pushBox(polys,[0.07,0.12,0.10],[-0.16,0.54,0.03],xSpine,0x9aa09e);
   }
-
-  const wRoot = p => add3(rotY(p, yaw), [x, 0, z]);
-  const xHip = p => wRoot(add3(rotY(p, hipYaw), [0, hipY, 0]));
-  const xSpine = p => xHip(add3(rotY(rotX(p, spineX), spineY), [0, 0.12, 0]));
-  const xHead = p => xSpine(add3(rotY(p, headY), [0, 0.56, 0]));
-
-  const sp = project([x, 0.02, z]);
-  polys.push({ shadow:true, x:sp.x, y:sp.y, rx:0.42*camScale*sp.persp, ry:0.22*camScale*sp.persp, z:sp.z - 2 });
-
-  pushBox(polys, [0.40,0.22,0.24], [0,0,0], xHip, pal.pants);
-  pushBox(polys, [0.46,0.54,0.26], [0,0.27,0], xSpine, pal.jacket);
-  if (!isHollow) {
-    pushBox(polys, [0.34,0.42,0.18], [0,0.28,-0.20], xSpine, 0x4c4a3c);
-    pushBox(polys, [0.09,0.12,0.03], [-0.12,0.36,0.14], xSpine, 0xe6e2da);
-    pushBox(polys, [0.07,0.12,0.10], [0.16,0.54,0.03], xSpine, 0x9aa09e);
-    pushBox(polys, [0.07,0.12,0.10], [-0.16,0.54,0.03], xSpine, 0x9aa09e);
+  pushBox(polys,[0.28,0.30,0.28],[0,0.16,0],xHead,pal.skin);
+  pushBox(polys,[0.31,0.16,0.31],[0,0.27,-0.02],xHead,pal.hair);
+  if(isHollow||player.hasNightPupil){
+    pushBox(polys,[0.05,0.03,0.04],[0.06,0.17,0.14],xHead,0x5ec7d6,1.5);
+    pushBox(polys,[0.05,0.03,0.04],[-0.06,0.17,0.14],xHead,0x5ec7d6,1.5);
   }
-  pushBox(polys, [0.28,0.30,0.28], [0,0.16,0], xHead, pal.skin);
-  pushBox(polys, [0.31,0.16,0.31], [0,0.27,-0.02], xHead, pal.hair);
-  if (isHollow || player.hasNightPupil) {
-    pushBox(polys, [0.05,0.03,0.04], [0.06,0.17,0.14], xHead, 0x5ec7d6, 1.5);
-    pushBox(polys, [0.05,0.03,0.04], [-0.06,0.17,0.14], xHead, 0x5ec7d6, 1.5);
-  }
-
-  function leg(side, tx, sx) {
-    const xT = p => xHip(add3(rotX(p, tx), [side*0.12, -0.08, 0]));
-    const xS = p => xT(add3(rotX(p, sx), [0, -0.42, 0]));
-    pushBox(polys, [0.16,0.44,0.16], [0,-0.21,0], xT, pal.pants);
-    pushBox(polys, [0.14,0.40,0.14], [0,-0.19,0], xS, pal.boots);
-    pushBox(polys, [0.15,0.10,0.24], [0,-0.39,0.05], xS, pal.boots);
-  }
-  leg(1, lThighX, lShinX); leg(-1, rThighX, rShinX);
-
-  function arm(side, ax, az, fx, prop) {
-    const xU = p => xSpine(add3(rotZ(rotX(p, ax), az), [side*0.30, 0.48, 0]));
-    const xF = p => xU(add3(rotX(p, fx), [0, -0.29, 0]));
-    pushBox(polys, [0.13,0.30,0.13], [0,-0.14,0], xU, pal.jacket);
-    pushBox(polys, [0.11,0.28,0.11], [0,-0.13,0], xF, pal.skin);
-    if (prop==='lantern' && player.lamp) pushBox(polys, [0.13,0.20,0.13], [0,-0.32,0.08], xF, 0xdfa45b, 1.8);
-    if (prop==='bat') {
-      const xB = p => xF(add3(rotX(p, 1.25), [0, -0.26, 0.08]));
-      pushBox(polys, [0.07,0.92,0.07], [0,0.36,0], xB, 0x855e3c);
-      pushBox(polys, [0.12,0.14,0.12], [0,0.72,0], xB, 0xb4553c);
+  const leg=(side,tx,sx)=>{
+    const xT=p=>xHip(add3(rotX(p,tx),[side*0.12,-0.08,0]));
+    const xS=p=>xT(add3(rotX(p,sx),[0,-0.42,0]));
+    pushBox(polys,[0.16,0.44,0.16],[0,-0.21,0],xT,pal.pants);
+    pushBox(polys,[0.14,0.40,0.14],[0,-0.19,0],xS,pal.boots);
+    pushBox(polys,[0.15,0.10,0.24],[0,-0.39,0.05],xS,pal.boots);
+  };
+  leg(1,lThighX,lShinX); leg(-1,rThighX,rShinX);
+  const arm=(side,ax,az,fx,prop)=>{
+    const xU=p=>xSpine(add3(rotZ(rotX(p,ax),az),[side*0.30,0.48,0]));
+    const xF=p=>xU(add3(rotX(p,fx),[0,-0.29,0]));
+    pushBox(polys,[0.13,0.30,0.13],[0,-0.14,0],xU,pal.jacket);
+    pushBox(polys,[0.11,0.28,0.11],[0,-0.13,0],xF,pal.skin);
+    if(prop==='lantern'&&player.lamp) pushBox(polys,[0.13,0.20,0.13],[0,-0.32,0.08],xF,0xdfa45b,1.8);
+    if(prop==='bat'){
+      const xB=p=>xF(add3(rotX(p,1.25),[0,-0.26,0.08]));
+      pushBox(polys,[0.07,0.92,0.07],[0,0.36,0],xB,0x855e3c);
+      pushBox(polys,[0.12,0.14,0.12],[0,0.72,0],xB,0xb4553c);
     }
-  }
-  arm(1, lArmX, lArmZ, lForeX, isHollow ? null : 'lantern');
-  arm(-1, rArmX, rArmZ, rForeX, isHollow ? null : 'bat');
+  };
+  arm(1,lArmX,lArmZ,lForeX,isHollow?null:'lantern');
+  arm(-1,rArmX,rArmZ,rForeX,isHollow?null:'bat');
 }
 
-// --- Player & Hollows ---
+// --- Player, Hollows & Timed Search State ---
 const player = {
-  x: -2.0, z: 0.2, rotY: 0, anim: 'idle', stance: 'walk',
-  hp: 100, hunger: 82, thirst: 76, echo: 12,
-  lamp: true, swingT: 0, swingCd: 0, invuln: 0,
-  kills: 0, lootCount: 0, hasNightPupil: false
+  x:-2.0, z:0.2, rotY:0, anim:'idle', stance:'walk',
+  hp:100, hunger:74, thirst:68, echo:12,
+  lamp:true, swingT:0, swingCd:0, invuln:0,
+  kills:0, searchedCount:0, hasNightPupil:false
 };
-
 const hollows = [
-  { x:7.5, z:-2.0 }, { x:11.5, z:3.5 }, { x:4.0, z:-11.0 },
-  { x:-9.5, z:3.5 }, { x:-4.5, z:12.5 }, { x:14.0, z:-3.0 }, { x:1.5, z:11.0 }
-].map((p, i) => ({ x:p.x, z:p.z, rotY:i, anim:'idle', swingT:0, hp:50, speed:i%2?3.1:2.4, atkCd:0, phase:i*1.9 }));
+  {x:7.5,z:-2.0},{x:11.5,z:3.5},{x:4.0,z:-11.0},
+  {x:-9.5,z:3.5},{x:-4.5,z:12.5},{x:14.0,z:-3.0},{x:1.5,z:11.0}
+].map((p,i)=>({ x:p.x,z:p.z,rotY:i,anim:'idle',swingT:0,hp:50,speed:i%2?3.1:2.4,atkCd:0,phase:i*1.9 }));
 
-const rings = [];
-const keys = {};
+let searching = null; // { target, elapsed, duration }
+const rings = [], keys = {};
 let paused = false, gameMinutes = 17*60 + 25, radio18 = false, stepTimer = 0;
 
-function addFeed(msg, cls='') {
-  const f = document.getElementById('feed');
-  const d = document.createElement('div');
-  d.className = 'feed-msg ' + cls; d.textContent = msg;
-  f.prepend(d);
-  while (f.children.length > 4) f.lastChild.remove();
+function addFeed(msg, cls=''){
+  const f=document.getElementById('feed'), d=document.createElement('div');
+  d.className='feed-msg '+cls; d.textContent=msg; f.prepend(d);
+  while(f.children.length>4) f.lastChild.remove();
 }
-function gainEcho(v) {
-  player.echo = Math.min(100, player.echo + v);
-  if (player.echo >= 30 && !player.hasNightPupil) {
-    player.hasNightPupil = true;
+function gainEcho(v){
+  player.echo=Math.min(100,player.echo+v);
+  if(player.echo>=30&&!player.hasNightPupil){
+    player.hasNightPupil=true;
     document.getElementById('mut-tag').classList.add('show');
-    addFeed('🧬 突变觉醒【夜瞳】：黑夜视野扩大，双眼浮现青蓝微光！', 'cyan');
+    addFeed('🧬 突变觉醒【夜瞳】：黑夜视野扩大，双眼浮现青蓝微光！','cyan');
   }
 }
-function openRadio() {
-  paused = true;
-  document.getElementById('radio-modal').classList.add('open');
-  document.getElementById('radio-btn').classList.remove('live');
-  document.getElementById('obj-radio').classList.add('done');
+function openRadio(){ paused=true; document.getElementById('radio-modal').classList.add('open'); document.getElementById('radio-btn').classList.remove('live'); }
+function openMap(){ paused=true; document.getElementById('map-modal').classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); paused=false; }
+function rotateCam(){ targetYaw += Math.PI*0.5; }
+function cycleZoom(){ targetScale = targetScale>56?32:(targetScale<38?66:44); }
+function emitNoise(x,z,maxR,color='rgba(223,164,91,0.55)'){ rings.push({x,z,r:0.4,maxR,color}); }
+function cancelSearch(){
+  if(searching){ searching=null; document.getElementById('search-hud').classList.remove('show'); }
 }
-function openMap() { paused = true; document.getElementById('map-modal').classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); paused = false; }
-function rotateCam() { targetYaw += Math.PI * 0.5; }
-function cycleZoom() { targetScale = targetScale > 56 ? 32 : (targetScale < 38 ? 66 : 44); }
-function emitNoise(x, z, maxR, color='rgba(223,164,91,0.55)') { rings.push({ x, z, r:0.4, maxR, color }); }
 
-function doAttack() {
-  if (player.swingCd > 0 || paused) return;
-  player.swingT = 0.32; player.swingCd = 0.48;
-  emitNoise(player.x, player.z, 7.5, 'rgba(180,85,60,0.75)');
-  for (const h of hollows) {
-    if (h.hp <= 0) continue;
-    const dx = h.x - player.x, dz = h.z - player.z, dist = Math.hypot(dx, dz);
-    if (dist < 3.2) {
-      h.hp -= 26;
-      const nx = h.x + (dx/(dist||1))*1.1, nz = h.z + (dz/(dist||1))*1.1;
-      if (!collideWorld(nx, nz, 0.45)) { h.x = nx; h.z = nz; }
-      if (h.hp <= 0) { player.kills++; addFeed('击倒了一具 3D 空壳！', 'rust'); }
+function doAttack(){
+  if(player.swingCd>0||paused) return;
+  cancelSearch();
+  player.swingT=0.32; player.swingCd=0.48;
+  emitNoise(player.x,player.z,7.5,'rgba(180,85,60,0.75)');
+  for(const h of hollows){
+    if(h.hp<=0) continue;
+    const dx=h.x-player.x, dz=h.z-player.z, dist=Math.hypot(dx,dz);
+    if(dist<3.2){
+      h.hp-=26;
+      const nx=h.x+(dx/(dist||1))*1.1, nz=h.z+(dz/(dist||1))*1.1;
+      if(!collideWorld(nx,nz,0.45)){ h.x=nx; h.z=nz; }
+      if(h.hp<=0){ player.kills++; addFeed('击倒了一具 3D 空壳！','rust'); }
     }
   }
 }
 
-function tryInteract() {
-  if (paused) return;
-  for (const it of interactables) {
-    if (Math.hypot(it.x - player.x, it.z - player.z) < 2.6) {
-      if (it.type === 'fire') {
-        it.done = true;
+function tryInteract(){
+  if(paused) return;
+  for(const it of interactables){
+    if(Math.hypot(it.x-player.x, it.z-player.z) < 2.8){
+      if(it.type==='fire'){
+        it.done=true;
         document.getElementById('obj-fire').classList.add('done');
-        addFeed('🔥 点燃了街口 3D 篝火！暖橙色火光照亮了十字路口。', 'amber');
+        addFeed('🔥 点燃了街口 3D 篝火！暖橙色火光照亮了十字路口。','amber');
         return;
       }
-      if (it.type === 'rift' && !it.done) {
-        it.done = true; gainEcho(22);
-        addFeed('💠 在东侧碧瞳小裂隙采集到辉石碎片（回响值 +22）。', 'cyan');
+      if(it.searched){
+        openLootModal(it);
         return;
       }
-      if (it.type === 'loot' && !it.done) {
-        it.done = true; player.lootCount++;
-        player.hp = Math.min(100, player.hp + 20);
-        player.hunger = Math.min(100, player.hunger + 22);
-        player.thirst = Math.min(100, player.thirst + 20);
-        emitNoise(it.x, it.z, 5.5);
-        addFeed(`📦 搜刮【${it.name}】：${it.reward}`, 'amber');
-        if (player.lootCount >= 3) document.getElementById('obj-loot').classList.add('done');
-        return;
-      }
+      // Start real timed 3D crouching search!
+      searching = { target: it, elapsed: 0, duration: 1.4 };
+      document.getElementById('search-title').textContent = `🔎 正在搜索【${it.name}】...`;
+      document.getElementById('search-hud').classList.add('show');
+      emitNoise(it.x, it.z, 6.2);
+      return;
     }
   }
-  addFeed('附近没有可交互的 3D 物资箱或篝火。');
+  addFeed('附近没有可搜索的 3D 物资点（请靠近急救箱、救护车、便利店或裂隙）。');
 }
 
 window.addEventListener('keydown', e => {
-  keys[e.code] = true;
-  if (e.code === 'Escape') { closeModal('radio-modal'); closeModal('map-modal'); }
-  if (paused) return;
-  if (e.code === 'KeyE') tryInteract();
-  if (e.code === 'KeyC') player.stance = player.stance === 'sneak' ? 'walk' : 'sneak';
-  if (e.code === 'KeyF') player.lamp = !player.lamp;
-  if (e.code === 'KeyQ') rotateCam();
-  if (e.code === 'KeyZ') cycleZoom();
-  if (e.code === 'KeyR') openRadio();
-  if (e.code === 'KeyM') openMap();
-  if (e.code === 'Space') doAttack();
+  if(e.code==='Tab'){ e.preventDefault(); if(!paused) openBackpack(); else closeModal('bag-modal'); return; }
+  keys[e.code]=true;
+  if(e.code==='Escape'){ ['bag-modal','loot-modal','radio-modal','map-modal'].forEach(closeModal); return; }
+  if(e.code==='KeyB'||e.code==='KeyI'){ if(!paused) openBackpack(); else closeModal('bag-modal'); return; }
+  if(paused) return;
+  if(e.code==='KeyE') tryInteract();
+  if(e.code==='KeyC') player.stance=player.stance==='sneak'?'walk':'sneak';
+  if(e.code==='KeyF') player.lamp=!player.lamp;
+  if(e.code==='KeyQ') rotateCam();
+  if(e.code==='KeyZ') cycleZoom();
+  if(e.code==='KeyR') openRadio();
+  if(e.code==='KeyM') openMap();
+  if(e.code==='Space') doAttack();
+  if(e.key>='1'&&e.key<='5'){
+    const quick=['expired_spam','water_bottle','med_bandage','handcrank_radio','glintstone_shard'];
+    useItemById(quick[Number(e.key)-1]);
+  }
 });
-window.addEventListener('keyup', e => { keys[e.code] = false; });
-canvas.addEventListener('mousedown', e => { if (e.button === 0) doAttack(); });
-canvas.addEventListener('wheel', e => {
-  targetScale = Math.max(26, Math.min(76, targetScale * (e.deltaY > 0 ? 0.9 : 1.1)));
-}, { passive: true });
+window.addEventListener('keyup', e => { keys[e.code]=false; });
+canvas.addEventListener('mousedown', e => { if(e.button===0 && !paused) doAttack(); });
+canvas.addEventListener('wheel', e => { targetScale=Math.max(26,Math.min(76,targetScale*(e.deltaY>0?0.9:1.1))); }, {passive:true});
 
-// --- Main Loop ---
 let last = performance.now();
-function loop(now) {
+function loop(now){
   requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now - last)/1000);
-  last = now;
-  const t = now * 0.001;
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  const t = now*0.001;
+  camYaw += (targetYaw-camYaw)*Math.min(1,dt*8);
+  camScale += (targetScale-camScale)*Math.min(1,dt*8);
 
-  camYaw += (targetYaw - camYaw) * Math.min(1, dt*8);
-  camScale += (targetScale - camScale) * Math.min(1, dt*8);
-
-  if (!paused) {
-    gameMinutes += dt * 1.5;
-    if (gameMinutes >= 1440) gameMinutes -= 1440;
-    const hh = Math.floor(gameMinutes/60), mm = Math.floor(gameMinutes%60);
-    document.getElementById('clock-txt').textContent = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
-    const isNight = hh >= 19 || hh < 6;
-    document.getElementById('phase-txt').textContent = isNight ? '深夜 · 低温高危' : '黄昏将至';
-    if (!radio18 && hh >= 18) {
-      radio18 = true;
+  if(!paused){
+    gameMinutes += dt*1.5;
+    if(gameMinutes>=1440) gameMinutes-=1440;
+    const hh=Math.floor(gameMinutes/60), mm=Math.floor(gameMinutes%60);
+    document.getElementById('clock-txt').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+    const isNight=hh>=19||hh<6;
+    document.getElementById('phase-txt').textContent=isNight?'深夜 · 低温高危':'黄昏将至';
+    if(!radio18&&hh>=18){
+      radio18=true;
       document.getElementById('radio-btn').classList.add('live');
-      document.getElementById('radio-label').textContent = 'FM 87.6 灯塔 · 正在播报！(按 R)';
-      addFeed('📻 18:00 到了！FM 87.6 林夏正在播报，按 R 收听。', 'amber');
+      document.getElementById('radio-label').textContent='FM 87.6 灯塔 · 正在播报！(按 R)';
+      addFeed('📻 18:00 到了！FM 87.6 林夏正在播报，按 R 收听。','amber');
     }
 
     let ix=0, iz=0;
-    if (keys['KeyW']||keys['ArrowUp']) iz -= 1;
-    if (keys['KeyS']||keys['ArrowDown']) iz += 1;
-    if (keys['KeyA']||keys['ArrowLeft']) ix -= 1;
-    if (keys['KeyD']||keys['ArrowRight']) ix += 1;
-    if (keys['ShiftLeft']||keys['ShiftRight']) player.stance = 'run';
-    else if (player.stance === 'run') player.stance = 'walk';
+    if(keys['KeyW']||keys['ArrowUp']) iz-=1;
+    if(keys['KeyS']||keys['ArrowDown']) iz+=1;
+    if(keys['KeyA']||keys['ArrowLeft']) ix-=1;
+    if(keys['KeyD']||keys['ArrowRight']) ix+=1;
+    if(keys['ShiftLeft']||keys['ShiftRight']) player.stance='run';
+    else if(player.stance==='run') player.stance='walk';
 
-    if (ix || iz) {
-      const l = Math.hypot(ix, iz); ix /= l; iz /= l;
-      const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
-      const wx = ix*cy + iz*sy, wz = -ix*sy + iz*cy;
-      const spd = player.stance==='run' ? 8.4 : (player.stance==='sneak' ? 3.0 : 5.2);
-      const nx = player.x + wx*spd*dt, nz = player.z + wz*spd*dt;
-      if (!collideWorld(nx, player.z, 0.45)) player.x = nx;
-      if (!collideWorld(player.x, nz, 0.45)) player.z = nz;
-
-      const wantRot = Math.atan2(wx, wz);
-      let diff = wantRot - player.rotY;
-      while (diff > Math.PI) diff -= Math.PI*2;
-      while (diff < -Math.PI) diff += Math.PI*2;
-      player.rotY += diff * Math.min(1, dt*12);
-      player.anim = player.stance;
-      stepTimer -= dt;
-      if (stepTimer <= 0 && player.stance !== 'sneak') {
-        stepTimer = player.stance==='run' ? 0.36 : 0.72;
-        emitNoise(player.x, player.z, player.stance==='run' ? 8.5 : 4.2);
+    if(ix||iz){
+      cancelSearch();
+      const l=Math.hypot(ix,iz); ix/=l; iz/=l;
+      const cy=Math.cos(camYaw), sy=Math.sin(camYaw);
+      const wx=ix*cy+iz*sy, wz=-ix*sy+iz*cy;
+      const spd=player.stance==='run'?8.4:(player.stance==='sneak'?3.0:5.2);
+      const nx=player.x+wx*spd*dt, nz=player.z+wz*spd*dt;
+      if(!collideWorld(nx,player.z,0.45)) player.x=nx;
+      if(!collideWorld(player.x,nz,0.45)) player.z=nz;
+      const wantRot=Math.atan2(wx,wz);
+      let diff=wantRot-player.rotY;
+      while(diff>Math.PI) diff-=Math.PI*2; while(diff<-Math.PI) diff+=Math.PI*2;
+      player.rotY+=diff*Math.min(1,dt*12);
+      player.anim=player.stance;
+      stepTimer-=dt;
+      if(stepTimer<=0&&player.stance!=='sneak'){ stepTimer=player.stance==='run'?0.36:0.72; emitNoise(player.x,player.z,player.stance==='run'?8.5:4.2); }
+    } else if(searching){
+      player.anim='search';
+      searching.elapsed += dt;
+      document.getElementById('search-fill').style.width = `${Math.min(100, searching.elapsed/searching.duration*100)}%`;
+      if(searching.elapsed >= searching.duration){
+        const tgt = searching.target;
+        cancelSearch();
+        tgt.searched = true;
+        player.searchedCount++;
+        if(player.searchedCount>=3) document.getElementById('obj-loot').classList.add('done');
+        if(tgt.type==='rift') gainEcho(15);
+        openLootModal(tgt);
       }
     } else {
-      player.anim = 'idle';
+      player.anim='idle';
     }
 
-    if (player.swingT > 0) player.swingT = Math.max(0, player.swingT - dt);
-    if (player.swingCd > 0) player.swingCd = Math.max(0, player.swingCd - dt);
-    if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
+    if(player.swingT>0) player.swingT=Math.max(0,player.swingT-dt);
+    if(player.swingCd>0) player.swingCd=Math.max(0,player.swingCd-dt);
+    if(player.invuln>0) player.invuln=Math.max(0,player.invuln-dt);
 
-    // Passive echo near rift
-    const rift = interactables.find(i => i.id==='rift');
-    if (Math.hypot(player.x - rift.x, player.z - rift.z) < 4.5) gainEcho(dt * 3.5);
+    const rift=interactables.find(i=>i.id==='rift');
+    if(Math.hypot(player.x-rift.x, player.z-rift.z)<4.5) gainEcho(dt*3.2);
 
-    // Hollows AI with real 3D building collision!
-    for (const h of hollows) {
-      if (h.hp <= 0) continue;
-      if (h.atkCd > 0) h.atkCd -= dt;
-      const dx = player.x - h.x, dz = player.z - h.z, dist = Math.hypot(dx, dz);
-      const sight = player.lamp ? 11.5 : (player.stance==='sneak' ? 4.2 : 7.5);
-      if (dist < sight) h.anim = 'walk';
-      else if (dist > 16) h.anim = 'idle';
-      if (h.anim === 'walk' && dist > 1.3) {
-        const nx = h.x + (dx/dist)*h.speed*dt, nz = h.z + (dz/dist)*h.speed*dt;
-        if (!collideWorld(nx, h.z, 0.45)) h.x = nx;
-        if (!collideWorld(h.x, nz, 0.45)) h.z = nz;
-        h.rotY = Math.atan2(dx, dz);
+    for(const h of hollows){
+      if(h.hp<=0) continue;
+      if(h.atkCd>0) h.atkCd-=dt;
+      const dx=player.x-h.x, dz=player.z-h.z, dist=Math.hypot(dx,dz);
+      const sight=player.lamp?11.5:(player.stance==='sneak'?4.2:7.5);
+      if(dist<sight) h.anim='walk'; else if(dist>16) h.anim='idle';
+      if(h.anim==='walk'&&dist>1.3){
+        const nx=h.x+(dx/dist)*h.speed*dt, nz=h.z+(dz/dist)*h.speed*dt;
+        if(!collideWorld(nx,h.z,0.45)) h.x=nx;
+        if(!collideWorld(h.x,nz,0.45)) h.z=nz;
+        h.rotY=Math.atan2(dx,dz);
       }
-      if (dist < 1.45 && h.atkCd <= 0 && player.invuln <= 0) {
-        h.atkCd = 1.15; player.invuln = 0.5;
-        player.hp = Math.max(0, player.hp - 12);
-        addFeed('被 3D 空壳抓伤！（生命 -12）', 'rust');
+      if(dist<1.45&&h.atkCd<=0&&player.invuln<=0){
+        cancelSearch();
+        h.atkCd=1.15; player.invuln=0.5;
+        player.hp=Math.max(0,player.hp-12);
+        addFeed('被 3D 空壳抓伤！（生命 -12）','rust');
       }
     }
+    for(let i=rings.length-1;i>=0;i--){ rings[i].r+=dt*10; if(rings[i].r>=rings[i].maxR) rings.splice(i,1); }
 
-    for (let i=rings.length-1; i>=0; i--) {
-      rings[i].r += dt*10;
-      if (rings[i].r >= rings[i].maxR) rings.splice(i, 1);
+    const curTag=player.swingT>0?'attack':(player.anim==='search'?'sneak':player.anim);
+    ['idle','walk','run','sneak','attack'].forEach(k=>document.getElementById('tag-'+k).classList.toggle('on',k===curTag));
+    document.getElementById('anim-txt').textContent=(player.anim==='search'?'SEARCH':curTag.toUpperCase());
+    document.getElementById('lamp-txt').textContent=player.lamp?'开':'关';
+    document.getElementById('kill-txt').textContent=player.kills;
+    document.getElementById('bar-hp').style.width=player.hp+'%'; document.getElementById('val-hp').textContent=Math.round(player.hp);
+    document.getElementById('bar-hunger').style.width=player.hunger+'%'; document.getElementById('val-hunger').textContent=Math.round(player.hunger);
+    document.getElementById('bar-thirst').style.width=player.thirst+'%'; document.getElementById('val-thirst').textContent=Math.round(player.thirst);
+    document.getElementById('bar-echo').style.width=player.echo+'%'; document.getElementById('val-echo').textContent=Math.round(player.echo);
+  }
+
+  camTarget=[player.x, 0.85, player.z];
+  ctx.fillStyle='#0e1012'; ctx.fillRect(0,0,W,H);
+
+  drawGroundQuad([[-25,0,-21],[25,0,-21],[25,0,21],[-25,0,21]],'#2b2d2a');
+  drawGroundQuad([[-23,0,-19],[-5.2,0,-19],[-5.2,0,-4.6],[-23,0,-4.6]],'#383a36','#252724');
+  drawGroundQuad([[5.2,0,-19],[23,0,-19],[23,0,-4.6],[5.2,0,-4.6]],'#383a36','#252724');
+  drawGroundQuad([[-23,0,4.6],[-5.2,0,4.6],[-5.2,0,19],[-23,0,19]],'#383a36','#252724');
+  drawGroundQuad([[5.2,0,4.6],[23,0,4.6],[23,0,19],[5.2,0,19]],'#383a36','#252724');
+  drawGroundQuad([[-24,0,-4.2],[24,0,-4.2],[24,0,4.2],[-24,0,4.2]],'#1f2223');
+  drawGroundQuad([[-4.6,0,-20],[4.6,0,-20],[4.6,0,20],[-4.6,0,20]],'#1f2223');
+  for(let x=-20;x<=20;x+=4.5){ if(Math.abs(x)<5) continue; drawGroundQuad([[x-1,0.01,-0.15],[x+1,0.01,-0.15],[x+1,0.01,0.15],[x-1,0.01,0.15]],'#787365'); }
+  for(let z=-17;z<=17;z+=4.5){ if(Math.abs(z)<5) continue; drawGroundQuad([[-0.15,0.01,z-1],[0.15,0.01,z-1],[0.15,0.01,z+1],[-0.15,0.01,z+1]],'#787365'); }
+
+  for(const r of rings){
+    const p=project([r.x,0.05,r.z]);
+    ctx.strokeStyle=r.color; ctx.globalAlpha=Math.max(0,1-r.r/r.maxR); ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(p.x,p.y,r.r*camScale*p.persp,r.r*camScale*Math.sin(camPitch)*p.persp,0,0,Math.PI*2); ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+
+  const polys=[];
+  for(const b of buildings){
+    pushBox(polys,[b.w,b.h,b.d],[b.x,b.h/2,b.z],p=>p,b.wall);
+    pushBox(polys,[b.w+0.3,0.35,b.d+0.3],[b.x,b.h+0.15,b.z],p=>p,b.roof);
+    pushBox(polys,[b.w+0.35,0.22,b.d+0.35],[b.x,b.h-0.45,b.z],p=>p,b.trim);
+    pushBox(polys,[1.4,0.9,1.2],[b.x-b.w*0.25,b.h+0.6,b.z-b.d*0.2],p=>p,0x7a7e7c);
+    if(b.kind==='hospital'){
+      pushBox(polys,[2.4,0.16,0.65],[b.x+0.8,b.h+0.42,b.z+0.6],p=>p,0xb4553c,1.2);
+      pushBox(polys,[0.65,0.16,2.4],[b.x+0.8,b.h+0.42,b.z+0.6],p=>p,0xb4553c,1.2);
+      pushBox(polys,[3.6,0.3,2.2],[b.x+1.5,2.3,b.z+b.d/2+1.0],p=>p,0x524e48);
     }
-
-    const curTag = player.swingT > 0 ? 'attack' : player.anim;
-    ['idle','walk','run','sneak','attack'].forEach(k => document.getElementById('tag-'+k).classList.toggle('on', k===curTag));
-    document.getElementById('anim-txt').textContent = curTag.toUpperCase();
-    document.getElementById('stance-txt').textContent = player.stance==='run'?'奔跑':(player.stance==='sneak'?'潜行':'行走');
-    document.getElementById('lamp-txt').textContent = player.lamp ? '开' : '关';
-    document.getElementById('kill-txt').textContent = player.kills;
-    document.getElementById('bar-hp').style.width = player.hp + '%';
-    document.getElementById('val-hp').textContent = Math.round(player.hp);
-    document.getElementById('bar-hunger').style.width = player.hunger + '%';
-    document.getElementById('val-hunger').textContent = Math.round(player.hunger);
-    document.getElementById('bar-thirst').style.width = player.thirst + '%';
-    document.getElementById('val-thirst').textContent = Math.round(player.thirst);
-    document.getElementById('bar-echo').style.width = player.echo + '%';
-    document.getElementById('val-echo').textContent = Math.round(player.echo);
+    if(b.kind==='shop') pushBox(polys,[6.2,0.25,1.4],[b.x,2.5,b.z+b.d/2+0.6],p=>p,0xb4553c);
   }
-
-  camTarget = [player.x, 0.85, player.z];
-
-  // --- RENDER TRUE 3D STREET BLOCK ---
-  ctx.fillStyle = '#0e1012';
-  ctx.fillRect(0, 0, W, H);
-
-  // 1. 3D Procedural Ground (Concrete Sidewalks + Asphalt Crossroad + Road Markings)
-  drawGroundQuad([[-25,0,-21],[25,0,-21],[25,0,21],[-25,0,21]], '#2b2d2a');
-  // Sidewalk concrete slabs
-  drawGroundQuad([[-23,0,-19],[-5.2,0,-19],[-5.2,0,-4.6],[-23,0,-4.6]], '#383a36', '#252724');
-  drawGroundQuad([[5.2,0,-19],[23,0,-19],[23,0,-4.6],[5.2,0,-4.6]], '#383a36', '#252724');
-  drawGroundQuad([[-23,0,4.6],[-5.2,0,4.6],[-5.2,0,19],[-23,0,19]], '#383a36', '#252724');
-  drawGroundQuad([[5.2,0,4.6],[23,0,4.6],[23,0,19],[5.2,0,19]], '#383a36', '#252724');
-  // Asphalt crossroad
-  drawGroundQuad([[-24,0,-4.2],[24,0,-4.2],[24,0,4.2],[-24,0,4.2]], '#1f2223');
-  drawGroundQuad([[-4.6,0,-20],[4.6,0,-20],[4.6,0,20],[-4.6,0,20]], '#1f2223');
-  // Dashed lane lines
-  for (let x=-20; x<=20; x+=4.5) {
-    if (Math.abs(x) < 5) continue;
-    drawGroundQuad([[x-1,0.01,-0.15],[x+1,0.01,-0.15],[x+1,0.01,0.15],[x-1,0.01,0.15]], '#787365');
+  for(const v of vehicles){
+    const xv=p=>add3(rotY(p,v.rot),[v.x,0,v.z]);
+    pushBox(polys,[v.w,0.72,v.d],[0,0.62,0],xv,v.body);
+    pushBox(polys,[v.w*0.62,0.78,v.d*0.88],[-v.w*0.08,1.32,0],xv,v.body);
+    pushBox(polys,[v.w+0.04,0.22,v.d+0.04],[0,0.62,0],xv,v.stripe);
+    if(v.kind==='ambulance') pushBox(polys,[0.35,0.18,0.8],[0.6,1.78,0],xv,0xb4553c,1.4);
+    for(const wx of [-v.w*0.32,v.w*0.32]) for(const wz of [-v.d*0.48,v.d*0.48]) pushBox(polys,[0.6,0.6,0.28],[wx,0.3,wz],xv,0x1e2022);
   }
-  for (let z=-17; z<=17; z+=4.5) {
-    if (Math.abs(z) < 5) continue;
-    drawGroundQuad([[-0.15,0.01,z-1],[0.15,0.01,z-1],[0.15,0.01,z+1],[-0.15,0.01,z+1]], '#787365');
+  for(const br of barriers){
+    pushBox(polys,[br.w,0.88,br.d],[br.x,0.44,br.z],p=>p,0x6f6c64);
+    pushBox(polys,[br.w*0.92,0.18,br.d*0.55],[br.x,0.94,br.z],p=>p,0x858177);
   }
-
-  // 2. 3D Sound Ripples
-  for (const r of rings) {
-    const p = project([r.x, 0.05, r.z]);
-    ctx.strokeStyle = r.color; ctx.globalAlpha = Math.max(0, 1 - r.r/r.maxR); ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(p.x, p.y, r.r*camScale*p.persp, r.r*camScale*Math.sin(camPitch)*p.persp, 0, 0, Math.PI*2); ctx.stroke();
+  for(const l of streetLamps){
+    pushBox(polys,[0.18,4.4,0.18],[l.x,2.2,l.z],p=>p,0x3b3f42);
+    pushBox(polys,[1.2,0.14,0.16],[l.x+(l.x<0?0.5:-0.5),4.35,l.z],p=>p,0x3b3f42);
+    if(l.lit) pushBox(polys,[0.35,0.18,0.28],[l.x+(l.x<0?1.0:-1.0),4.22,l.z],p=>p,0xdfa45b,2.0);
   }
-  ctx.globalAlpha = 1;
-
-  // 3. Collect ALL True 3D Polygons
-  const polys = [];
-
-  // 3D Buildings (multi-part low-poly architecture!)
-  for (const b of buildings) {
-    // Main volume + roof parapet + trim
-    pushBox(polys, [b.w, b.h, b.d], [b.x, b.h/2, b.z], p=>p, b.wall);
-    pushBox(polys, [b.w+0.3, 0.35, b.d+0.3], [b.x, b.h+0.15, b.z], p=>p, b.roof);
-    pushBox(polys, [b.w+0.35, 0.22, b.d+0.35], [b.x, b.h-0.45, b.z], p=>p, b.trim);
-    // Rooftop AC units
-    pushBox(polys, [1.4, 0.9, 1.2], [b.x - b.w*0.25, b.h+0.6, b.z - b.d*0.2], p=>p, 0x7a7e7c);
-    if (b.kind === 'hospital') {
-      // Glowing Red Cross on roof + entrance canopy
-      pushBox(polys, [2.4, 0.16, 0.65], [b.x+0.8, b.h+0.42, b.z+0.6], p=>p, 0xb4553c, 1.2);
-      pushBox(polys, [0.65, 0.16, 2.4], [b.x+0.8, b.h+0.42, b.z+0.6], p=>p, 0xb4553c, 1.2);
-      pushBox(polys, [3.6, 0.3, 2.2], [b.x+1.5, 2.3, b.z+b.d/2+1.0], p=>p, 0x524e48);
-    }
-    if (b.kind === 'shop') {
-      // Broken warm-amber shop awning
-      pushBox(polys, [6.2, 0.25, 1.4], [b.x, 2.5, b.z+b.d/2+0.6], p=>p, 0xb4553c);
-    }
+  for(const tr of deadTrees){
+    pushBox(polys,[0.34*tr.s,2.8*tr.s,0.34*tr.s],[tr.x,1.4*tr.s,tr.z],p=>p,0x453a30);
+    pushBox(polys,[1.8*tr.s,0.22*tr.s,0.22*tr.s],[tr.x+0.5*tr.s,2.4*tr.s,tr.z],p=>p,0x453a30);
+    pushBox(polys,[0.22*tr.s,0.22*tr.s,1.5*tr.s],[tr.x,2.7*tr.s,tr.z-0.4*tr.s],p=>p,0x453a30);
   }
-
-  // 3D Vehicles (chassis + cabin + 4 wheels + lightbar)
-  for (const v of vehicles) {
-    const xv = p => add3(rotY(p, v.rot), [v.x, 0, v.z]);
-    pushBox(polys, [v.w, 0.72, v.d], [0, 0.62, 0], xv, v.body);
-    pushBox(polys, [v.w*0.62, 0.78, v.d*0.88], [-v.w*0.08, 1.32, 0], xv, v.body);
-    pushBox(polys, [v.w+0.04, 0.22, v.d+0.04], [0, 0.62, 0], xv, v.stripe);
-    if (v.kind === 'ambulance') pushBox(polys, [0.35, 0.18, 0.8], [0.6, 1.78, 0], xv, 0xb4553c, 1.4);
-    for (const wx of [-v.w*0.32, v.w*0.32]) for (const wz of [-v.d*0.48, v.d*0.48]) {
-      pushBox(polys, [0.6, 0.6, 0.28], [wx, 0.3, wz], xv, 0x1e2022);
+  for(const it of interactables){
+    if(it.type==='loot'){
+      pushBox(polys,[0.95,0.65,0.75],[it.x,0.32,it.z],p=>p,it.done?0x3b3e40:0xa37846);
+      if(!it.done) pushBox(polys,[0.98,0.12,0.78],[it.x,0.68,it.z],p=>p,0xdfa45b,1.2);
+    } else if(it.type==='fire'){
+      pushBox(polys,[1.1,0.22,0.28],[it.x,0.11,it.z],p=>p,0x523c2a);
+      pushBox(polys,[0.28,0.22,1.1],[it.x,0.11,it.z],p=>p,0x523c2a);
+      if(it.done){ const fh=0.75+Math.sin(t*14)*0.18; pushBox(polys,[0.42,fh,0.42],[it.x,0.22+fh/2,it.z],p=>p,0xdfa45b,2.2); }
+    } else if(it.type==='rift'){
+      for(let i=0;i<5;i++){ const a=i*1.25+0.2, ox=Math.cos(a)*0.85, oz=Math.sin(a)*0.85, h=1.4+(i%2)*0.9; pushBox(polys,[0.48,h,0.48],[it.x+ox,h/2,it.z+oz],p=>p,0x5ec7d6,1.6); }
     }
   }
 
-  // 3D Concrete Jersey Barriers
-  for (const br of barriers) {
-    pushBox(polys, [br.w, 0.88, br.d], [br.x, 0.44, br.z], p=>p, 0x6f6c64);
-    pushBox(polys, [br.w*0.92, 0.18, br.d*0.55], [br.x, 0.94, br.z], p=>p, 0x858177);
-  }
-
-  // 3D Street Lamps
-  for (const l of streetLamps) {
-    pushBox(polys, [0.18, 4.4, 0.18], [l.x, 2.2, l.z], p=>p, 0x3b3f42);
-    pushBox(polys, [1.2, 0.14, 0.16], [l.x + (l.x<0?0.5:-0.5), 4.35, l.z], p=>p, 0x3b3f42);
-    if (l.lit) pushBox(polys, [0.35, 0.18, 0.28], [l.x + (l.x<0?1.0:-1.0), 4.22, l.z], p=>p, 0xdfa45b, 2.0);
-  }
-
-  // 3D Dead Trees
-  for (const tr of deadTrees) {
-    pushBox(polys, [0.34*tr.s, 2.8*tr.s, 0.34*tr.s], [tr.x, 1.4*tr.s, tr.z], p=>p, 0x453a30);
-    pushBox(polys, [1.8*tr.s, 0.22*tr.s, 0.22*tr.s], [tr.x+0.5*tr.s, 2.4*tr.s, tr.z], p=>p, 0x453a30);
-    pushBox(polys, [0.22*tr.s, 0.22*tr.s, 1.5*tr.s], [tr.x, 2.7*tr.s, tr.z-0.4*tr.s], p=>p, 0x453a30);
-  }
-
-  // 3D Interactive Crates, Campfire & Cyan Rift Crystals
-  for (const it of interactables) {
-    if (it.type === 'loot') {
-      pushBox(polys, [0.95, 0.65, 0.75], [it.x, 0.32, it.z], p=>p, it.done ? 0x3b3e40 : 0xa37846);
-      if (!it.done) pushBox(polys, [0.98, 0.12, 0.78], [it.x, 0.68, it.z], p=>p, 0xdfa45b, 1.2);
-    } else if (it.type === 'fire') {
-      pushBox(polys, [1.1, 0.22, 0.28], [it.x, 0.11, it.z], p=>p, 0x523c2a);
-      pushBox(polys, [0.28, 0.22, 1.1], [it.x, 0.11, it.z], p=>p, 0x523c2a);
-      if (it.done) {
-        const fh = 0.75 + Math.sin(t*14)*0.18;
-        pushBox(polys, [0.42, fh, 0.42], [it.x, 0.22 + fh/2, it.z], p=>p, 0xdfa45b, 2.2);
-      }
-    } else if (it.type === 'rift') {
-      for (let i=0;i<5;i++) {
-        const a = i*1.25 + 0.2, ox = Math.cos(a)*0.85, oz = Math.sin(a)*0.85, h = 1.4 + (i%2)*0.9;
-        pushBox(polys, [0.48, h, 0.48], [it.x+ox, h/2, it.z+oz], p=>p, 0x5ec7d6, 1.6);
-      }
-    }
-  }
-
-  // 3D 14-Joint Hero & Hollows
   renderHumanoid3D(polys, player, t, false);
-  for (const h of hollows) if (h.hp > 0) renderHumanoid3D(polys, h, t + h.phase, true);
+  for(const h of hollows) if(h.hp>0) renderHumanoid3D(polys, h, t+h.phase, true);
 
-  // Depth-Sort ALL 3D Polygons (characters truly walk behind/in front of buildings & cars!)
-  polys.sort((a, b) => a.z - b.z);
-  for (const poly of polys) {
-    if (poly.shadow) {
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath(); ctx.ellipse(poly.x, poly.y, poly.rx, poly.ry, 0, 0, Math.PI*2); ctx.fill();
-      continue;
-    }
-    ctx.fillStyle = poly.fill;
-    ctx.strokeStyle = 'rgba(12,14,16,0.32)';
-    ctx.lineWidth = 0.7;
-    ctx.beginPath();
-    ctx.moveTo(poly.pts[0].x, poly.pts[0].y);
-    ctx.lineTo(poly.pts[1].x, poly.pts[1].y);
-    ctx.lineTo(poly.pts[2].x, poly.pts[2].y);
-    ctx.lineTo(poly.pts[3].x, poly.pts[3].y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+  polys.sort((a,b)=>a.z-b.z);
+  for(const poly of polys){
+    if(poly.shadow){ ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(poly.x,poly.y,poly.rx,poly.ry,0,0,Math.PI*2); ctx.fill(); continue; }
+    ctx.fillStyle=poly.fill; ctx.strokeStyle='rgba(12,14,16,0.32)'; ctx.lineWidth=0.7;
+    ctx.beginPath(); ctx.moveTo(poly.pts[0].x,poly.pts[0].y); ctx.lineTo(poly.pts[1].x,poly.pts[1].y); ctx.lineTo(poly.pts[2].x,poly.pts[2].y); ctx.lineTo(poly.pts[3].x,poly.pts[3].y); ctx.closePath();
+    ctx.fill(); ctx.stroke();
   }
 
-  // 4. Floating 3D Interaction Prompts
-  for (const it of interactables) {
-    if (Math.hypot(it.x - player.x, it.z - player.z) < 3.2) {
-      const p = project([it.x, 1.4, it.z]);
-      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(15,17,19,0.85)';
-      ctx.fillRect(p.x - 58, p.y - 16, 116, 20);
-      ctx.fillStyle = it.done ? '#9aa09e' : '#dfa45b';
-      ctx.fillText(it.done ? `${it.name}（已完成）` : `[E] ${it.name}`, p.x, p.y - 2);
+  for(const it of interactables){
+    if(Math.hypot(it.x-player.x, it.z-player.z)<3.4){
+      const p=project([it.x,1.4,it.z]);
+      ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+      ctx.fillStyle='rgba(15,17,19,0.86)'; ctx.fillRect(p.x-66,p.y-16,132,20);
+      ctx.fillStyle=it.done?'#9aa09e':'#dfa45b';
+      const txt = it.type==='fire'?(it.done?'篝火已点燃':'[E] 点燃篝火'):(it.done?`${it.name}（已空）`:(it.searched?`[E] 打开 ${it.name}`:`[E] 搜索 ${it.name}`));
+      ctx.fillText(txt, p.x, p.y-2);
     }
   }
 
-  // 5. Real-time Warm Lantern / Campfire / Cyan Rift Light Pools + Dusk Vignette
-  const hp = project([player.x, 1.0, player.z]);
-  if (player.lamp) {
-    const rad = player.hasNightPupil ? 270 : 195;
-    const g = ctx.createRadialGradient(hp.x, hp.y, 12, hp.x, hp.y, rad);
-    g.addColorStop(0, 'rgba(223,164,91,0.26)'); g.addColorStop(1, 'rgba(223,164,91,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hp.x, hp.y, rad, 0, Math.PI*2); ctx.fill();
+  const hp=project([player.x,1.0,player.z]);
+  if(player.lamp){
+    const rad=player.hasNightPupil?270:195;
+    const g=ctx.createRadialGradient(hp.x,hp.y,12,hp.x,hp.y,rad);
+    g.addColorStop(0,'rgba(223,164,91,0.26)'); g.addColorStop(1,'rgba(223,164,91,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(hp.x,hp.y,rad,0,Math.PI*2); ctx.fill();
   }
-  const fireObj = interactables.find(i=>i.id==='campfire');
-  if (fireObj.done) {
-    const fp = project([fireObj.x, 0.8, fireObj.z]);
-    const fg = ctx.createRadialGradient(fp.x, fp.y, 10, fp.x, fp.y, 190);
-    fg.addColorStop(0, 'rgba(223,164,91,0.38)'); fg.addColorStop(1, 'rgba(223,164,91,0)');
-    ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fp.x, fp.y, 190, 0, Math.PI*2); ctx.fill();
+  const fireObj=interactables.find(i=>i.id==='campfire');
+  if(fireObj.done){
+    const fp=project([fireObj.x,0.8,fireObj.z]);
+    const fg=ctx.createRadialGradient(fp.x,fp.y,10,fp.x,fp.y,190);
+    fg.addColorStop(0,'rgba(223,164,91,0.38)'); fg.addColorStop(1,'rgba(223,164,91,0)');
+    ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(fp.x,fp.y,190,0,Math.PI*2); ctx.fill();
   }
-  const riftObj = interactables.find(i=>i.id==='rift');
-  const rp = project([riftObj.x, 1.2, riftObj.z]);
-  const rg = ctx.createRadialGradient(rp.x, rp.y, 12, rp.x, rp.y, 180);
-  rg.addColorStop(0, 'rgba(94,199,214,0.32)'); rg.addColorStop(1, 'rgba(94,199,214,0)');
-  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(rp.x, rp.y, 180, 0, Math.PI*2); ctx.fill();
-
-  const hh = gameMinutes/60;
-  const nightA = hh >= 19 || hh < 6 ? 0.54 : 0.24;
-  const vig = ctx.createRadialGradient(hp.x, hp.y, player.hasNightPupil ? 220 : 145, hp.x, hp.y, Math.max(W,H)*0.72);
-  vig.addColorStop(0, 'rgba(10,12,15,0)');
-  vig.addColorStop(1, `rgba(10,12,15,${nightA})`);
-  ctx.fillStyle = vig;
-  ctx.fillRect(0, 0, W, H);
+  const hh=gameMinutes/60, nightA=hh>=19||hh<6?0.54:0.24;
+  const vig=ctx.createRadialGradient(hp.x,hp.y,player.hasNightPupil?220:145,hp.x,hp.y,Math.max(W,H)*0.72);
+  vig.addColorStop(0,'rgba(10,12,15,0)'); vig.addColorStop(1,`rgba(10,12,15,${nightA})`);
+  ctx.fillStyle=vig; ctx.fillRect(0,0,W,H);
 }
 
-addFeed('已升级为 1:1 全 3D 低多边形街区！所有建筑、车辆、路障均为实心 3D 模型。', 'cyan');
-addFeed('提示：人物可绕行 3D 建筑并产生真实遮挡；按 M 打开宏观世界大地图。', 'amber');
+renderHotbar();
+addFeed('已加入【定时翻找搜索（带蹲下动作与噪音）】和【负重背包系统】！','cyan');
+addFeed('靠近物资箱按 E 搜索，按 B / Tab 或点右上角「🎒 背包」整理与使用物资。','amber');
 requestAnimationFrame(loop);
 </script>
 </body>
