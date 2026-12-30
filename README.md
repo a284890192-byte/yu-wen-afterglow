@@ -20,6 +20,7 @@
 | `assets/models/` | 林夏低多边形 3D 模型（GLB / OBJ / 预览图） |
 | [`assets/maps/world-map.html`](assets/maps/world-map.html) | 世界地图扩展探索版（3200×2200、8 大区域、36 处可探索地点、类型筛选、探索进度、纪元切换、空壳尸群分布） |
 | `assets/maps/world-map.png` | 俯视角低多边形世界地图概念图（含空壳尸群） |
+| `assets/maps/world-map-expanded.png` | 扩展大范围俯视角低多边形世界地图概念图（8 大区域、发光森林、流民营地、机场列车与密集空壳尸群） |
 
 ## 角色视觉资产（WorkBuddy 协作产出）
 
