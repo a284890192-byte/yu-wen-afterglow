@@ -1,0 +1,186 @@
+{
+  "schema_version": "1.0",
+  "source": "docs/character-designs.md",
+  "characters": [
+    {
+      "id": "lin_xia",
+      "name": "林夏",
+      "role": "灯塔电台主播 · 前深井研究员",
+      "faction": "beacon",
+      "active_eras": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "accent_color": "#dfa45b",
+      "signature_items": [
+        "手摇收音机",
+        "监听耳机",
+        "电台记录本"
+      ],
+      "quote": "回响不是武器，是一句问候。它们只是想知道，这边还有没有人。",
+      "assets": {
+        "lowpoly": "assets/characters/lowpoly/林夏-lowpoly.png",
+        "transparent": "assets/characters/transparent/林夏-透明底.png",
+        "thumb": "assets/characters/thumbs/林夏-lowpoly_thumb.jpg",
+        "model_bust_glb": "assets/models/林夏-3D.glb",
+        "model_preview": "assets/models/林夏-3D-preview.png"
+      }
+    },
+    {
+      "id": "chen_feng",
+      "name": "陈锋",
+      "role": "秩序守望上校 · 北方军政府建立者",
+      "faction": "order_watch",
+      "active_eras": [
+        0,
+        1,
+        2
+      ],
+      "accent_color": "#8a9a6b",
+      "signature_items": [
+        "焦边机场塔台地图",
+        "褪色上校肩章"
+      ],
+      "quote": "火焰烧了七天七夜。当灰烬落定，秩序回来了。只是，能享受秩序的人不多了。",
+      "assets": {
+        "lowpoly": "assets/characters/lowpoly/陈锋-lowpoly.png",
+        "transparent": "assets/characters/transparent/陈锋-透明底.png",
+        "thumb": "assets/characters/thumbs/陈锋-lowpoly_thumb.jpg"
+      }
+    },
+    {
+      "id": "chen_jin",
+      "name": "陈烬",
+      "role": "陈锋之子 · 继任者／牧尸人（双线分支）",
+      "faction": "order_watch",
+      "active_eras": [
+        2,
+        3
+      ],
+      "accent_color": "#5ec7d6",
+      "signature_items": [
+        "旧肩章",
+        "骨哨",
+        "暗袋青蓝辉石"
+      ],
+      "quote": "我父亲焚烧了半个城市来『拯救』世界。我花了十年，才明白他错在哪里。",
+      "assets": {
+        "lowpoly": "assets/characters/lowpoly/陈烬-lowpoly.png",
+        "transparent": "assets/characters/transparent/陈烬-透明底.png",
+        "thumb": "assets/characters/thumbs/陈烬-lowpoly_thumb.jpg"
+      }
+    },
+    {
+      "id": "lao_zhao",
+      "name": "老赵",
+      "role": "归田会水库农场公社发起人",
+      "faction": "return_to_fields",
+      "active_eras": [
+        1,
+        2
+      ],
+      "accent_color": "#c8a862",
+      "signature_items": [
+        "缺口搪瓷缸",
+        "磨亮的旧锄头"
+      ],
+      "quote": "别把门关得太紧，外面还有人。",
+      "assets": {
+        "lowpoly": "assets/characters/lowpoly/老赵-lowpoly.png",
+        "transparent": "assets/characters/transparent/老赵-透明底.png",
+        "thumb": "assets/characters/thumbs/老赵-lowpoly_thumb.jpg"
+      }
+    },
+    {
+      "id": "zhao_he",
+      "name": "赵禾",
+      "role": "老赵养女 · 归田会首领",
+      "faction": "return_to_fields",
+      "active_eras": [
+        2,
+        3,
+        4
+      ],
+      "accent_color": "#c8a862",
+      "signature_items": [
+        "种子袋",
+        "修枝剪",
+        "联姻信封"
+      ],
+      "quote": "我父亲说，别把门关得太紧。我会记住的。",
+      "assets": {
+        "lowpoly": "assets/characters/lowpoly/赵禾-lowpoly.png",
+        "transparent": "assets/characters/transparent/赵禾-透明底.png",
+        "thumb": "assets/characters/thumbs/赵禾-lowpoly_thumb.jpg"
+      }
+    },
+    {
+      "id": "cheng_tuo",
+      "name": "「秤砣」",
+      "role": "铁桥商人 · 商路与辉石财阀核心",
+      "faction": "scavenger_union",
+      "active_eras": [
+        1,
+        2,
+        3
+      ],
+      "accent_color": "#b4553c",
+      "signature_items": [
+        "老式杆秤",
+        "后视镜改装护目镜"
+      ],
+      "quote": "一颗子弹换一顿饭，一条情报换一条命。",
+      "assets": {
+        "lowpoly": "assets/characters/lowpoly/秤砣-lowpoly.png",
+        "transparent": "assets/characters/transparent/秤砣-透明底.png",
+        "thumb": "assets/characters/thumbs/秤砣-lowpoly_thumb.jpg"
+      }
+    },
+    {
+      "id": "prophet",
+      "name": "「先知」",
+      "role": "回响教团精神领袖 · 活雕像",
+      "faction": "echo_cult",
+      "active_eras": [
+        1,
+        2,
+        3
+      ],
+      "accent_color": "#5ec7d6",
+      "signature_items": [
+        "拼缝旧帐篷长袍",
+        "辉石结晶双手"
+      ],
+      "quote": "所有裂隙同时发光。教团说，那是彼岸在呼唤。",
+      "assets": {
+        "lowpoly": "assets/characters/lowpoly/先知-lowpoly.png",
+        "transparent": "assets/characters/transparent/先知-透明底.png",
+        "thumb": "assets/characters/thumbs/先知-lowpoly_thumb.jpg"
+      }
+    },
+    {
+      "id": "resonant",
+      "name": "共鸣体",
+      "role": "空壳之潮高阶形态 · 群体意识使者",
+      "faction": "hollow_tide",
+      "active_eras": [
+        3,
+        4
+      ],
+      "accent_color": "#5ec7d6",
+      "signature_items": [
+        "白旗",
+        "青蓝共鸣纹",
+        "拼贴旧衣"
+      ],
+      "quote": "我们……记得……你们。",
+      "assets": {
+        "lowpoly": "assets/characters/lowpoly/共鸣体-lowpoly.png",
+        "transparent": "assets/characters/transparent/共鸣体-透明底.png",
+        "thumb": "assets/characters/thumbs/共鸣体-lowpoly_thumb.jpg"
+      }
+    }
+  ]
+}

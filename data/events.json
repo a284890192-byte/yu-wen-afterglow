@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0",
+  "source": "docs/game-script.md",
+  "annual_events": [
+    {
+      "id": "echo_anniversary",
+      "name": "回响纪念日",
+      "season": "spring",
+      "day": 1,
+      "era_min": 1,
+      "text": "每年的这一天，凌晨 03:17，所有空壳都会同时停下，望向北方。"
+    },
+    {
+      "id": "great_migration",
+      "name": "大迁徙",
+      "season": "spring",
+      "day": 5,
+      "era_min": 2,
+      "text": "尸群开始向南迁移，像候鸟一样。没人知道它们要去哪。"
+    },
+    {
+      "id": "rift_night",
+      "name": "裂隙之夜",
+      "season": "summer",
+      "day": 4,
+      "era_min": 3,
+      "text": "所有裂隙同时发光。教团说，那是彼岸在呼唤。"
+    },
+    {
+      "id": "harvest_festival",
+      "name": "丰收节",
+      "season": "autumn",
+      "day": 4,
+      "era_min": 1,
+      "text": "篝火、烤肉、劣质的土豆酒。今晚，所有人都假装末日从未发生。"
+    },
+    {
+      "id": "blood_moon_horde",
+      "name": "血月尸潮",
+      "season": "autumn",
+      "day": 8,
+      "era_min": 1,
+      "text": "月亮变红了。今晚，锁好门。"
+    },
+    {
+      "id": "iron_bridge_fair",
+      "name": "铁桥大集",
+      "season": "winter",
+      "day": 4,
+      "era_min": 1,
+      "text": "全世界的商人都来了。你能买到任何东西——包括你不该知道的秘密。"
+    }
+  ],
+  "world_milestones": [
+    {
+      "year": 1,
+      "text": "最后的军用直升机坠毁在城郊。"
+    },
+    {
+      "year": 2,
+      "text": "一场瘟疫在没有医生的聚落里蔓延。"
+    },
+    {
+      "year": 5,
+      "text": "旧水坝决堤，下游三个聚落消失。"
+    },
+    {
+      "year": 8,
+      "text": "第一个在灾后出生的孩子，成为了阵营领袖。"
+    },
+    {
+      "year": 12,
+      "text": "有人修好了一台无线电发射塔。世界另一端，回复了信号。"
+    },
+    {
+      "year": 20,
+      "text": "共鸣体派来了使者。"
+    },
+    {
+      "year": 30,
+      "text": "最后一位亲历过灾变的老人去世了。"
+    }
+  ],
+  "random_events": [
+    {
+      "id": "midnight_knock",
+      "name": "深夜敲门",
+      "era_min": 0,
+      "text": "凌晨三点，门外传来规律的敲击声，三短一长。一个虚弱的声音说：“求求你……我有药品……”",
+      "choices": [
+        "开门",
+        "隔着门问话",
+        "保持安静"
+      ]
+    },
+    {
+      "id": "veteran_request",
+      "name": "老兵的请求",
+      "era_min": 2,
+      "text": "一个满头白发的老人找到你：“我想再看一眼我以前的家。在城东，第七街区。我知道那里很危险……但我快没时间了。”",
+      "choices": [
+        "护送他前往",
+        "婉拒"
+      ]
+    },
+    {
+      "id": "child_question",
+      "name": "孩子的问题",
+      "era_min": 2,
+      "text": "一个孩子拉着你的衣角：“爷爷说，以前人们会坐着铁鸟在天上飞。是真的吗？”",
+      "choices": [
+        "讲述旧世界的故事",
+        "告诉他那只是传说",
+        "带他去看机场的飞机残骸"
+      ]
+    },
+    {
+      "id": "marriage_alliance",
+      "name": "联姻提议",
+      "era_min": 2,
+      "text": "归田会的使者带来一封信：“赵禾首领希望，两个聚落能结为一家。”",
+      "choices": [
+        "接受联姻",
+        "婉拒但保持贸易"
+      ]
+    },
+    {
+      "id": "resonant_envoy",
+      "name": "共鸣体使者",
+      "era_min": 3,
+      "text": "一个空壳站在城门口，没有攻击，只是举起了一面白旗。它张开嘴，用生涩的声音说：“谈……判。”",
+      "choices": [
+        "走出城门谈判",
+        "警戒观望",
+        "开火驱逐"
+      ]
+    },
+    {
+      "id": "grave_visitor",
+      "name": "墓前访客",
+      "era_min": 1,
+      "text": "每年清明，总有一个陌生人在你上一代角色的墓前放一束野花。",
+      "choices": [
+        "上前搭话",
+        "静静看着他离开"
+      ]
+    }
+  ]
+}

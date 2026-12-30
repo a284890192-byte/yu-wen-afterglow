@@ -11,8 +11,10 @@
 | 文件 | 说明 |
 |---|---|
 | [`docs/game-script.md`](docs/game-script.md) | 完整游戏文案（世界观、四大纪元、五幕主线、传承系统、阵营、物品/事件/日志文本、结局、UI 提示语、商店页文案） |
+| [`docs/game-design-plan.md`](docs/game-design-plan.md) | 完整游戏设计方案 GDD v1.0（资产与 3D 管线评估、三层循环、压缩历法、核心系统、UI 规范与 M0–M4 路线图） |
 | [`AGENTS.md`](AGENTS.md) | 给 AI 协作者看的说明：设定要点、写作规范、修改流程 |
 | [`docs/character-designs.md`](docs/character-designs.md) | 8 位核心人物视觉设定稿（外貌、服装材质、台词、人物弧光、俯视角低模识别标志） |
+| `data/` | 程序与多 AI 直接读取的结构化数据表（`eras.json`、`factions.json`、`characters.json`、`locations.json`、`items.json`、`mutations.json`、`events.json`、`logs.json`） |
 | [`assets/characters/codex.html`](assets/characters/codex.html) | 8 人角色图鉴页（离线可看，含人物小传与原文台词） |
 | `assets/characters/lowpoly/` | 8 张俯视角游戏低多边形角色图 |
 | `assets/characters/transparent/` | 8 张透明底角色贴图 |
