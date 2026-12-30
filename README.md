@@ -12,6 +12,18 @@
 |---|---|
 | [`docs/game-script.md`](docs/game-script.md) | 完整游戏文案（世界观、四大纪元、五幕主线、传承系统、阵营、物品/事件/日志文本、结局、UI 提示语、商店页文案） |
 | [`AGENTS.md`](AGENTS.md) | 给 AI 协作者看的说明：设定要点、写作规范、修改流程 |
+| [`docs/character-designs.md`](docs/character-designs.md) | 8 位核心人物视觉设定稿（外貌、服装材质、台词、人物弧光、俯视角低模识别标志） |
+| [`assets/characters/codex.html`](assets/characters/codex.html) | 8 人角色图鉴页（离线可看，含人物小传与原文台词） |
+| `assets/characters/lowpoly/` | 8 张俯视角游戏低多边形角色图 |
+| `assets/characters/transparent/` | 8 张透明底角色贴图 |
+| `assets/characters/solid/` | 8 张统一深灰纯色底角色贴图 |
+| `assets/models/` | 林夏低多边形 3D 模型（GLB / OBJ / 预览图） |
+
+## 角色视觉资产（WorkBuddy 协作产出）
+
+- 依据 `docs/game-script.md` v2.0 与 `AGENTS.md` 提炼 8 位核心人物设定，未改动原有时间轴、阵营、人物关系与关键术语。
+- 统一视觉基调：灰烬白 / 锈红 / 旧军绿 / 土褐，辉石青蓝与灯塔暖橙为唯二高饱和光色；角色图采用俯视角约 60° 正交视角、切面平涂低多边形。
+- 陈烬保留原设定中「继任秩序守望／成为牧尸人」的双线余地。
 
 ## 核心设定速览
 

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《余温》AFTERGLOW · 角色图鉴</title>
+<style>
+  :root{
+    --bg:#0f1113; --panel:#181c1f; --panel2:#1f2428; --line:#2c3338;
+    --text:#e6e2da; --muted:#9aa09e; --dim:#6e7674;
+    --rust:#b4553c; --amber:#dfa45b; --cyan:#5ec7d6; --olive:#8a9a6b; --wheat:#c8a862;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1440px;margin:0 auto;padding:48px 32px 64px}
+  header{border-bottom:1px solid var(--line);padding-bottom:32px;margin-bottom:36px;position:relative}
+  header:after{content:"";position:absolute;left:0;bottom:-1px;width:180px;height:2px;background:var(--rust)}
+  .eyebrow{font-size:11px;letter-spacing:.32em;color:var(--rust);text-transform:uppercase;margin-bottom:12px}
+  h1{font-size:44px;font-weight:700;letter-spacing:.06em;line-height:1.15}
+  h1 span{font-size:15px;letter-spacing:.28em;color:var(--dim);font-weight:400;margin-left:14px;vertical-align:middle}
+  .tagline{margin-top:14px;font-size:17px;color:var(--amber);letter-spacing:.04em}
+  .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px 26px;font-size:12px;color:var(--muted)}
+  .meta b{color:var(--text);font-weight:600}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:34px}
+  .stat{background:var(--panel);border:1px solid var(--line);padding:16px 18px}
+  .stat .num{font-size:26px;font-weight:700;color:var(--amber);line-height:1.2}
+  .stat .lab{font-size:12px;color:var(--muted);margin-top:4px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+  .card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .card .top{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.14em;color:var(--muted)}
+  .idx{color:var(--accent);font-weight:700}
+  .faction{color:var(--accent)}
+  .imgbox{background:#121518;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .imgbox img{width:100%;height:100%;object-fit:cover;display:block}
+  .body{padding:16px 16px 18px;flex:1;display:flex;flex-direction:column}
+  .name{font-size:21px;font-weight:700;letter-spacing:.06em}
+  .role{font-size:12px;color:var(--accent);margin-top:3px}
+  .era{font-size:11px;color:var(--dim);margin-top:4px;letter-spacing:.03em}
+  .divider{height:1px;background:var(--line);margin:12px 0}
+  .field{font-size:12px;color:var(--muted);margin-bottom:7px}
+  .field b{color:var(--text);font-weight:600}
+  .quote{font-size:12px;color:var(--text);border-left:2px solid var(--accent);padding-left:10px;margin-top:auto;padding-top:4px;opacity:.9}
+  .bio{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.65}
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  @media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.wrap{padding:28px 16px 40px}.grid{grid-template-columns:1fr}h1{font-size:32px}h1 span{display:block;margin:6px 0 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">AFTERGLOW · CHARACTER CODEX</div>
+    <h1>《余温》<span>角色图鉴</span></h1>
+    <div class="tagline">“末日不是一天，是一生。而你要在它的余温里，活过一代又一代。”</div>
+    <div class="meta">
+      <span>类型：<b>俯视角开放世界末日生存 · 长线叙事沙盒</b></span>
+      <span>原作：<b>GG</b></span>
+      <span>画风：<b>俯视角游戏低多边形</b></span>
+      <span>设定来源：<b>docs/game-script.md v2.0</b></span>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="num">08</div><div class="lab">核心人物</div></div>
+    <div class="stat"><div class="num">05</div><div class="lab">阵营与空壳之潮</div></div>
+    <div class="stat"><div class="num">04</div><div class="lab">纪元 · 数十年传承</div></div>
+    <div class="stat"><div class="num">FM 87.6</div><div class="lab">灯塔 · 每天 18:00</div></div>
+  </div>
+
+  <div class="grid">
+
+    <article class="card" style="--accent:var(--amber)">
+      <div class="top"><span class="idx">01</span><span class="faction">灯塔 / 深井</span></div>
+      <div class="imgbox"><img src="thumbs/林夏-lowpoly_thumb.jpg" alt="林夏"></div>
+      <div class="body">
+        <div class="name">林夏</div>
+        <div class="role">灯塔电台主播 · 前深井研究员</div>
+        <div class="era">序章 · 崩塌 → 第三纪元 · 重燃</div>
+        <div class="divider"></div>
+        <div class="field"><b>识别标志：</b>高领旧工装、监听耳机、手摇收音机、暖橙台灯</div>
+        <div class="bio">她每天 18:00 报安全路线，不报希望。电台在暴风雪后沉寂，第 18 年留下一段录音：回响不是武器，是一句问候。</div>
+        <div class="quote">“回响不是武器，是一句问候。它们只是想知道，这边还有没有人。”</div>
+      </div>
+    </article>
+
+    <article class="card" style="--accent:var(--olive)">
+      <div class="top"><span class="idx">02</span><span class="faction">秩序守望</span></div>
+      <div class="imgbox"><img src="thumbs/陈锋-lowpoly_thumb.jpg" alt="陈锋"></div>
+      <div class="body">
+        <div class="name">陈锋</div>
+        <div class="role">上校 · 北方军政府建立者</div>
+        <div class="era">序章 · 崩塌 → 第二纪元 · 余烬（死于叛乱）</div>
+        <div class="divider"></div>
+        <div class="field"><b>识别标志：</b>宽肩防弹背心、褪色上校肩章、焦边塔台地图</div>
+        <div class="bio">据守机场，以焦土政策换取秩序。他焚烧了半个城市来「拯救」世界，最终死于自己人发动的叛乱。</div>
+        <div class="quote">“当灰烬落定，秩序回来了。只是，能享受秩序的人不多了。”</div>
+      </div>
+    </article>
+
+    <article class="card" style="--accent:var(--cyan)">
+      <div class="top"><span class="idx">03</span><span class="faction">守望 / 牧尸人</span></div>
+      <div class="imgbox"><img src="thumbs/陈烬-lowpoly_thumb.jpg" alt="陈烬"></div>
+      <div class="body">
+        <div class="name">陈烬</div>
+        <div class="role">陈锋之子 · 继任者／牧尸人双线</div>
+        <div class="era">第二纪元 · 余烬 → 第三纪元 · 重燃</div>
+        <div class="divider"></div>
+        <div class="field"><b>识别标志：</b>长风衣、暗袋青蓝辉石、旧肩章与骨哨、眼下回响纹</div>
+        <div class="bio">背着父亲的名字长大，在军政继任与指挥尸群之间择一。第 14 年写下对父亲的判词，也判了自己。</div>
+        <div class="quote">“我父亲焚烧了半个城市来『拯救』世界。我花了十年，才明白他错在哪里。”</div>
+      </div>
+    </article>
+
+    <article class="card" style="--accent:var(--wheat)">
+      <div class="top"><span class="idx">04</span><span class="faction">归田会</span></div>
+      <div class="imgbox"><img src="thumbs/老赵-lowpoly_thumb.jpg" alt="老赵"></div>
+      <div class="body">
+        <div class="name">老赵</div>
+        <div class="role">水库农场公社发起人</div>
+        <div class="era">第一纪元 · 灰烬 → 第二纪元 · 余烬（第 7 年病逝）</div>
+        <div class="divider"></div>
+        <div class="field"><b>识别标志：</b>旧棉背心、胶靴、缺口搪瓷缸、磨亮的锄头</div>
+        <div class="bio">第一个冬天把种子和半块土豆分出去。他建立起归田会的根，临终留下的话被养女记了一辈子。</div>
+        <div class="quote">“别把门关得太紧，外面还有人。”</div>
+      </div>
+    </article>
+
+    <article class="card" style="--accent:var(--wheat)">
+      <div class="top"><span class="idx">05</span><span class="faction">归田会</span></div>
+      <div class="imgbox"><img src="thumbs/赵禾-lowpoly_thumb.jpg" alt="赵禾"></div>
+      <div class="body">
+        <div class="name">赵禾</div>
+        <div class="role">老赵养女 · 归田会首领</div>
+        <div class="era">第二纪元 · 余烬起（第 7 年接任）</div>
+        <div class="divider"></div>
+        <div class="field"><b>识别标志：</b>盘辫发髻、补丁帆布外套、种子袋与修枝剪</div>
+        <div class="bio">接过粮仓与门户，在阵营争霸里主张与回响教团和解，用联姻和粮食替公社换出生存空间。</div>
+        <div class="quote">“我父亲说，别把门关得太紧。我会记住的。”</div>
+      </div>
+    </article>
+
+    <article class="card" style="--accent:var(--rust)">
+      <div class="top"><span class="idx">06</span><span class="faction">拾荒者联盟</span></div>
+      <div class="imgbox"><img src="thumbs/秤砣-lowpoly_thumb.jpg" alt="秤砣"></div>
+      <div class="body">
+        <div class="name">「秤砣」</div>
+        <div class="role">铁桥商人 · 商路与辉石财阀</div>
+        <div class="era">第一纪元 · 灰烬 → 第三纪元 · 重燃（消失）</div>
+        <div class="divider"></div>
+        <div class="field"><b>识别标志：</b>多口袋皮围裙、后视镜护目镜、老杆秤</div>
+        <div class="bio">从帐篷与篝火旁起家，做成整个南方最大的辉石交易所。第三纪元人间蒸发，有人说他走进了裂隙。</div>
+        <div class="quote">“一颗子弹换一顿饭，一条情报换一条命。”</div>
+      </div>
+    </article>
+
+    <article class="card" style="--accent:var(--cyan)">
+      <div class="top"><span class="idx">07</span><span class="faction">回响教团</span></div>
+      <div class="imgbox"><img src="thumbs/先知-lowpoly_thumb.jpg" alt="先知"></div>
+      <div class="body">
+        <div class="name">「先知」</div>
+        <div class="role">教团精神领袖 · 活雕像</div>
+        <div class="era">第一纪元 · 灰烬 → 第三纪元 · 重燃（完全辉石化）</div>
+        <div class="divider"></div>
+        <div class="field"><b>识别标志：</b>拼缝旧帐篷长袍、静坐剪影、双手青蓝辉石结晶</div>
+        <div class="bio">碧瞳旁的第一个信徒。第三纪元把自己交给辉石，成为环形神殿中央仍会向信徒低语的活雕像。</div>
+        <div class="quote">“所有裂隙同时发光。教团说，那是彼岸在呼唤。”</div>
+      </div>
+    </article>
+
+    <article class="card" style="--accent:var(--cyan)">
+      <div class="top"><span class="idx">08</span><span class="faction">空壳之潮</span></div>
+      <div class="imgbox"><img src="thumbs/共鸣体-lowpoly_thumb.jpg" alt="共鸣体"></div>
+      <div class="body">
+        <div class="name">共鸣体</div>
+        <div class="role">高阶空壳 · 群体意识</div>
+        <div class="era">第三纪元 · 重燃（首次开口）→ 第四纪元 · 新黎明</div>
+        <div class="divider"></div>
+        <div class="field"><b>识别标志：</b>各年代拼贴旧衣、青蓝共鸣纹、高举白旗</div>
+        <div class="bio">它第一次开口用的是三十年前死去的人的声音。第 20 年，一个共鸣体站在城门外举起白旗，说：谈判。</div>
+        <div class="quote">“我们……记得……你们。”</div>
+      </div>
+    </article>
+
+  </div>
+
+  <footer>
+    <span>《余温》AFTERGLOW · 原作者 GG · 设定提炼自 docs/game-script.md v2.0 与 AGENTS.md</span>
+    <span>俯视角游戏低多边形角色表 · 8 位核心人物</span>
+  </footer>
+</div>
+</body>
+</html>
