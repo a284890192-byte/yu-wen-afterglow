@@ -3,49 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>《余温》AFTERGLOW · Three.js 3D 骨骼动作原型（方案 2）</title>
+<title>《余温》AFTERGLOW · 零依赖真 3D 骨骼动作原型（方案 2）</title>
 <style>
   :root{
-    --bg:#0f1113; --panel:rgba(20,23,26,0.9); --panel-solid:#181c1f; --line:#2c3338;
+    --bg:#0f1113; --panel:rgba(20,23,26,0.92); --panel-solid:#181c1f; --line:#2c3338;
     --text:#e6e2da; --muted:#9aa09e; --dim:#6e7674;
     --rust:#b4553c; --amber:#dfa45b; --cyan:#5ec7d6; --olive:#8a9a6b; --wheat:#c8a862;
   }
   *{box-sizing:border-box;margin:0;padding:0;user-select:none}
   html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
-  #viewport{position:fixed;inset:0}
+  canvas#view{display:block;width:100%;height:100%;cursor:crosshair}
 
   .hud{position:fixed;inset:0;pointer-events:none;z-index:10}
-  .hud button,.hud input,.hud label{pointer-events:auto}
+  .hud button{pointer-events:auto}
 
-  .top-left{position:absolute;top:14px;left:14px;width:305px;background:var(--panel);border:1px solid var(--line);padding:12px 14px;backdrop-filter:blur(6px)}
-  .eyebrow{font-size:10px;letter-spacing:.24em;color:var(--cyan);text-transform:uppercase}
+  .top-left{position:absolute;top:12px;left:12px;width:292px;background:var(--panel);border:1px solid var(--line);padding:11px 13px;backdrop-filter:blur(6px)}
+  .eyebrow{font-size:10px;letter-spacing:.22em;color:var(--cyan);text-transform:uppercase}
   .title-row{display:flex;align-items:baseline;justify-content:space-between;margin-top:2px}
-  .title-row h1{font-size:18px;letter-spacing:.08em}
+  .title-row h1{font-size:17px;letter-spacing:.08em}
   .title-row span{font-size:11px;color:var(--amber)}
-  .anim-pill{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
-  .anim-tag{font-size:10px;padding:3px 7px;border:1px solid var(--line);color:var(--muted);background:#121518}
-  .anim-tag.on{border-color:var(--cyan);color:var(--cyan);background:rgba(94,199,214,.12)}
-  .obj-box{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.55}
+  .anim-pill{margin-top:7px;display:flex;gap:5px;flex-wrap:wrap}
+  .anim-tag{font-size:10px;padding:2px 6px;border:1px solid var(--line);color:var(--muted);background:#121518}
+  .anim-tag.on{border-color:var(--cyan);color:var(--cyan);background:rgba(94,199,214,.14)}
+  .obj-box{margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.5}
 
-  .top-right{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-  .clock-card{background:var(--panel);border:1px solid var(--line);padding:10px 14px;min-width:236px;backdrop-filter:blur(6px)}
-  .era-line{font-size:11px;color:var(--amber);letter-spacing:.08em;display:flex;justify-content:space-between;gap:12px}
-  .time-line{font-size:24px;font-weight:700;letter-spacing:.06em;margin-top:2px;display:flex;align-items:baseline;justify-content:space-between}
+  .top-right{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+  .clock-card{background:var(--panel);border:1px solid var(--line);padding:9px 13px;min-width:224px;backdrop-filter:blur(6px)}
+  .era-line{font-size:11px;color:var(--amber);letter-spacing:.06em;display:flex;justify-content:space-between;gap:10px}
+  .time-line{font-size:22px;font-weight:700;letter-spacing:.06em;margin-top:2px;display:flex;align-items:baseline;justify-content:space-between}
   .time-sub{font-size:11px;color:var(--muted);font-weight:400}
-  .radio-pill{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);padding:8px 12px;font-size:12px;color:var(--muted);cursor:pointer;transition:.2s}
+  .radio-pill{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);padding:7px 11px;font-size:12px;color:var(--muted);cursor:pointer;transition:.2s}
   .radio-pill:hover{border-color:var(--amber);color:var(--text)}
   .radio-pill.live{border-color:var(--amber);color:var(--amber);box-shadow:0 0 18px rgba(223,164,91,.35);animation:pulse 1.6s infinite}
   .radio-dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
   .radio-pill.live .radio-dot{background:var(--amber)}
   @keyframes pulse{0%,100%{box-shadow:0 0 8px rgba(223,164,91,.2)}50%{box-shadow:0 0 22px rgba(223,164,91,.55)}}
 
-  .quick-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .qbtn{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:6px 10px;font-size:11px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:4px}
+  .quick-btns{display:flex;gap:6px}
+  .qbtn{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:5px 9px;font-size:11px;cursor:pointer;transition:.15s}
   .qbtn:hover{border-color:var(--cyan);color:var(--text)}
-  #glb-input{display:none}
 
-  .bottom-left{position:absolute;bottom:14px;left:14px;width:265px;background:var(--panel);border:1px solid var(--line);padding:12px 14px;backdrop-filter:blur(6px)}
-  .stat-row{display:grid;grid-template-columns:56px 1fr 34px;align-items:center;gap:8px;margin-bottom:6px;font-size:11px;color:var(--muted)}
+  .bottom-left{position:absolute;bottom:12px;left:12px;width:250px;background:var(--panel);border:1px solid var(--line);padding:10px 12px;backdrop-filter:blur(6px)}
+  .stat-row{display:grid;grid-template-columns:52px 1fr 32px;align-items:center;gap:8px;margin-bottom:5px;font-size:11px;color:var(--muted)}
   .stat-row:last-child{margin-bottom:0}
   .bar{height:7px;background:#0c0e10;border:1px solid #262c30;overflow:hidden}
   .fill{height:100%;transition:width .2s}
@@ -53,82 +52,73 @@
   .fill.hunger{background:var(--wheat)}
   .fill.thirst{background:#6b95a8}
   .fill.echo{background:var(--cyan);box-shadow:0 0 8px rgba(94,199,214,.6)}
-  .mut-tag{margin-top:7px;padding:4px 8px;border:1px solid rgba(94,199,214,.4);background:rgba(94,199,214,.1);color:var(--cyan);font-size:11px;display:none}
+  .mut-tag{margin-top:6px;padding:3px 7px;border:1px solid rgba(94,199,214,.4);background:rgba(94,199,214,.1);color:var(--cyan);font-size:11px;display:none}
   .mut-tag.show{display:block}
 
-  .bottom-center{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
-  .stance-bar{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:6px 14px;font-size:11px;color:var(--muted)}
+  .bottom-center{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+  .stance-bar{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:5px 12px;font-size:11px;color:var(--muted)}
   .stance-bar b{color:var(--text)}
 
-  .bottom-right{position:absolute;bottom:14px;right:14px;width:310px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-  .feed{width:100%;max-height:130px;overflow:hidden;display:flex;flex-direction:column;gap:4px}
-  .feed-msg{background:rgba(15,17,19,.86);border-left:2px solid var(--line);padding:6px 10px;font-size:11px;color:var(--muted);line-height:1.4}
+  .bottom-right{position:absolute;bottom:12px;right:12px;width:295px;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+  .feed{width:100%;max-height:115px;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+  .feed-msg{background:rgba(15,17,19,.86);border-left:2px solid var(--line);padding:5px 9px;font-size:11px;color:var(--muted);line-height:1.4}
   .feed-msg.amber{border-color:var(--amber);color:var(--text)}
   .feed-msg.cyan{border-color:var(--cyan);color:var(--cyan)}
   .feed-msg.rust{border-color:var(--rust);color:#f0b6a6}
-  .controls-hint{background:var(--panel);border:1px solid var(--line);padding:7px 10px;font-size:10px;color:var(--dim);line-height:1.65;width:100%}
+  .controls-hint{background:var(--panel);border:1px solid var(--line);padding:6px 9px;font-size:10px;color:var(--dim);line-height:1.6;width:100%}
   .controls-hint kbd{background:#23282c;border:1px solid #394147;color:var(--text);padding:0 4px;border-radius:2px;font-family:monospace}
 
   .modal-backdrop{position:fixed;inset:0;background:rgba(8,10,12,.82);display:none;align-items:center;justify-content:center;z-index:30;backdrop-filter:blur(4px)}
   .modal-backdrop.open{display:flex}
-  .modal{background:var(--panel-solid);border:1px solid var(--line);width:min(640px,92vw);overflow:hidden}
-  .modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .modal{background:var(--panel-solid);border:1px solid var(--line);width:min(620px,92vw);overflow:hidden}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
   .modal-head h2{font-size:15px;letter-spacing:.08em;color:var(--amber)}
   .modal-close{background:none;border:1px solid var(--line);color:var(--muted);padding:4px 10px;cursor:pointer;font-size:12px}
-  .modal-body{padding:18px;display:grid;grid-template-columns:170px 1fr;gap:16px}
+  .modal-body{padding:16px;display:grid;grid-template-columns:165px 1fr;gap:16px}
   .portrait-frame{background:#121518;border:1px solid var(--amber);aspect-ratio:1/1;overflow:hidden;display:flex;align-items:center;justify-content:center}
   .portrait-frame img{width:100%;height:100%;object-fit:contain}
-  .dialog-text{font-size:13px;line-height:1.75;border-left:2px solid var(--amber);padding-left:12px;margin-bottom:12px}
+  .dialog-text{font-size:13px;line-height:1.7;border-left:2px solid var(--amber);padding-left:11px;margin-bottom:12px}
   .choice-btn{width:100%;margin-top:6px;background:#1f2428;border:1px solid var(--line);color:var(--text);padding:8px 10px;text-align:left;font-size:12px;cursor:pointer}
   .choice-btn:hover{border-color:var(--amber);background:rgba(223,164,91,.12)}
 
-  @media(max-width:760px){.top-left,.bottom-right{display:none}.modal-body{grid-template-columns:1fr}}
+  @media(max-width:720px){.top-left,.bottom-right{display:none}.modal-body{grid-template-columns:1fr}}
 </style>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  }
-}
-</script>
 </head>
 <body>
-<div id="viewport"></div>
+<canvas id="view"></canvas>
 
 <div class="hud">
   <div class="top-left">
-    <div class="eyebrow">THREE.JS 3D SKELETAL ENGINE · 方案 2</div>
+    <div class="eyebrow">3D SKELETAL ENGINE · ZERO-CDN</div>
     <div class="title-row">
       <h1>《余温》3D</h1>
       <span id="region-txt">第三人民医院外围</span>
     </div>
     <div class="anim-pill">
       <span class="anim-tag on" id="tag-idle">IDLE 待机</span>
-      <span class="anim-tag" id="tag-walk">WALK 行走</span>
+      <span class="anim-tag" id="tag-walk">WALK 迈步</span>
       <span class="anim-tag" id="tag-run">RUN 奔跑</span>
       <span class="anim-tag" id="tag-sneak">SNEAK 潜行</span>
       <span class="anim-tag" id="tag-attack">SWING 挥棒</span>
     </div>
     <div class="obj-box">
-      当前使用 <b>14 关节标准人形 3D 骨架</b>（Hips/Spine/四肢分层驱动真实迈腿、屈膝、摆臂与挥击），支持通过右上角按钮直接热加载 <code>docs/3d-model-spec.md</code> 规范的全身绑骨 <code>.glb</code>。
+      零外网依赖真 3D 渲染：<b>14 关节人形低模骨架</b>实时计算迈腿、屈膝、摆臂与转体挥棒，叠加 <b>world-map-expanded</b> 实景地面与 3D 建筑/裂隙光影。
     </div>
   </div>
 
   <div class="top-right">
     <div class="clock-card">
       <div class="era-line"><span>序章 · 崩塌</span><span>第 1 年 · 春 · 第 1 天</span></div>
-      <div class="time-line"><span id="clock-txt">17:15</span><span class="time-sub" id="phase-txt">黄昏将至</span></div>
+      <div class="time-line"><span id="clock-txt">17:20</span><span class="time-sub" id="phase-txt">黄昏将至</span></div>
     </div>
-    <button class="radio-pill" id="radio-btn">
+    <button class="radio-pill" id="radio-btn" onclick="openRadio()">
       <span class="radio-dot"></span>
       <span id="radio-label">FM 87.6 灯塔 · 18:00 播报</span>
     </button>
     <div class="quick-btns">
-      <label class="qbtn" for="glb-input">📂 加载全身绑骨 GLB</label>
-      <input type="file" id="glb-input" accept=".glb,.gltf">
-      <button class="qbtn" id="btn-rot">🔄 旋转视角 (Q)</button>
-      <button class="qbtn" id="btn-cam">📷 近景/俯视 (Z)</button>
+      <button class="qbtn" onclick="rotateCam()">🔄 旋转视角 (Q)</button>
+      <button class="qbtn" onclick="cycleZoom()">📷 拉近/俯视 (Z)</button>
+      <button class="qbtn" onclick="doAttack()">🏏 挥棒 (Space)</button>
     </div>
   </div>
 
@@ -137,12 +127,12 @@
     <div class="stat-row"><span>饱食</span><div class="bar"><div class="fill hunger" id="bar-hunger" style="width:82%"></div></div><span id="val-hunger">82</span></div>
     <div class="stat-row"><span>水分</span><div class="bar"><div class="fill thirst" id="bar-thirst" style="width:76%"></div></div><span id="val-thirst">76</span></div>
     <div class="stat-row"><span>回响值</span><div class="bar"><div class="fill echo" id="bar-echo" style="width:12%"></div></div><span id="val-echo">12</span></div>
-    <div class="mut-tag" id="mut-tag">🧬 突变觉醒：夜瞳（夜间视野扩大）</div>
+    <div class="mut-tag" id="mut-tag">🧬 突变觉醒：夜瞳（视野扩大）</div>
   </div>
 
   <div class="bottom-center">
     <div class="stance-bar">
-      <span>骨架状态：<b id="anim-txt">IDLE</b></span>
+      <span>骨架动作：<b id="anim-txt">IDLE</b></span>
       <span>姿态：<b id="stance-txt">行走</b></span>
       <span>暖橙提灯：<b id="lamp-txt">开启</b></span>
       <span>击退空壳：<b id="kill-txt">0</b></span>
@@ -152,8 +142,8 @@
   <div class="bottom-right">
     <div class="feed" id="feed"></div>
     <div class="controls-hint">
-      <kbd>WASD</kbd> 3D 移动迈步 · <kbd>Shift</kbd> 前倾奔跑 · <kbd>C</kbd> 屈膝潜行<br>
-      <kbd>左键/Space</kbd> 转体挥棒 · <kbd>F</kbd> 提灯开关 · <kbd>Q</kbd> 旋转相机 · <kbd>Z/滚轮</kbd> 缩放 · <kbd>R</kbd> 电台
+      <kbd>WASD</kbd> 移动迈步 · <kbd>Shift</kbd> 奔跑 · <kbd>C</kbd> 潜行 · <kbd>左键/Space</kbd> 挥棒<br>
+      <kbd>F</kbd> 提灯 · <kbd>Q</kbd> 旋转3D视角 · <kbd>Z/滚轮</kbd> 缩放 · <kbd>R</kbd> FM 87.6
     </div>
   </div>
 </div>
@@ -163,7 +153,7 @@
   <div class="modal">
     <div class="modal-head">
       <h2>📻 FM 87.6 · 灯塔广播（林夏 3D 胸像）</h2>
-      <button class="modal-close" id="radio-close">关闭 [Esc]</button>
+      <button class="modal-close" onclick="closeRadio()">关闭 [Esc]</button>
     </div>
     <div class="modal-body">
       <div class="portrait-frame">
@@ -173,379 +163,248 @@
         <div class="dialog-text">
           “滋……这里是 FM 87.6 灯塔。现在是 18:00。<br>
           中央的碧瞳裂隙正在脉动，空壳在旧城废墟徘徊。东北水库是归田会，西南铁桥镇可换补给。<br>
-          别靠得太近——它们的声音，和我们越来越像了。”
+          按 Z 可以拉近镜头观察 3D 骨骼迈步与挥击动作。明天 18:00 见。”
         </div>
-        <button class="choice-btn" id="radio-c1">① 记下路线并关闭电台</button>
-        <button class="choice-btn" id="radio-c2">② 监听 7.83Hz 深井底噪（回响值 +20，触发夜瞳测试）</button>
+        <button class="choice-btn" onclick="addFeed('📻 已记录林夏播报的安全路线。','amber');closeRadio()">① 记下路线并关闭电台</button>
+        <button class="choice-btn" onclick="gainEcho(20);addFeed('📻 捕捉到 7.83Hz 深井共振（回响值 +20）。','cyan');closeRadio()">② 监听 7.83Hz 深井底噪（回响值 +20，觉醒夜瞳）</button>
       </div>
     </div>
   </div>
 </div>
 
-<script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+<script>
+// --- Asset URIs (embedded automatically for standalone artifact) ---
+const MAP_IMG_SRC = '../assets/maps/world-map-expanded.png';
+const RADIO_IMG_SRC = '../assets/models/林夏-3D-preview.png';
+document.getElementById('radio-img').src = RADIO_IMG_SRC;
 
-const MAP_TEXTURE_URL = '../assets/maps/world-map-expanded.png';
-const RADIO_PORTRAIT_URL = '../assets/models/林夏-3D-preview.png';
-document.getElementById('radio-img').src = RADIO_PORTRAIT_URL;
+const mapImg = new Image();
+mapImg.src = MAP_IMG_SRC;
 
-// --- 1. Three.js Renderer, Scene & Isometric Camera ---
-const container = document.getElementById('viewport');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
-container.appendChild(renderer.domElement);
+const canvas = document.getElementById('view');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0f1113);
-scene.fog = new THREE.FogExp2(0x131619, 0.014);
-
-const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.5, 300);
-let camDist = 18;
-let camAngle = Math.PI * 0.25; // 45-degree isometric angle
-let targetCamAngle = camAngle;
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-// --- 2. Lighting (Ash Dusk + Dual Signature Lights: Warm Amber & Cyan Glintstone) ---
-const hemi = new THREE.HemisphereLight(0x8899a8, 0x26221e, 0.85);
-scene.add(hemi);
-
-const sun = new THREE.DirectionalLight(0xe8c7a0, 1.35);
-sun.position.set(28, 42, 24);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.near = 5; sun.shadow.camera.far = 140;
-const d = 38;
-sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
-sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
-sun.shadow.bias = -0.0005;
-scene.add(sun);
-
-// --- 3. Real Textured World Ground (world-map-expanded.png) + 3D Landmarks ---
+// --- Lightweight Zero-Dependency 3D Math & Projection Engine ---
 const WORLD_W = 140, WORLD_H = 80;
-const texLoader = new THREE.TextureLoader();
-const mapTex = texLoader.load(MAP_TEXTURE_URL);
-mapTex.colorSpace = THREE.SRGBColorSpace;
-mapTex.anisotropy = 8;
-
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(WORLD_W, WORLD_H),
-  new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.92, metalness: 0.05 })
-);
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
-scene.add(ground);
-
 const uvToXZ = (u, v) => [(u - 0.5) * WORLD_W, (v - 0.5) * WORLD_H];
 
-// 3D Low-Poly Landmarks anchored on real map coordinates
-function addCyanCrystalCluster(u, v, scale = 1) {
-  const [x, z] = uvToXZ(u, v);
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
-  const mat = new THREE.MeshStandardMaterial({
-    color: 0x5ec7d6, emissive: 0x2b8f9e, emissiveIntensity: 1.4,
-    roughness: 0.25, flatShading: true
-  });
-  for (let i = 0; i < 6; i++) {
-    const h = (1.6 + Math.random() * 2.4) * scale;
-    const mesh = new THREE.Mesh(new THREE.ConeGeometry(0.45 * scale, h, 5), mat);
-    const a = (i / 6) * Math.PI * 2;
-    mesh.position.set(Math.cos(a) * 0.9 * scale, h / 2, Math.sin(a) * 0.9 * scale);
-    mesh.rotation.set((Math.random() - 0.5) * 0.35, a, (Math.random() - 0.5) * 0.35);
-    mesh.castShadow = true;
-    g.add(mesh);
-  }
-  const light = new THREE.PointLight(0x5ec7d6, 12 * scale, 18 * scale);
-  light.position.y = 2.5 * scale;
-  g.add(light);
-  scene.add(g);
-  return { group: g, light, x, z };
+let camYaw = 0.0;        // 0 = straight isometric facing map cleanly; Q rotates 90 deg!
+let targetYaw = 0.0;
+let camPitch = 0.68;     // ~39 deg isometric look-down
+let camScale = 44;       // pixels per meter (zoomable 26..85!)
+let targetScale = 52;
+
+const SUN = norm3([0.55, 0.85, 0.45]);
+function norm3(v) { const l = Math.hypot(v[0],v[1],v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; }
+function dot3(a,b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+function cross3(a,b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+function sub3(a,b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+
+function rotX(v, a) { const c=Math.cos(a), s=Math.sin(a); return [v[0], v[1]*c - v[2]*s, v[1]*s + v[2]*c]; }
+function rotY(v, a) { const c=Math.cos(a), s=Math.sin(a); return [v[0]*c + v[2]*s, v[1], -v[0]*s + v[2]*c]; }
+function rotZ(v, a) { const c=Math.cos(a), s=Math.sin(a); return [v[0]*c - v[1]*s, v[0]*s + v[1]*c, v[2]]; }
+function add3(a,b) { return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+
+function shadeHex(hex, factor) {
+  const r = Math.min(255, Math.max(0, Math.round(((hex>>16)&255) * factor)));
+  const g = Math.min(255, Math.max(0, Math.round(((hex>>8)&255) * factor)));
+  const b = Math.min(255, Math.max(0, Math.round((hex&255) * factor)));
+  return `rgb(${r},${g},${b})`;
 }
 
-const riftCluster = addCyanCrystalCluster(0.50, 0.51, 1.4);   // 碧瞳裂隙
-const forestCluster = addCyanCrystalCluster(0.70, 0.86, 1.1); // 发光森林
-
-// Third People's Hospital 3D facade accent
-{
-  const [hx, hz] = uvToXZ(0.67, 0.49);
-  const hosp = new THREE.Mesh(
-    new THREE.BoxGeometry(5.2, 3.6, 4.0),
-    new THREE.MeshStandardMaterial({ color: 0x5c574f, roughness: 0.9, flatShading: true })
-  );
-  hosp.position.set(hx, 1.8, hz);
-  hosp.castShadow = true; hosp.receiveShadow = true;
-  scene.add(hosp);
-  const crossMat = new THREE.MeshBasicMaterial({ color: 0xb4553c });
-  const c1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 0.4), crossMat);
-  const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.12, 1.4), crossMat);
-  c1.position.set(hx, 3.68, hz); c2.position.set(hx, 3.68, hz);
-  scene.add(c1, c2);
+// Project 3D world point relative to camera target (hero) into screen + depth
+let camTarget = [0, 0.8, 0];
+function project(p) {
+  const dx = p[0] - camTarget[0];
+  const dy = p[1] - camTarget[1];
+  const dz = p[2] - camTarget[2];
+  // Rotate by -camYaw around Y, then +camPitch around X
+  const cy = Math.cos(-camYaw), sy = Math.sin(-camYaw);
+  const rx = dx * cy + dz * sy;
+  const rz = -dx * sy + dz * cy;
+  const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+  const ry = dy * cp - rz * sp;
+  const depth = dy * sp + rz * cp; // larger = closer to camera
+  // Subtle perspective foreshortening for true 3D feel
+  const persp = 1 / (1 - depth * 0.011);
+  return {
+    x: W * 0.5 + rx * camScale * persp,
+    y: H * 0.5 - ry * camScale * persp,
+    z: depth,
+    persp
+  };
 }
 
-// Campfire at Refugee Camp (暖橙篝火)
-const [fx, fz] = uvToXZ(0.43, 0.85);
-const fireLight = new THREE.PointLight(0xdfa45b, 14, 16);
-fireLight.position.set(fx, 1.2, fz);
-scene.add(fireLight);
+// Push a flat-shaded 3D box (local transform chain) into the render queue
+const BOX_VERTS = [
+  [-0.5,-0.5,-0.5],[0.5,-0.5,-0.5],[0.5,0.5,-0.5],[-0.5,0.5,-0.5],
+  [-0.5,-0.5,0.5],[0.5,-0.5,0.5],[0.5,0.5,0.5],[-0.5,0.5,0.5]
+];
+const BOX_FACES = [
+  [4,5,6,7], [1,0,3,2], [3,7,6,2], [0,1,5,4], [5,1,2,6], [0,4,7,3]
+];
 
-// --- 4. Real 14-Joint 3D Articulated Low-Poly Humanoid Rig ---
-function createRiggedCharacter(opts) {
-  const root = new THREE.Group();
-  const flat = (hex, em=0x000000, ei=0) => new THREE.MeshStandardMaterial({
-    color: hex, emissive: em, emissiveIntensity: ei, roughness: 0.78, flatShading: true
-  });
-
-  // Hips (pelvis root)
-  const hips = new THREE.Group();
-  hips.position.y = 0.92;
-  root.add(hips);
-  const pelvisMesh = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.22, 0.24), flat(opts.pants));
-  pelvisMesh.castShadow = true;
-  hips.add(pelvisMesh);
-
-  // Spine & Chest
-  const spine = new THREE.Group();
-  spine.position.y = 0.12;
-  hips.add(spine);
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.54, 0.26), flat(opts.jacket));
-  torso.position.y = 0.27;
-  torso.castShadow = true;
-  spine.add(torso);
-
-  if (opts.isHero) {
-    // Backpack + ID Badge + Headphones around neck (Lin Xia signature props)
-    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.18), flat(0x4c4a3c));
-    pack.position.set(0, 0.28, -0.2); pack.castShadow = true; spine.add(pack);
-    const badge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 0.02), flat(0xe6e2da));
-    badge.position.set(-0.11, 0.36, 0.14); spine.add(badge);
-    const hpL = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 6), flat(0x888e8c));
-    hpL.rotation.z = Math.PI/2; hpL.position.set(0.14, 0.55, 0.04); spine.add(hpL);
-    const hpR = hpL.clone(); hpR.position.x = -0.14; spine.add(hpR);
+function pushBox(polys, size, localOffset, xform, colorHex, emissive=0) {
+  const wv = BOX_VERTS.map(v => xform([
+    v[0]*size[0] + localOffset[0],
+    v[1]*size[1] + localOffset[1],
+    v[2]*size[2] + localOffset[2]
+  ]));
+  const pv = wv.map(project);
+  for (const f of BOX_FACES) {
+    const a = wv[f[0]], b = wv[f[1]], c = wv[f[2]];
+    const n = norm3(cross3(sub3(b,a), sub3(c,a)));
+    // Simple camera-facing check using screen-space signed area
+    const p0 = pv[f[0]], p1 = pv[f[1]], p2 = pv[f[2]], p3 = pv[f[3]];
+    const area = (p1.x - p0.x)*(p2.y - p0.y) - (p1.y - p0.y)*(p2.x - p0.x);
+    if (area > 0) continue; // backface cull
+    const lit = emissive > 0 ? (0.95 + emissive * 0.25) : (0.48 + Math.max(0, dot3(n, SUN)) * 0.68);
+    const z = (p0.z + p1.z + p2.z + p3.z) * 0.25;
+    polys.push({ pts:[p0,p1,p2,p3], z, fill: shadeHex(colorHex, lit) });
   }
-
-  // Head
-  const head = new THREE.Group();
-  head.position.y = 0.56;
-  spine.add(head);
-  const headMesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), flat(opts.skin));
-  headMesh.position.y = 0.16; headMesh.castShadow = true; head.add(headMesh);
-  const hair = new THREE.Mesh(new THREE.DodecahedronGeometry(0.195, 0), flat(opts.hair));
-  hair.scale.set(1.02, 0.72, 1.05); hair.position.set(0, 0.23, -0.02); head.add(hair);
-
-  if (opts.cyanEyes) {
-    const eyeMat = flat(0x5ec7d6, 0x5ec7d6, 2.2);
-    const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.025, 0.02), eyeMat);
-    e1.position.set(0.06, 0.17, 0.16); head.add(e1);
-    const e2 = e1.clone(); e2.position.x = -0.06; head.add(e2);
-  }
-
-  // Arms (Shoulder -> UpperArm -> Elbow -> ForeArm -> Hand)
-  function makeArm(side) {
-    const upper = new THREE.Group();
-    upper.position.set(side * 0.29, 0.48, 0);
-    spine.add(upper);
-    const uMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.30, 0.13), flat(opts.jacket));
-    uMesh.position.y = -0.14; uMesh.castShadow = true; upper.add(uMesh);
-
-    const fore = new THREE.Group();
-    fore.position.y = -0.29;
-    upper.add(fore);
-    const fMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.28, 0.11), flat(opts.skin));
-    fMesh.position.y = -0.13; fMesh.castShadow = true; fore.add(fMesh);
-    return { upper, fore };
-  }
-  const leftArm = makeArm(1);
-  const rightArm = makeArm(-1);
-
-  // Legs (Thigh -> Knee -> Shin -> Boot)
-  function makeLeg(side) {
-    const thigh = new THREE.Group();
-    thigh.position.set(side * 0.12, -0.08, 0);
-    hips.add(thigh);
-    const tMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.44, 0.16), flat(opts.pants));
-    tMesh.position.y = -0.21; tMesh.castShadow = true; thigh.add(tMesh);
-
-    const shin = new THREE.Group();
-    shin.position.y = -0.42;
-    thigh.add(shin);
-    const sMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.40, 0.14), flat(opts.boots));
-    sMesh.position.y = -0.19; sMesh.castShadow = true; shin.add(sMesh);
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.10, 0.24), flat(opts.boots));
-    foot.position.set(0, -0.39, 0.05); foot.castShadow = true; shin.add(foot);
-    return { thigh, shin };
-  }
-  const leftLeg = makeLeg(1);
-  const rightLeg = makeLeg(-1);
-
-  // Hero equipment attached to Hand bones!
-  let lanternLight = null;
-  if (opts.isHero) {
-    // Nailed baseball bat in Right Hand
-    const bat = new THREE.Group();
-    bat.position.set(0, -0.26, 0.08);
-    bat.rotation.x = Math.PI * 0.42;
-    const batMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.025, 0.92, 6), flat(0x7a5738));
-    batMesh.position.y = 0.35; batMesh.castShadow = true; bat.add(batMesh);
-    rightArm.fore.add(bat);
-
-    // Warm Amber Lantern in Left Hand
-    const lantern = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.07, 0.09, 0.22, 6),
-      flat(0xdfa45b, 0xdfa45b, 2.2)
-    );
-    lantern.position.set(0, -0.3, 0.08);
-    leftArm.fore.add(lantern);
-    lanternLight = new THREE.PointLight(0xdfa45b, 11, 14);
-    lanternLight.position.set(0, -0.25, 0.1);
-    leftArm.fore.add(lanternLight);
-  }
-
-  scene.add(root);
-  return { root, hips, spine, head, leftArm, rightArm, leftLeg, rightLeg, lanternLight, glbMixer: null, glbActions: {} };
 }
 
-// --- 5. Procedural 3D Skeletal Animator (drives real joint rotations!) ---
-function animateSkeleton(rig, state, t, swingT = 0, isHollow = false) {
-  if (rig.glbMixer) {
-    // If user hot-loaded a rigged .glb, drive its AnimationMixer!
-    rig.glbMixer.update(0.016);
-    return;
-  }
-  const { hips, spine, head, leftArm, rightArm, leftLeg, rightLeg } = rig;
+// --- 14-Joint 3D Articulated Humanoid Renderer ---
+function renderHumanoid3D(polys, entity, t, isHollow=false) {
+  const { x, z, rotY: yaw, anim, swingT } = entity;
+  const pal = isHollow
+    ? { jacket:0x4b514f, pants:0x363938, boots:0x242626, skin:0x869a98, hair:0x2c3032 }
+    : { jacket:0x324554, pants:0x525c44, boots:0x543f2e, skin:0xdcb89e, hair:0x1f2328 };
 
-  if (state === 'idle') {
-    hips.position.y = 0.92 + Math.sin(t * 2.2) * 0.018;
-    spine.rotation.set(isHollow ? 0.26 : 0.03, Math.sin(t * 1.1) * 0.04, 0);
-    head.rotation.y = Math.sin(t * 0.9) * 0.18;
-    leftLeg.thigh.rotation.x = 0; leftLeg.shin.rotation.x = 0.05;
-    rightLeg.thigh.rotation.x = 0; rightLeg.shin.rotation.x = 0.05;
-    leftArm.upper.rotation.set(isHollow ? -0.7 : 0.08, 0, 0.12);
-    leftArm.fore.rotation.x = -0.25;
-    rightArm.upper.rotation.set(isHollow ? -0.8 : -0.1, 0, -0.12);
-    rightArm.fore.rotation.x = -0.35;
-  } else if (state === 'walk' || state === 'run' || state === 'sneak') {
-    const freq = state === 'run' ? 12.5 : (state === 'sneak' ? 5.8 : 8.5);
-    const amp = state === 'run' ? 0.82 : (state === 'sneak' ? 0.36 : 0.56);
+  // Compute joint angles from animation state machine
+  let hipY = 0.92, hipYaw = 0, spineX = 0.04, spineY = 0, headY = 0;
+  let lThighX = 0, lShinX = 0.06, rThighX = 0, rShinX = 0.06;
+  let lArmX = 0.1, lArmZ = 0.12, lForeX = -0.35;
+  let rArmX = -0.1, rArmZ = -0.12, rForeX = -0.4;
+
+  if (anim === 'idle') {
+    hipY = 0.92 + Math.sin(t * 2.4) * 0.02;
+    spineX = isHollow ? 0.28 : 0.04;
+    headY = Math.sin(t * 1.0) * 0.22;
+    if (isHollow) { lArmX = -0.85; rArmX = -0.92; }
+  } else {
+    const freq = anim === 'run' ? 12.0 : (anim === 'sneak' ? 5.6 : 8.2);
+    const amp = anim === 'run' ? 0.85 : (anim === 'sneak' ? 0.42 : 0.62);
     const s = Math.sin(t * freq);
     const c = Math.cos(t * freq);
 
-    hips.position.y = (state === 'sneak' ? 0.72 : 0.92) + Math.abs(c) * (state === 'run' ? 0.08 : 0.045);
-    hips.rotation.y = s * 0.08;
-    spine.rotation.x = state === 'run' ? 0.32 : (state === 'sneak' ? 0.38 : (isHollow ? 0.34 : 0.08));
-    spine.rotation.y = -s * 0.12;
-    head.rotation.y = 0;
+    hipY = (anim === 'sneak' ? 0.72 : 0.92) + Math.abs(c) * (anim === 'run' ? 0.085 : 0.05);
+    hipYaw = s * 0.09;
+    spineX = anim === 'run' ? 0.34 : (anim === 'sneak' ? 0.42 : (isHollow ? 0.36 : 0.10));
+    spineY = -s * 0.14;
 
-    // Legs with realistic knee bend during lift phase!
-    leftLeg.thigh.rotation.x = s * amp;
-    leftLeg.shin.rotation.x = (state === 'sneak' ? 0.65 : 0.08) + Math.max(0, -c) * amp * 1.15;
-    rightLeg.thigh.rotation.x = -s * amp;
-    rightLeg.shin.rotation.x = (state === 'sneak' ? 0.65 : 0.08) + Math.max(0, c) * amp * 1.15;
+    // REAL thigh + knee bend (shin lifts back on stride)
+    lThighX = s * amp;
+    lShinX = (anim === 'sneak' ? 0.7 : 0.1) + Math.max(0, -c) * amp * 1.2;
+    rThighX = -s * amp;
+    rShinX = (anim === 'sneak' ? 0.7 : 0.1) + Math.max(0, c) * amp * 1.2;
 
-    // Opposite arm swing
     if (isHollow) {
-      leftArm.upper.rotation.set(-1.15 + s * 0.25, 0, 0.16);
-      rightArm.upper.rotation.set(-1.15 - s * 0.25, 0, -0.16);
-      leftArm.fore.rotation.x = -0.35; rightArm.fore.rotation.x = -0.35;
+      lArmX = -1.15 + s * 0.28; rArmX = -1.15 - s * 0.28;
     } else {
-      leftArm.upper.rotation.set(-s * amp * 0.7 - 0.2, 0, 0.12);
-      leftArm.fore.rotation.x = -0.55; // holding lantern forward
-      rightArm.upper.rotation.set(s * amp * 0.85, 0, -0.12);
-      rightArm.fore.rotation.x = state === 'run' ? -1.1 : -0.45;
+      lArmX = -s * amp * 0.65 - 0.25; lForeX = -0.65;
+      rArmX = s * amp * 0.9; rForeX = anim === 'run' ? -1.15 : -0.45;
     }
   }
 
-  // Override upper body when melee swinging!
+  // Melee Bat Swing override!
   if (swingT > 0) {
-    const p = 1 - swingT / 0.32; // 0 -> 1
-    const arc = Math.sin(p * Math.PI);
-    spine.rotation.y = -0.7 + p * 1.5;
-    rightArm.upper.rotation.set(-1.8 + p * 2.4, 0, -0.45 - arc * 0.4);
-    rightArm.fore.rotation.x = -0.25;
+    const p = 1 - swingT / 0.32;
+    spineY = -0.75 + p * 1.6;
+    rArmX = -1.9 + p * 2.5;
+    rArmZ = -0.4 - Math.sin(p * Math.PI) * 0.45;
+    rForeX = -0.25;
   }
+
+  // Hierarchical 3D transform helpers
+  const worldRoot = p => add3(rotY(p, yaw), [x, 0, z]);
+  const xHip = p => worldRoot(add3(rotY(p, hipYaw), [0, hipY, 0]));
+  const xSpine = p => xHip(add3(rotY(rotX(p, spineX), spineY), [0, 0.12, 0]));
+  const xHead = p => xSpine(add3(rotY(p, headY), [0, 0.56, 0]));
+
+  // Ground contact shadow (drawn first via very low z)
+  const sp = project([x, 0.02, z]);
+  polys.push({ shadow:true, x:sp.x, y:sp.y, rx: 0.42*camScale*sp.persp, ry: 0.22*camScale*sp.persp, z: sp.z - 2 });
+
+  // Pelvis & Torso
+  pushBox(polys, [0.40, 0.22, 0.24], [0, 0, 0], xHip, pal.pants);
+  pushBox(polys, [0.46, 0.54, 0.26], [0, 0.27, 0], xSpine, pal.jacket);
+
+  if (!isHollow) {
+    // Lin Xia backpack, ID badge, headphones
+    pushBox(polys, [0.34, 0.42, 0.18], [0, 0.28, -0.20], xSpine, 0x4c4a3c);
+    pushBox(polys, [0.09, 0.12, 0.03], [-0.12, 0.36, 0.14], xSpine, 0xe6e2da);
+    pushBox(polys, [0.07, 0.12, 0.10], [0.16, 0.54, 0.03], xSpine, 0x9aa09e);
+    pushBox(polys, [0.07, 0.12, 0.10], [-0.16, 0.54, 0.03], xSpine, 0x9aa09e);
+  }
+
+  // Head + Hair + Glowing Eyes
+  pushBox(polys, [0.28, 0.30, 0.28], [0, 0.16, 0], xHead, pal.skin);
+  pushBox(polys, [0.31, 0.16, 0.31], [0, 0.27, -0.02], xHead, pal.hair);
+  if (isHollow || player.hasNightPupil) {
+    pushBox(polys, [0.05, 0.03, 0.04], [0.06, 0.17, 0.14], xHead, 0x5ec7d6, 1.5);
+    pushBox(polys, [0.05, 0.03, 0.04], [-0.06, 0.17, 0.14], xHead, 0x5ec7d6, 1.5);
+  }
+
+  // Left & Right Legs (Thigh -> Knee -> Shin -> Boot)
+  function drawLeg(side, thighX, shinX) {
+    const xThigh = p => xHip(add3(rotX(p, thighX), [side * 0.12, -0.08, 0]));
+    const xShin = p => xThigh(add3(rotX(p, shinX), [0, -0.42, 0]));
+    pushBox(polys, [0.16, 0.44, 0.16], [0, -0.21, 0], xThigh, pal.pants);
+    pushBox(polys, [0.14, 0.40, 0.14], [0, -0.19, 0], xShin, pal.boots);
+    pushBox(polys, [0.15, 0.10, 0.24], [0, -0.39, 0.05], xShin, pal.boots);
+  }
+  drawLeg(1, lThighX, lShinX);
+  drawLeg(-1, rThighX, rShinX);
+
+  // Left & Right Arms (Shoulder -> Upper -> Elbow -> ForeArm -> Props)
+  function drawArm(side, armX, armZ, foreX, prop) {
+    const xUp = p => xSpine(add3(rotZ(rotX(p, armX), armZ), [side * 0.30, 0.48, 0]));
+    const xFo = p => xUp(add3(rotX(p, foreX), [0, -0.29, 0]));
+    pushBox(polys, [0.13, 0.30, 0.13], [0, -0.14, 0], xUp, pal.jacket);
+    pushBox(polys, [0.11, 0.28, 0.11], [0, -0.13, 0], xFo, pal.skin);
+    if (prop === 'lantern' && player.lamp) {
+      pushBox(polys, [0.13, 0.20, 0.13], [0, -0.32, 0.08], xFo, 0xdfa45b, 1.8);
+    } else if (prop === 'bat') {
+      const xBat = p => xFo(add3(rotX(p, 1.25), [0, -0.26, 0.08]));
+      pushBox(polys, [0.07, 0.92, 0.07], [0, 0.36, 0], xBat, 0x855e3c);
+      pushBox(polys, [0.12, 0.14, 0.12], [0, 0.72, 0], xBat, 0xb4553c);
+    }
+  }
+  drawArm(1, lArmX, lArmZ, lForeX, isHollow ? null : 'lantern');
+  drawArm(-1, rArmX, rArmZ, rForeX, isHollow ? null : 'bat');
 }
 
-// --- 6. Spawn Hero (Lin Xia) & Hollows ---
-const heroRig = createRiggedCharacter({
-  jacket: 0x2f3e4a, pants: 0x4c543e, boots: 0x4e3c2d, skin: 0xd8b59c, hair: 0x1e2226, isHero: true
-});
-const [startX, startZ] = uvToXZ(0.67, 0.55);
-heroRig.root.position.set(startX, 0, startZ);
-
+// --- World State ---
+const [sx, sz] = uvToXZ(0.67, 0.55);
 const player = {
+  x: sx, z: sz, rotY: 0, anim: 'idle', stance: 'walk',
   hp: 100, hunger: 82, thirst: 76, echo: 12,
-  stance: 'walk', anim: 'idle', lamp: true,
-  swingT: 0, swingCd: 0, invuln: 0, kills: 0, hasNightPupil: false
+  lamp: true, swingT: 0, swingCd: 0, invuln: 0, kills: 0, hasNightPupil: false
 };
 
-const hollows = [];
-[
-  [0.61, 0.55], [0.58, 0.58], [0.64, 0.62], [0.55, 0.52],
-  [0.52, 0.57], [0.71, 0.59], [0.68, 0.66], [0.59, 0.46]
-].forEach(([u, v], i) => {
-  const rig = createRiggedCharacter({
-    jacket: 0x484b49, pants: 0x343635, boots: 0x262626, skin: 0x899a98, hair: 0x323638,
-    isHero: false, cyanEyes: true
-  });
-  const [x, z] = uvToXZ(u, v);
-  rig.root.position.set(x, 0, z);
-  hollows.push({ rig, hp: 50, speed: i % 2 ? 3.2 : 2.5, state: 'idle', atkCd: 0, t: Math.random() * 10 });
+const hollows = [
+  [0.62, 0.54], [0.59, 0.58], [0.64, 0.62], [0.55, 0.52],
+  [0.52, 0.57], [0.71, 0.59], [0.68, 0.65], [0.58, 0.47]
+].map(([u, v], i) => {
+  const [hx, hz] = uvToXZ(u, v);
+  return { x: hx, z: hz, rotY: i, anim: 'idle', swingT: 0, hp: 50, speed: i%2 ? 3.2 : 2.4, atkCd: 0, phase: i*1.7 };
 });
 
-// Sound ripple rings in 3D
+const crystals = [
+  { u:0.50, v:0.51, scale:1.35 }, // 碧瞳裂隙
+  { u:0.70, v:0.86, scale:1.05 }  // 发光森林
+].map(c => { const [x,z] = uvToXZ(c.u, c.v); return { x, z, scale: c.scale }; });
+
+const [hospX, hospZ] = uvToXZ(0.67, 0.49);
 const rings = [];
-function emitNoise3D(x, z, maxR, hex = 0xdfa45b) {
-  const mesh = new THREE.Mesh(
-    new THREE.RingGeometry(0.4, 0.55, 32),
-    new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
-  );
-  mesh.rotation.x = -Math.PI / 2;
-  mesh.position.set(x, 0.08, z);
-  scene.add(mesh);
-  rings.push({ mesh, r: 0.5, maxR });
-}
-
-// --- 7. Hot-Load Rigged .GLB Support (Scheme 2 pipeline ready!) ---
-const gltfLoader = new GLTFLoader();
-document.getElementById('glb-input').addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const url = URL.createObjectURL(file);
-  gltfLoader.load(url, (gltf) => {
-    const model = gltf.scene;
-    model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    // Clear procedural rig children and attach loaded GLB
-    while (heroRig.root.children.length) heroRig.root.remove(heroRig.root.children[0]);
-    heroRig.root.add(model);
-    if (gltf.animations && gltf.animations.length > 0) {
-      heroRig.glbMixer = new THREE.AnimationMixer(model);
-      gltf.animations.forEach(clip => {
-        heroRig.glbActions[clip.name.toLowerCase()] = heroRig.glbMixer.clipAction(clip);
-      });
-      const first = Object.values(heroRig.glbActions)[0];
-      if (first) first.play();
-      addFeed(`✅ 已加载绑骨 GLB「${file.name}」，检测到 ${gltf.animations.length} 段动画！`, 'cyan');
-    } else {
-      addFeed(`⚠️ 已加载 GLB「${file.name}」，但未检测到动画片段（请按 docs/3d-model-spec.md 绑定骨架）。`, 'amber');
-    }
-  });
-});
-
-// --- 8. UI Helpers, Radio & Controls ---
 const keys = {};
-let paused = false, gameMinutes = 17 * 60 + 15, radio18Triggered = false;
+let paused = false, gameMinutes = 17 * 60 + 20, radio18 = false, stepTimer = 0;
 
-function addFeed(msg, cls = '') {
+function addFeed(msg, cls='') {
   const f = document.getElementById('feed');
   const d = document.createElement('div');
   d.className = 'feed-msg ' + cls;
@@ -558,8 +417,7 @@ function gainEcho(v) {
   if (player.echo >= 30 && !player.hasNightPupil) {
     player.hasNightPupil = true;
     document.getElementById('mut-tag').classList.add('show');
-    scene.fog.density = 0.007;
-    addFeed('🧬 突变觉醒【夜瞳】：黑夜迷雾散开，视野大幅提升！', 'cyan');
+    addFeed('🧬 突变觉醒【夜瞳】：黑夜视野扩大，双眼浮现青蓝微光！', 'cyan');
   }
 }
 function openRadio() {
@@ -567,35 +425,24 @@ function openRadio() {
   document.getElementById('radio-modal').classList.add('open');
   document.getElementById('radio-btn').classList.remove('live');
 }
-function closeRadio() {
-  document.getElementById('radio-modal').classList.remove('open');
-  paused = false;
-}
-document.getElementById('radio-btn').onclick = openRadio;
-document.getElementById('radio-close').onclick = closeRadio;
-document.getElementById('radio-c1').onclick = () => { addFeed('📻 已记录林夏的安全路线。', 'amber'); closeRadio(); };
-document.getElementById('radio-c2').onclick = () => { gainEcho(20); addFeed('📻 捕捉到 7.83Hz 深井共振（回响值 +20）。', 'cyan'); closeRadio(); };
-document.getElementById('btn-rot').onclick = () => { targetCamAngle += Math.PI * 0.5; };
-document.getElementById('btn-cam').onclick = () => { camDist = camDist > 14 ? 10 : (camDist < 12 ? 26 : 18); };
+function closeRadio() { document.getElementById('radio-modal').classList.remove('open'); paused = false; }
+function rotateCam() { targetYaw += Math.PI * 0.5; }
+function cycleZoom() { targetScale = targetScale > 60 ? 34 : (targetScale < 40 ? 74 : 52); }
 
+function emitNoise(x, z, maxR, color='rgba(223,164,91,0.55)') {
+  rings.push({ x, z, r: 0.4, maxR, color });
+}
 function doAttack() {
   if (player.swingCd > 0 || paused) return;
-  player.swingT = 0.32; player.swingCd = 0.5;
-  const p = heroRig.root.position;
-  emitNoise3D(p.x, p.z, 7.5, 0xb4553c);
+  player.swingT = 0.32; player.swingCd = 0.48;
+  emitNoise(player.x, player.z, 7.5, 'rgba(180,85,60,0.7)');
   for (const h of hollows) {
     if (h.hp <= 0) continue;
-    const dist = h.rig.root.position.distanceTo(p);
-    if (dist < 3.2) {
+    const dx = h.x - player.x, dz = h.z - player.z, dist = Math.hypot(dx, dz);
+    if (dist < 3.4) {
       h.hp -= 26;
-      const push = h.rig.root.position.clone().sub(p).normalize().multiplyScalar(1.2);
-      h.rig.root.position.add(push);
-      if (h.hp <= 0) {
-        h.rig.root.rotation.x = -Math.PI / 2;
-        h.rig.root.position.y = 0.15;
-        player.kills++;
-        addFeed('击倒了一具 3D 空壳！', 'rust');
-      }
+      h.x += (dx / (dist||1)) * 1.1; h.z += (dz / (dist||1)) * 1.1;
+      if (h.hp <= 0) { player.kills++; addFeed('击倒了一具 3D 空壳！', 'rust'); }
     }
   }
 }
@@ -605,26 +452,28 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Escape') closeRadio();
   if (paused) return;
   if (e.code === 'KeyC') player.stance = player.stance === 'sneak' ? 'walk' : 'sneak';
-  if (e.code === 'KeyF') { player.lamp = !player.lamp; if (heroRig.lanternLight) heroRig.lanternLight.intensity = player.lamp ? 11 : 0; }
-  if (e.code === 'KeyQ') targetCamAngle += Math.PI * 0.5;
-  if (e.code === 'KeyZ') camDist = camDist > 14 ? 10 : (camDist < 12 ? 26 : 18);
+  if (e.code === 'KeyF') player.lamp = !player.lamp;
+  if (e.code === 'KeyQ') rotateCam();
+  if (e.code === 'KeyZ') cycleZoom();
   if (e.code === 'KeyR') openRadio();
   if (e.code === 'Space') doAttack();
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
-renderer.domElement.addEventListener('mousedown', e => { if (e.button === 0) doAttack(); });
-renderer.domElement.addEventListener('wheel', e => {
-  camDist = Math.max(7, Math.min(34, camDist * (e.deltaY > 0 ? 1.08 : 0.92)));
+canvas.addEventListener('mousedown', e => { if (e.button === 0) doAttack(); });
+canvas.addEventListener('wheel', e => {
+  targetScale = Math.max(24, Math.min(86, targetScale * (e.deltaY > 0 ? 0.9 : 1.1)));
 }, { passive: true });
 
-// --- 9. Main 3D Simulation Loop ---
-const clock = new THREE.Clock();
-let stepTimer = 0;
+// --- Main Loop ---
+let last = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const t = now * 0.001;
 
-function animate() {
-  requestAnimationFrame(animate);
-  const dt = Math.min(0.05, clock.getDelta());
-  const elapsed = clock.elapsedTime;
+  camYaw += (targetYaw - camYaw) * Math.min(1, dt * 8);
+  camScale += (targetScale - camScale) * Math.min(1, dt * 8);
 
   if (!paused) {
     gameMinutes += dt * 1.6;
@@ -633,16 +482,14 @@ function animate() {
     document.getElementById('clock-txt').textContent = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
     const isNight = hh >= 19 || hh < 6;
     document.getElementById('phase-txt').textContent = isNight ? '深夜 · 低温高危' : '黄昏将至';
-    sun.intensity = isNight ? 0.42 : 1.35;
 
-    if (!radio18Triggered && hh >= 18) {
-      radio18Triggered = true;
+    if (!radio18 && hh >= 18) {
+      radio18 = true;
       document.getElementById('radio-btn').classList.add('live');
       document.getElementById('radio-label').textContent = 'FM 87.6 灯塔 · 正在播报！(按 R)';
       addFeed('📻 18:00 到了！FM 87.6 林夏正在播报，按 R 收听。', 'amber');
     }
 
-    // Camera-relative WASD 3D movement
     let ix = 0, iz = 0;
     if (keys['KeyW'] || keys['ArrowUp']) iz -= 1;
     if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
@@ -652,28 +499,27 @@ function animate() {
     if (keys['ShiftLeft'] || keys['ShiftRight']) player.stance = 'run';
     else if (player.stance === 'run') player.stance = 'walk';
 
-    const moving = ix !== 0 || iz !== 0;
-    if (moving) {
-      const forward = new THREE.Vector3(-Math.sin(camAngle), 0, -Math.cos(camAngle));
-      const right = new THREE.Vector3(Math.cos(camAngle), 0, -Math.sin(camAngle));
-      const dir = new THREE.Vector3().addScaledVector(forward, -iz).addScaledVector(right, ix).normalize();
-      const spd = player.stance === 'run' ? 9.5 : (player.stance === 'sneak' ? 3.2 : 5.8);
+    if (ix || iz) {
+      const l = Math.hypot(ix, iz); ix /= l; iz /= l;
+      // Rotate input by camYaw so WASD always matches current 3D camera!
+      const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
+      const wx = ix * cy + iz * sy;
+      const wz = -ix * sy + iz * cy;
+      const spd = player.stance === 'run' ? 9.2 : (player.stance === 'sneak' ? 3.2 : 5.6);
+      player.x = Math.max(-WORLD_W/2 + 2, Math.min(WORLD_W/2 - 2, player.x + wx * spd * dt));
+      player.z = Math.max(-WORLD_H/2 + 2, Math.min(WORLD_H/2 - 2, player.z + wz * spd * dt));
 
-      heroRig.root.position.x = Math.max(-WORLD_W/2 + 2, Math.min(WORLD_W/2 - 2, heroRig.root.position.x + dir.x * spd * dt));
-      heroRig.root.position.z = Math.max(-WORLD_H/2 + 2, Math.min(WORLD_H/2 - 2, heroRig.root.position.z + dir.z * spd * dt));
-
-      // Smoothly turn 3D character to face movement direction
-      const targetRot = Math.atan2(dir.x, dir.z);
-      let diff = targetRot - heroRig.root.rotation.y;
+      const wantRot = Math.atan2(wx, wz);
+      let diff = wantRot - player.rotY;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      heroRig.root.rotation.y += diff * Math.min(1, dt * 12);
+      player.rotY += diff * Math.min(1, dt * 12);
 
       player.anim = player.stance;
       stepTimer -= dt;
       if (stepTimer <= 0 && player.stance !== 'sneak') {
-        stepTimer = player.stance === 'run' ? 0.35 : 0.75;
-        emitNoise3D(heroRig.root.position.x, heroRig.root.position.z, player.stance === 'run' ? 9 : 4.2);
+        stepTimer = player.stance === 'run' ? 0.36 : 0.72;
+        emitNoise(player.x, player.z, player.stance === 'run' ? 8.5 : 4.2);
       }
     } else {
       player.anim = 'idle';
@@ -683,55 +529,39 @@ function animate() {
     if (player.swingCd > 0) player.swingCd = Math.max(0, player.swingCd - dt);
     if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
 
-    // Animate hero 3D skeleton!
-    animateSkeleton(heroRig, player.anim, elapsed, player.swingT, false);
-
-    // Rift echo & light pulse
-    riftCluster.light.intensity = 14 + Math.sin(elapsed * 2.5) * 4;
-    fireLight.intensity = 12 + Math.sin(elapsed * 9) * 2.5;
-    if (Math.hypot(heroRig.root.position.x - riftCluster.x, heroRig.root.position.z - riftCluster.z) < 8) {
-      gainEcho(dt * 3.5);
+    // Passive echo near Cyan Rift
+    for (const c of crystals) {
+      if (Math.hypot(player.x - c.x, player.z - c.z) < 9) gainEcho(dt * 3.0);
     }
 
-    // Hollows 3D AI + Skeletal Shambling Animation
-    const pPos = heroRig.root.position;
+    // Hollows AI
     for (const h of hollows) {
       if (h.hp <= 0) continue;
       if (h.atkCd > 0) h.atkCd -= dt;
-      const dist = h.rig.root.position.distanceTo(pPos);
+      const dx = player.x - h.x, dz = player.z - h.z, dist = Math.hypot(dx, dz);
       const sight = player.lamp ? 12 : (player.stance === 'sneak' ? 4 : 7.5);
-      if (dist < sight) h.state = 'walk';
-      else if (dist > 17) h.state = 'idle';
-
-      if (h.state === 'walk' && dist > 1.35) {
-        const dir = pPos.clone().sub(h.rig.root.position).setY(0).normalize();
-        h.rig.root.position.addScaledVector(dir, h.speed * dt);
-        h.rig.root.rotation.y = Math.atan2(dir.x, dir.z);
+      if (dist < sight) h.anim = 'walk';
+      else if (dist > 17) h.anim = 'idle';
+      if (h.anim === 'walk' && dist > 1.35) {
+        h.x += (dx / dist) * h.speed * dt;
+        h.z += (dz / dist) * h.speed * dt;
+        h.rotY = Math.atan2(dx, dz);
       }
-      animateSkeleton(h.rig, h.state, elapsed + h.t, 0, true);
-
-      if (dist < 1.55 && h.atkCd <= 0 && player.invuln <= 0) {
-        h.atkCd = 1.2; player.invuln = 0.5;
+      if (dist < 1.5 && h.atkCd <= 0 && player.invuln <= 0) {
+        h.atkCd = 1.15; player.invuln = 0.5;
         player.hp = Math.max(0, player.hp - 12);
-        addFeed('被空壳抓伤！（生命 -12）', 'rust');
+        addFeed('被 3D 空壳抓伤！（生命 -12）', 'rust');
       }
     }
 
-    // Update 3D sound rings
     for (let i = rings.length - 1; i >= 0; i--) {
-      const r = rings[i];
-      r.r += dt * 11;
-      const s = r.r / 0.5;
-      r.mesh.scale.set(s, s, 1);
-      r.mesh.material.opacity = Math.max(0, 0.75 * (1 - r.r / r.maxR));
-      if (r.r >= r.maxR) { scene.remove(r.mesh); rings.splice(i, 1); }
+      rings[i].r += dt * 10;
+      if (rings[i].r >= rings[i].maxR) rings.splice(i, 1);
     }
 
-    // Update HUD tags
+    // HUD
     const curTag = player.swingT > 0 ? 'attack' : player.anim;
-    ['idle','walk','run','sneak','attack'].forEach(k => {
-      document.getElementById('tag-' + k).classList.toggle('on', k === curTag);
-    });
+    ['idle','walk','run','sneak','attack'].forEach(k => document.getElementById('tag-' + k).classList.toggle('on', k === curTag));
     document.getElementById('anim-txt').textContent = curTag.toUpperCase();
     document.getElementById('stance-txt').textContent = player.stance==='run'?'奔跑':(player.stance==='sneak'?'潜行':'行走');
     document.getElementById('lamp-txt').textContent = player.lamp ? '开启' : '关闭';
@@ -742,22 +572,107 @@ function animate() {
     document.getElementById('val-echo').textContent = Math.round(player.echo);
   }
 
-  // Smooth isometric camera orbit & follow
-  camAngle += (targetCamAngle - camAngle) * Math.min(1, dt * 8);
-  const p = heroRig.root.position;
-  camera.position.set(
-    p.x + Math.sin(camAngle) * camDist,
-    camDist * 0.88,
-    p.z + Math.cos(camAngle) * camDist
-  );
-  camera.lookAt(p.x, 0.9, p.z);
+  camTarget = [player.x, 0.85, player.z];
 
-  renderer.render(scene, camera);
+  // --- RENDER FRAME ---
+  ctx.fillStyle = '#0f1113';
+  ctx.fillRect(0, 0, W, H);
+
+  // 1. Textured 3D Ground Plane (affine-projected world-map-expanded.png matching camera yaw & pitch!)
+  if (mapImg.complete && mapImg.naturalWidth > 0) {
+    ctx.save();
+    const o = project([0, 0, 0]);
+    const ux = project([1, 0, 0]);
+    const uz = project([0, 0, 1]);
+    // 2D affine matrix mapping world (x, z) -> screen (sx, sy)
+    const a = ux.x - o.x, b = ux.y - o.y;
+    const c = uz.x - o.x, d = uz.y - o.y;
+    ctx.setTransform(a, b, c, d, o.x, o.y);
+    ctx.drawImage(mapImg, -WORLD_W/2, -WORLD_H/2, WORLD_W, WORLD_H);
+    ctx.restore();
+  }
+
+  // 2. 3D Sound Ripples on Ground
+  for (const r of rings) {
+    const p = project([r.x, 0.05, r.z]);
+    ctx.strokeStyle = r.color;
+    ctx.globalAlpha = Math.max(0, 1 - r.r / r.maxR);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, r.r * camScale * p.persp, r.r * camScale * Math.sin(camPitch) * p.persp, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // 3. Collect all 3D Polygons (Landmarks + Hero 14-Joint Skeleton + Hollows 14-Joint Skeletons)
+  const polys = [];
+
+  // 3D Hospital Facade & Red Cross
+  pushBox(polys, [5.0, 3.2, 3.8], [hospX, 1.6, hospZ], p => p, 0x5c574f);
+  pushBox(polys, [1.5, 0.14, 0.42], [hospX, 3.28, hospZ], p => p, 0xb4553c, 1.2);
+  pushBox(polys, [0.42, 0.14, 1.5], [hospX, 3.28, hospZ], p => p, 0xb4553c, 1.2);
+
+  // 3D Cyan Glintstone Crystal Spires
+  for (const c of crystals) {
+    for (let i = 0; i < 4; i++) {
+      const ang = i * Math.PI * 0.5 + 0.3;
+      const ox = Math.cos(ang) * 0.9 * c.scale, oz = Math.sin(ang) * 0.9 * c.scale;
+      const h = (1.6 + (i%2)*0.9) * c.scale;
+      pushBox(polys, [0.55*c.scale, h, 0.55*c.scale], [c.x + ox, h/2, c.z + oz], p => p, 0x5ec7d6, 1.4);
+    }
+  }
+
+  // Hero 3D Skeleton
+  renderHumanoid3D(polys, player, t, false);
+
+  // Hollows 3D Skeletons
+  for (const h of hollows) {
+    if (h.hp <= 0) continue;
+    renderHumanoid3D(polys, h, t + h.phase, true);
+  }
+
+  // Painter's Algorithm Depth Sort (back-to-front)
+  polys.sort((a, b) => a.z - b.z);
+  for (const poly of polys) {
+    if (poly.shadow) {
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath(); ctx.ellipse(poly.x, poly.y, poly.rx, poly.ry, 0, 0, Math.PI * 2); ctx.fill();
+      continue;
+    }
+    ctx.fillStyle = poly.fill;
+    ctx.strokeStyle = 'rgba(15,17,19,0.28)';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(poly.pts[0].x, poly.pts[0].y);
+    ctx.lineTo(poly.pts[1].x, poly.pts[1].y);
+    ctx.lineTo(poly.pts[2].x, poly.pts[2].y);
+    ctx.lineTo(poly.pts[3].x, poly.pts[3].y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // 4. Warm Amber Lantern & Dusk Atmosphere Overlay
+  const hp = project([player.x, 1.0, player.z]);
+  if (player.lamp) {
+    const g = ctx.createRadialGradient(hp.x, hp.y, 12, hp.x, hp.y, (player.hasNightPupil ? 270 : 190));
+    g.addColorStop(0, 'rgba(223,164,91,0.28)');
+    g.addColorStop(1, 'rgba(223,164,91,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(hp.x, hp.y, (player.hasNightPupil ? 270 : 190), 0, Math.PI * 2); ctx.fill();
+  }
+  const hh = gameMinutes / 60;
+  const nightA = hh >= 19 || hh < 6 ? 0.56 : 0.22;
+  const vig = ctx.createRadialGradient(hp.x, hp.y, player.hasNightPupil ? 220 : 140, hp.x, hp.y, Math.max(W, H) * 0.72);
+  vig.addColorStop(0, 'rgba(10,12,15,0)');
+  vig.addColorStop(1, `rgba(10,12,15,${nightA})`);
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
 }
 
-addFeed('已进入 Three.js 3D 骨骼动作原型！按 WASD 观察真实迈腿、屈膝与摆臂。', 'cyan');
-addFeed('支持按 Q 旋转 3D 视角，滚轮拉近查看人物关节，或点击右上角加载全身绑骨 GLB。', 'amber');
-animate();
+addFeed('已切换至零外网依赖真 3D 骨骼引擎！按 WASD 观察真实迈腿、屈膝、摆臂。', 'cyan');
+addFeed('按 Z 拉近镜头看关节细节，按 Q 旋转 3D 视角，按 Space 挥击钉板球棒。', 'amber');
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
