@@ -81,7 +81,13 @@
   .choice-btn{width:100%;margin-top:6px;background:#1f2428;border:1px solid var(--line);color:var(--text);padding:8px 10px;text-align:left;font-size:12px;cursor:pointer}
   .choice-btn:hover{border-color:var(--amber);background:rgba(223,164,91,.12)}
 
-  @media(max-width:720px){.top-left,.bottom-right{display:none}.modal-body{grid-template-columns:1fr}}
+  @media(max-width:900px){
+    .top-left,.bottom-right{display:none}
+    .bottom-left{width:205px;padding:8px 10px}
+    .bottom-center{left:auto;right:12px;transform:none;bottom:12px}
+    .stance-bar{gap:7px;padding:5px 9px;font-size:10px}
+    .modal-body{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
