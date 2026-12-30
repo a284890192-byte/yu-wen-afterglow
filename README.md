@@ -15,6 +15,7 @@
 | [`AGENTS.md`](AGENTS.md) | 给 AI 协作者看的说明：设定要点、写作规范、修改流程 |
 | [`docs/character-designs.md`](docs/character-designs.md) | 8 位核心人物视觉设定稿（外貌、服装材质、台词、人物弧光、俯视角低模识别标志） |
 | `data/` | 程序与多 AI 直接读取的结构化数据表（`eras.json`、`factions.json`、`characters.json`、`locations.json`、`items.json`、`mutations.json`、`events.json`、`logs.json`） |
+| [`prototype/index.html`](prototype/index.html) | M0 垂直切片可玩原型（第三人民医院外围俯视角生存、声音传播、近战、回响突变、FM 87.6 林夏 18:00 广播、8 大区域地图预览） |
 | [`assets/characters/codex.html`](assets/characters/codex.html) | 8 人角色图鉴页（离线可看，含人物小传与原文台词） |
 | `assets/characters/lowpoly/` | 8 张俯视角游戏低多边形角色图 |
 | `assets/characters/transparent/` | 8 张透明底角色贴图 |
