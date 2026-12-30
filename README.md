@@ -18,7 +18,7 @@
 | `assets/characters/transparent/` | 8 张透明底角色贴图 |
 | `assets/characters/solid/` | 8 张统一深灰纯色底角色贴图 |
 | `assets/models/` | 林夏低多边形 3D 模型（GLB / OBJ / 预览图） |
-| [`assets/maps/world-map.html`](assets/maps/world-map.html) | 世界地图草图（可缩放平移、纪元切换、阵营/裂隙/空壳尸群图层、地点设定卡片） |
+| [`assets/maps/world-map.html`](assets/maps/world-map.html) | 世界地图扩展探索版（3200×2200、8 大区域、36 处可探索地点、类型筛选、探索进度、纪元切换、空壳尸群分布） |
 | `assets/maps/world-map.png` | 俯视角低多边形世界地图概念图（含空壳尸群） |
 
 ## 角色视觉资产（WorkBuddy 协作产出）

@@ -3,33 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>《余温》世界地图 · 空壳分布与阵营态势</title>
+<title>《余温》世界地图 · 扩展探索版</title>
 <style>
 :root{
   --bg:#111417; --panel:#181c20; --panel2:#1f2429; --line:#2e353b;
-  --ash:#c9c3b8; --muted:#8b8a83; --rust:#a9573e; --olive:#6b7355;
-  --cyan:#4cc7d6; --amber:#e0a24a; --bone:#d8d4c8;
+  --ash:#c9c3b8; --muted:#8b8a83; --rust:#a9573e; --cyan:#4cc7d6;
+  --amber:#e0a24a; --bone:#d8d4c8;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ash);
   font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow:hidden}
 #app{display:flex;flex-direction:column;height:100%}
-header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--panel);
+header{display:flex;align-items:center;gap:14px;padding:9px 16px;background:var(--panel);
   border-bottom:1px solid var(--line);flex:0 0 auto;flex-wrap:wrap}
-h1{font-size:16px;margin:0;letter-spacing:.12em;font-weight:600;color:var(--bone)}
-h1 span{color:var(--rust);font-size:11px;letter-spacing:.06em;margin-left:8px;font-weight:400}
-.controls{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+h1{font-size:15px;margin:0;letter-spacing:.1em;font-weight:600;color:var(--bone)}
+h1 span{color:var(--rust);font-size:11px;letter-spacing:.05em;margin-left:8px;font-weight:400}
+.controls{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
 button,.chip{background:var(--panel2);color:var(--ash);border:1px solid var(--line);
-  border-radius:4px;padding:5px 10px;font-size:12px;cursor:pointer;transition:.15s;font-family:inherit}
+  border-radius:4px;padding:5px 9px;font-size:11px;cursor:pointer;transition:.15s;font-family:inherit}
 button:hover,.chip:hover{border-color:var(--rust);color:#fff}
-button.on{background:#3b2a24;border-color:var(--rust);color:#f0d9c8}
+.chip.on{background:#3b2a24;border-color:var(--rust);color:#f0d9c8}
 select{background:var(--panel2);color:var(--ash);border:1px solid var(--line);border-radius:4px;
-  padding:5px 8px;font-size:12px;font-family:inherit}
+  padding:5px 8px;font-size:11px;font-family:inherit}
+#progress{font-size:11px;color:var(--amber);border-left:1px solid var(--line);padding-left:10px;white-space:nowrap}
 #stage{position:relative;flex:1 1 auto;overflow:hidden;background:#14171a;cursor:grab}
 #stage.dragging{cursor:grabbing}
 svg{width:100%;height:100%;display:block;user-select:none}
-#sidebar{position:absolute;right:16px;top:16px;width:290px;max-height:calc(100% - 32px);
-  overflow:auto;background:rgba(24,28,32,.95);border:1px solid var(--line);border-radius:6px;
+#sidebar{position:absolute;right:14px;top:14px;width:300px;max-height:calc(100% - 28px);
+  overflow:auto;background:rgba(24,28,32,.96);border:1px solid var(--line);border-radius:6px;
   padding:14px 16px;backdrop-filter:blur(4px);box-shadow:0 12px 36px rgba(0,0,0,.45)}
 #sidebar h2{font-size:15px;margin:0 0 4px;color:var(--bone)}
 #sidebar .tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:3px;
@@ -38,30 +39,30 @@ svg{width:100%;height:100%;display:block;user-select:none}
 #sidebar .quote{font-size:11px;color:var(--muted);border-left:2px solid var(--rust);
   padding:4px 0 4px 10px;margin:10px 0}
 #sidebar .meta{font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
-#legend{position:absolute;left:16px;bottom:16px;background:rgba(24,28,32,.93);
-  border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:11px;line-height:1.9;
+#exploreBtn{width:100%;margin-top:8px;padding:7px;font-size:12px;text-align:center}
+#legend{position:absolute;left:14px;bottom:14px;background:rgba(24,28,32,.93);
+  border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:11px;line-height:1.85;
   color:#b9b4aa;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 #legend b{color:var(--bone);display:block;margin-bottom:4px;font-size:11px;letter-spacing:.08em}
 .lg{display:flex;align-items:center;gap:7px}
-.sw{width:10px;height:10px;border-radius:2px;display:inline-block;flex:0 0 auto}
-#hint{position:absolute;left:16px;top:16px;font-size:11px;color:var(--muted);
+.sw{width:9px;height:9px;border-radius:2px;display:inline-block;flex:0 0 auto}
+#hint{position:absolute;left:14px;top:14px;font-size:11px;color:var(--muted);
   background:rgba(20,23,26,.85);border:1px solid var(--line);padding:6px 10px;border-radius:4px}
 .place{cursor:pointer}
-.place:hover .pl-ring{stroke:'#fff';stroke-width:2}
-.pl-label{font-size:15px;fill:'#e6e0d3';paint-order:stroke;stroke:'#101316';stroke-width:3px;
-  font-weight:600;pointer-events:none}
-.pl-sub{font-size:10px;fill:'#a9a297';paint-order:stroke;stroke:'#101316';stroke-width:2.5px;pointer-events:none}
-.hint-line{font-size:10px;fill:'#7f8a8e'}
-footer{background:var(--panel);border-top:1px solid var(--line);padding:6px 18px;
+.place:hover .pl-ring{stroke:#fff;stroke-width:2.5}
+.pl-label{font-size:14px;fill:#e8e2d6;paint-order:stroke;stroke:#101316;stroke-width:3px;font-weight:600;pointer-events:none}
+.pl-sub{font-size:9.5px;fill:#a9a297;paint-order:stroke;stroke:#101316;stroke-width:2.5px;pointer-events:none}
+.region-name{font-size:34px;fill:#d8d4c8;opacity:.12;letter-spacing:.3em;font-weight:700;pointer-events:none;text-anchor:middle}
+footer{background:var(--panel);border-top:1px solid var(--line);padding:6px 16px;
   font-size:11px;color:var(--muted);flex:0 0 auto;display:flex;gap:18px;flex-wrap:wrap}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-  <h1>《余温》世界地图<span>俯视角开放世界 · 地图草图 v0.1</span></h1>
+  <h1>《余温》世界地图<span>扩展探索版 · 36 处可探索地点 / 8 大区域</span></h1>
   <div class="controls">
-    <label style="font-size:12px;color:var(--muted)">纪元</label>
+    <label style="font-size:11px;color:var(--muted)">纪元</label>
     <select id="era">
       <option value="0">序章 · 崩塌（第 0–30 天）</option>
       <option value="1">第一纪元 · 灰烬（第 1–3 年）</option>
@@ -69,29 +70,30 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:6px 18px
       <option value="3">第三纪元 · 重燃（第 13–25 年）</option>
       <option value="4">第四纪元 · 新黎明</option>
     </select>
-    <button class="chip on" data-layer="factions">阵营</button>
-    <button class="chip on" data-layer="horde">空壳尸群</button>
-    <button class="chip on" data-layer="rifts">裂隙</button>
-    <button class="chip on" data-layer="routes">安全路线</button>
-    <button class="chip on" data-layer="labels">地名</button>
+    <button class="chip on" data-type="all">全部</button>
+    <button class="chip" data-type="faction">据点</button>
+    <button class="chip" data-type="story">剧情</button>
+    <button class="chip" data-type="loot">资源</button>
+    <button class="chip" data-type="danger">高危</button>
+    <button class="chip" data-type="trade">商路</button>
+    <span id="progress"></span>
     <button id="zin">＋</button><button id="zout">－</button><button id="reset">复位</button>
   </div>
 </header>
 <div id="stage">
-  <svg id="map" viewBox="0 0 2400 1600" preserveAspectRatio="xMidYMid meet">
+  <svg id="map" viewBox="0 0 3200 2200" preserveAspectRatio="xMidYMid meet">
     <defs>
       <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#36342e"/><stop offset=".5" stop-color="#454138"/>
-        <stop offset="1" stop-color="#2d2c27"/>
+        <stop offset="1" stop-color="#2c2b26"/>
       </linearGradient>
       <radialGradient id="cyanGlow"><stop offset="0" stop-color="#66e5f2" stop-opacity=".85"/>
         <stop offset=".55" stop-color="#33a9bd" stop-opacity=".3"/>
         <stop offset="1" stop-color="#33a9bd" stop-opacity="0"/></radialGradient>
       <radialGradient id="amberGlow"><stop offset="0" stop-color="#ffbe63" stop-opacity=".9"/>
         <stop offset="1" stop-color="#e0a24a" stop-opacity="0"/></radialGradient>
-      <radialGradient id="hordeHeat"><stop offset="0" stop-color="#b94835" stop-opacity=".45"/>
+      <radialGradient id="hordeHeat"><stop offset="0" stop-color="#b94835" stop-opacity=".4"/>
         <stop offset="1" stop-color="#b94835" stop-opacity="0"/></radialGradient>
-      <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
     </defs>
     <g id="viewport">
       <g id="terrain"></g>
@@ -99,23 +101,23 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:6px 18px
       <g id="routes"></g>
       <g id="rifts"></g>
       <g id="horde"></g>
+      <g id="regions"></g>
       <g id="labels"></g>
     </g>
   </svg>
-  <div id="hint">滚轮缩放 · 拖拽平移 · 点击地点查看设定</div>
+  <div id="hint">滚轮缩放 · 拖拽平移 · 点击地点查看设定并标记探索进度</div>
   <div id="sidebar"></div>
   <div id="legend">
     <b>图例</b>
-    <div class="lg"><i class="sw" style="background:#a9573e"></i>空壳高密度 / 尸群聚集区</div>
-    <div class="lg"><i class="sw" style="background:#4cc7d6"></i>回响裂隙 · 辉石污染</div>
-    <div class="lg"><i class="sw" style="background:#e0a24a"></i>灯塔电台 / 安全路线</div>
-    <div class="lg"><i class="sw" style="background:#6b7355"></i>归田会农田 · 静默区边缘</div>
-    <div class="lg"><span style="color:#d8d4c8">▲</span> 巢母巢穴　<span style="color:#d8d4c8">◉</span> 嚎叫者　<span style="color:#d8d4c8">▣</span> 潜伏者</div>
+    <div class="lg"><i class="sw" style="background:#6b8f71"></i>阵营据点　<i class="sw" style="background:#e0a24a"></i>主线剧情</div>
+    <div class="lg"><i class="sw" style="background:#c9b36b"></i>资源点　<i class="sw" style="background:#b94835"></i>高危区　<i class="sw" style="background:#b07642"></i>商路</div>
+    <div class="lg"><i class="sw" style="background:#a9573e"></i>空壳尸群聚集　<i class="sw" style="background:#4cc7d6"></i>回响裂隙</div>
+    <div class="lg"><span style="color:#d8d4c8">▲</span> 巢母巢穴　<span style="color:#d8d4c8">◉</span> 嚎叫者　<span style="color:#d8d4c8">▣</span> 潜伏者　<span style="color:#eae5d8">⚑</span> 共鸣体</div>
   </div>
 </div>
 <footer>
   <span id="eraNote" style="color:var(--amber)"></span>
-  <span>依据：<code>docs/game-script.md</code> v2.0（作者 GG） · 世界观、纪元、阵营与空壳进化路线均取自原作</span>
+  <span>依据：<code>docs/game-script.md</code> v2.0（作者 GG）；原作明确地点优先，其余标为草图延展</span>
   <span>虚构游戏世界地图，不对应任何真实地理坐标</span>
 </footer>
 </div>
@@ -128,264 +130,296 @@ let seed=20410317;
 const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
 const rr=(a,b)=>a+(b-a)*rnd();
 
-const T=document.getElementById('terrain');
-const F=document.getElementById('factions');
-const R=document.getElementById('routes');
-const G=document.getElementById('rifts');
-const H=document.getElementById('horde');
-const L=document.getElementById('labels');
+const T=document.getElementById('terrain'),F=document.getElementById('factions');
+const R=document.getElementById('routes'),G=document.getElementById('rifts');
+const H=document.getElementById('horde'),REG=document.getElementById('regions'),L=document.getElementById('labels');
 
-// ——— 底图与低多边形地形 ———
-el('rect',{x:0,y:0,width:2400,height:1600,fill:'url(#ground)'},T);
-// 天空/边界外晕影
-for(let i=0;i<90;i++){
-  const x=rr(0,2400),y=rr(0,1600),s=rr(40,180);
-  el('polygon',{points:`${x},${y} ${x+s},${y+rr(-20,20)} ${x+s*.6},${y+s*.5}`,
-    fill:i%2?'#3c3932':'#4a453b',opacity:.18},T);
+// ——— 地形底图 ———
+el('rect',{x:0,y:0,width:3200,height:2200,fill:'url(#ground)'},T);
+for(let i=0;i<130;i++){
+  const x=rr(0,3200),y=rr(0,2200),s=rr(50,210);
+  el('polygon',{points:`${x},${y} ${x+s},${y+rr(-24,24)} ${x+s*.6},${y+s*.5}`,
+    fill:i%2?'#3c3932':'#4a453b',opacity:.16},T);
 }
-// 北方山脉（深井所在）
 function mountain(cx,cy,w,h,shade){
   el('polygon',{points:`${cx-w/2},${cy} ${cx},${cy-h} ${cx+w/2},${cy}`,fill:shade[0]},T);
   el('polygon',{points:`${cx},${cy-h} ${cx+w/2},${cy} ${cx+w*.12},${cy}`,fill:shade[1]},T);
   el('polygon',{points:`${cx-w/2},${cy} ${cx},${cy-h} ${cx-w*.08},${cy}`,fill:shade[2]},T);
 }
-for(let i=0;i<48;i++){
-  const x=rr(60,2340),y=rr(70,300),w=rr(90,210),h=rr(70,190);
-  mountain(x,y,w,h,['#5c574d','#403d36','#6a6458']);
-}
-// 东南 / 西南丘陵
-for(let i=0;i<26;i++){
-  const east=i<13, x=east?rr(1750,2360):rr(40,320), y=rr(1050,1560);
-  mountain(x,y+rr(40,110),rr(90,190),rr(45,110),['#554f45','#3c3832','#625b4f']);
-}
-// 干涸河道
-el('path',{d:'M-40,1420 C260,1340 420,1260 600,1180 C850,1070 1050,1160 1320,1260 C1600,1360 1950,1360 2440,1480',
-  fill:'none',stroke:'#57534a','stroke-width':110,opacity:.7},T);
-el('path',{d:'M-40,1420 C260,1340 420,1260 600,1180 C850,1070 1050,1160 1320,1260 C1600,1360 1950,1360 2440,1480',
-  fill:'none',stroke:'#2b2a27','stroke-width':56,opacity:.8},T);
-// 水库与农田（东北）
-el('polygon',{points:'1690,340 1870,300 2050,330 2120,420 2040,500 1850,510 1700,460',
-  fill:'#3d5a5e',stroke:'#66706b','stroke-width':3},T);
-el('polygon',{points:'1730,360 1880,330 2030,355 2070,420 1990,470 1840,478 1740,440',
-  fill:'#4c7074',opacity:.8},T);
-for(let i=0;i<13;i++){
-  el('path',{d:`M${2080+i*14},530 l-70,190`,stroke:i%2?'#6e7248':'#5b6040',
-    'stroke-width':9,opacity:.8},T);
-}
-el('rect',{x:1840,y:560,width:380,height:170,fill:'#5f6242',opacity:.28},T);
-// 机场跑道（西北）
-el('polygon',{points:'300,330 760,290 780,340 320,385',fill:'#58544c',stroke:'#6e685d','stroke-width':2},T);
-for(let i=0;i<9;i++)el('line',{x1:350+i*45,y1:362-i*5,x2:365+i*45,y2:330-i*5,
-  stroke:'#c8c0ad','stroke-width':3,opacity:.5},T);
-el('polygon',{points:'390,335 510,318 560,345 470,370 400,360',fill:'#9d998d',opacity:.85},T); // 残骸
-el('polygon',{points:'510,318 590,280 605,295 560,345',fill:'#7d7a71'},T);
-// 旧城街区（中部）
-const bx=760,by=540,bw=900,bh=620;
-el('rect',{x:bx-30,y:by-30,width:bw+60,height:bh+60,fill:'#3b3833',stroke:'#524c43','stroke-width':2},T);
-for(let r=0;r<8;r++)for(let c=0;c<11;c++){
-  const x=bx+c*80+rr(-4,4),y=by+r*76+rr(-4,4),w=rr(42,66),h=rr(38,60);
-  if(rnd()<.12)continue;
-  const collapsed=rnd()<.28;
-  const top=collapsed?'#4d4740':(rnd()<.5?'#6a6358':'#5d574d');
+for(let i=0;i<70;i++)mountain(rr(40,3160),rr(60,360),rr(100,240),rr(75,210),['#5c574d','#403d36','#6a6458']);
+for(let i=0;i<30;i++)mountain(rr(40,420),rr(900,2100),rr(90,190),rr(45,110),['#554f45','#3c3832','#625b4f']);
+for(let i=0;i<26;i++)mountain(rr(2480,3160),rr(1450,2150),rr(90,200),rr(50,120),['#554f45','#3c3832','#625b4f']);
+const river='M-40,1820 C320,1740 520,1660 720,1580 C960,1480 1180,1580 1480,1680 C1820,1790 2320,1780 3240,1900';
+el('path',{d:river,fill:'none',stroke:'#57534a','stroke-width':120,opacity:.7},T);
+el('path',{d:river,fill:'none',stroke:'#2b2a27','stroke-width':62,opacity:.8},T);
+// 水库与农田
+el('polygon',{points:'2360,440 2560,390 2760,420 2840,520 2740,620 2520,630 2370,570',fill:'#3d5a5e',stroke:'#66706b','stroke-width':3},T);
+el('polygon',{points:'2400,460 2570,425 2730,450 2790,520 2700,585 2530,595 2410,550',fill:'#4c7074',opacity:.8},T);
+for(let i=0;i<16;i++)el('path',{d:`M${2780+i*15},660 l-80,250`,stroke:i%2?'#6e7248':'#5b6040','stroke-width':10,opacity:.8},T);
+el('rect',{x:2380,y:660,width:580,height:260,fill:'#5f6242',opacity:.28},T);
+// 机场跑道
+el('polygon',{points:'280,370 820,320 840,380 300,430',fill:'#58544c',stroke:'#6e685d','stroke-width':2},T);
+for(let i=0;i<11;i++)el('line',{x1:340+i*45,y1:405-i*5,x2:355+i*45,y2:365-i*5,stroke:'#c8c0ad','stroke-width':3,opacity:.5},T);
+el('polygon',{points:'380,375 520,355 580,388 480,415 390,402',fill:'#9d998d',opacity:.85},T);
+el('polygon',{points:'520,355 610,310 625,328 580,388',fill:'#7d7a71'},T);
+// 旧城街区
+const bx=920,by=620,bw=1120,bh=760;
+el('rect',{x:bx-40,y:by-40,width:bw+80,height:bh+80,fill:'#3b3833',stroke:'#524c43','stroke-width':2},T);
+for(let r=0;r<10;r++)for(let c=0;c<14;c++){
+  const x=bx+c*78+rr(-4,4),y=by+r*74+rr(-4,4),w=rr(40,62),h=rr(36,56);
+  if(rnd()<.13)continue;
+  const collapsed=rnd()<.3;
   el('rect',{x:x+5,y:y+7,width:w,height:h,fill:'#242320',opacity:.6},T);
   el('polygon',{points:`${x},${y} ${x+w},${y-5} ${x+w+5},${y+h} ${x+2},${y+h+4}`,
-    fill:top,opacity:collapsed?.85:1},T);
+    fill:collapsed?'#4d4740':(rnd()<.5?'#6a6358':'#5d574d'),opacity:collapsed?.85:1},T);
   if(collapsed)el('polygon',{points:`${x+w*.3},${y+h*.8} ${x+w*.7},${y+h*.2} ${x+w},${y+h}`,fill:'#312e29'},T);
 }
-// 医院（旧城西侧）
-el('rect',{x:700,y:800,width:130,height:110,fill:'#7d7368',stroke:'#3c3833','stroke-width':3},T);
-el('path',{d:'M755,830 h20 v-12 h16 v12 h20 v16 h-20 v12 h-16 v-12 h-20 z',fill:'#a9573e',opacity:.75},T);
-// 铁桥与集市（西南）
-el('rect',{x:340,y:1160,width:220,height:32,fill:'#6a5748',stroke:'#3d332c','stroke-width':2},T);
-for(let i=0;i<9;i++)el('line',{x1:355+i*24,y1:1160,x2:355+i*24,y2:1192,stroke:'#9b8368','stroke-width':3},T);
-for(let i=0;i<14;i++){
-  const x=rr(200,560),y=rr(1210,1340);
-  el('polygon',{points:`${x},${y} ${x+22},${y-14} ${x+44},${y}`,fill:i%3?'#8a6b4c':'#a9573e',opacity:.85},T);
+el('rect',{x:770,y:900,width:140,height:120,fill:'#7d7368',stroke:'#3c3833','stroke-width':3},T);
+el('path',{d:'M830,935 h22 v-13 h18 v13 h22 v18 h-22 v13 h-18 v-13 h-22 z',fill:'#a9573e',opacity:.75},T);
+// 铁桥与集市
+el('rect',{x:380,y:1550,width:260,height:36,fill:'#6a5748',stroke:'#3d332c','stroke-width':2},T);
+for(let i=0;i<11;i++)el('line',{x1:395+i*23,y1:1550,x2:395+i*23,y2:1586,stroke:'#9b8368','stroke-width':3},T);
+for(let i=0;i<20;i++){
+  const x=rr(200,720),y=rr(1600,1760);
+  el('polygon',{points:`${x},${y} ${x+24},${y-15} ${x+48},${y}`,fill:i%3?'#8a6b4c':'#a9573e',opacity:.85},T);
 }
-// 灯塔山丘（东南）
-el('circle',{cx:1940,cy:1250,r:110,fill:'#4f4a40',opacity:.6},T);
-el('polygon',{points:'1910,1250 1932,1150 1948,1150 1970,1250',fill:'#8f887a'},T);
-el('circle',{cx:1940,cy:1145,r:44,fill:'url(#amberGlow)'},T);
-el('circle',{cx:1940,cy:1145,r:5,fill:'#ffd28a'},T);
-// 深井环形设施（正北）
-el('circle',{cx:1200,cy:210,r:115,fill:'#34322e',stroke:'#6a6256','stroke-width':4},T);
-el('circle',{cx:1200,cy:210,r:82,fill:'#26292a',stroke:'#7c7468','stroke-width':3},T);
-el('circle',{cx:1200,cy:210,r:24,fill:'url(#cyanGlow)'},T);
-el('circle',{cx:1200,cy:210,r:7,fill:'#9bf4ff'},T);
-for(let i=0;i<12;i++){
-  const a=i*Math.PI/6;
-  el('line',{x1:1200+Math.cos(a)*30,y1:210+Math.sin(a)*30,
-    x2:1200+Math.cos(a)*105,y2:210+Math.sin(a)*105,stroke:'#5d574d','stroke-width':4},T);
+// 灯塔与发射塔
+el('circle',{cx:2620,cy:1820,r:130,fill:'#4f4a40',opacity:.6},T);
+el('polygon',{points:'2585,1820 2610,1700 2630,1700 2655,1820',fill:'#8f887a'},T);
+el('circle',{cx:2620,cy:1695,r:55,fill:'url(#amberGlow)'},T);
+el('circle',{cx:2620,cy:1695,r:6,fill:'#ffd28a'},T);
+el('polygon',{points:'2880,1600 2900,1460 2910,1460 2930,1600',fill:'#7a7469'},T);
+el('circle',{cx:2900,cy:1455,r:36,fill:'url(#cyanGlow)',opacity:.7},T);
+// 深井环形设施
+el('circle',{cx:1500,cy:220,r:130,fill:'#34322e',stroke:'#6a6256','stroke-width':4},T);
+el('circle',{cx:1500,cy:220,r:92,fill:'#26292a',stroke:'#7c7468','stroke-width':3},T);
+el('circle',{cx:1500,cy:220,r:28,fill:'url(#cyanGlow)'},T);
+el('circle',{cx:1500,cy:220,r:8,fill:'#9bf4ff'},T);
+for(let i=0;i<14;i++){const a=i*Math.PI/7;
+  el('line',{x1:1500+Math.cos(a)*34,y1:220+Math.sin(a)*34,x2:1500+Math.cos(a)*120,y2:220+Math.sin(a)*120,stroke:'#5d574d','stroke-width':4},T);
 }
-// 公路
+// 发光森林（第 3 纪元起）
+const glowForest=el('g',{id:'glowForest'},T);
+for(let i=0;i<46;i++){
+  const x=rr(1980,2360),y=rr(1500,1760);
+  el('polygon',{points:`${x-14},${y+8} ${x},${y-26} ${x+14},${y+8}`,fill:i%2?'#3d6d6a':'#4a8b84',opacity:.8},glowForest);
+  el('circle',{cx:x,cy:y-26,r:12,fill:'url(#cyanGlow)',opacity:.55},glowForest);
+}
+// 公路网
 const roads=[
- 'M1200,320 C1200,430 1190,480 1200,540',
- 'M760,360 C900,440 980,480 1170,540',
- 'M1900,450 C1750,500 1650,540 1660,620',
- 'M430,1240 C520,980 660,780 760,660',
- 'M1200,1160 C1450,1230 1700,1250 1930,1250',
- 'M1660,620 C1650,900 1750,1100 1930,1250'
+ 'M1500,350 C1500,460 1490,540 1480,620',
+ 'M820,400 C1050,470 1250,520 1480,620',
+ 'M2620,640 C2400,700 2200,720 2040,760',
+ 'M520,1600 C650,1250 760,980 920,820',
+ 'M1480,1380 C1800,1480 2200,1620 2620,1820',
+ 'M2040,760 C2050,1100 2200,1400 2620,1820',
+ 'M520,1600 C900,1860 1300,1960 1900,1880',
+ 'M1900,1880 C2200,1820 2450,1820 2620,1820',
+ 'M1480,1380 C1500,1600 1450,1780 1300,1900'
 ];
 roads.forEach(d=>{
-  el('path',{d,fill:'none',stroke:'#242320','stroke-width':18,opacity:.7},T);
-  el('path',{d,fill:'none',stroke:'#6b6459','stroke-width':10,opacity:.75},T);
+  el('path',{d,fill:'none',stroke:'#242320','stroke-width':20,opacity:.7},T);
+  el('path',{d,fill:'none',stroke:'#6b6459','stroke-width':11,opacity:.75},T);
   el('path',{d,fill:'none',stroke:'#c4b99e','stroke-width':1.5,'stroke-dasharray':'14 16',opacity:.4},T);
 });
+el('path',{d:'M700,700 C950,620 1180,560 1500,470',fill:'none',stroke:'#232220','stroke-width':14},T);
+el('path',{d:'M700,700 C950,620 1180,560 1500,470',fill:'none',stroke:'#8b8374','stroke-width':3,'stroke-dasharray':'22 10'},T);
 
 // ——— 阵营势力范围 ———
-const factionData=[
-  {name:'秩序守望 · 北方军政府',x:540,y:370,r:230,color:'#6b7355',op:.16},
-  {name:'归田会 · 水库公社',x:1940,y:430,r:290,color:'#8b8a4c',op:.16},
-  {name:'拾荒者联盟 · 铁桥镇',x:400,y:1240,r:240,color:'#b07642',op:.16},
-  {name:'回响教团 · 碧瞳神殿',x:1200,y:830,r:230,color:'#3f9fb0',op:.17},
-  {name:'空壳之潮 · 裂隙污染带',x:1180,y:900,r:520,color:'#a9573e',op:.12},
-  {name:'深井封锁区',x:1200,y:210,r:280,color:'#a9573e',op:.16},
-  {name:'静默区 · 争议高地',x:1740,y:180,r:200,color:'#d8d4c8',op:.10}
-];
-factionData.forEach(f=>{
-  el('circle',{cx:f.x,cy:f.y,r:f.r,fill:f.color,opacity:f.op,stroke:f.color,
-    'stroke-width':1.5,'stroke-dasharray':'10 10','stroke-opacity':.45},F);
-});
+[
+ {x:560,y:420,r:300,c:'#6b7355',o:.16},{x:2600,y:620,r:360,c:'#8b8a4c',o:.16},
+ {x:450,y:1620,r:290,c:'#b07642',o:.16},{x:1450,y:980,r:290,c:'#3f9fb0',o:.17},
+ {x:1480,y:1000,r:640,c:'#a9573e',o:.10},{x:1500,y:220,r:330,c:'#a9573e',o:.16},
+ {x:2250,y:230,r:260,c:'#d8d4c8',o:.11},{x:2620,y:1820,r:260,c:'#e0a24a',o:.12}
+].forEach(f=>el('circle',{cx:f.x,cy:f.y,r:f.r,fill:f.c,opacity:f.o,stroke:f.c,
+  'stroke-width':1.5,'stroke-dasharray':'10 10','stroke-opacity':.45},F));
 
-// ——— 安全路线（灯塔 FM 87.6 播报） ———
-const safePaths=[
- 'M1940,1250 C1700,1280 1500,1270 1320,1260',
- 'M1320,1260 C1080,1250 800,1280 430,1240',
- 'M430,1240 C540,920 560,600 540,380',
- 'M540,380 C900,400 1100,330 1200,320',
- 'M1940,1250 C1830,900 1900,650 1940,450'
-];
-safePaths.forEach(d=>{
-  el('path',{d,fill:'none',stroke:'#e0a24a','stroke-width':3,'stroke-dasharray':'12 10',opacity:.75},R);
-});
+// ——— 安全路线 / 商路 ———
+[
+ 'M2620,1820 C2350,1880 2050,1900 1900,1880',
+ 'M1900,1880 C1500,1920 1000,1860 520,1600',
+ 'M520,1600 C580,1250 560,800 560,420',
+ 'M560,420 C950,420 1250,320 1500,350',
+ 'M2620,1820 C2820,1300 2780,900 2620,640',
+ 'M520,1600 C900,1680 1150,1400 1480,1380',
+ 'M1480,1380 C1200,1000 1350,760 2040,760'
+].forEach(d=>el('path',{d,fill:'none',stroke:'#e0a24a','stroke-width':3,'stroke-dasharray':'12 10',opacity:.72},R));
 
 // ——— 裂隙 ———
-const rifts=[{x:1200,y:830,r:95},{x:1200,y:210,r:60},{x:980,y:640,r:38},{x:1410,y:940,r:42},{x:1080,y:1060,r:34}];
-rifts.forEach(f=>{
-  el('circle',{cx:f.x,cy:f.y,r:f.r*2.2,fill:'url(#cyanGlow)',opacity:.55},G);
+[{x:1450,y:950,r:110},{x:1500,y:220,r:68},{x:1180,y:740,r:44},
+ {x:1760,y:1120,r:50},{x:1320,y:1280,r:40},{x:2150,y:1650,r:70},
+ {x:2900,y:1460,r:32}].forEach(f=>{
+  el('circle',{cx:f.x,cy:f.y,r:f.r*2.1,fill:'url(#cyanGlow)',opacity:.55},G);
   const pts=[];for(let i=0;i<7;i++){const a=i*Math.PI*2/7;pts.push(`${f.x+Math.cos(a)*f.r*(.7+rnd()*.5)},${f.y+Math.sin(a)*f.r*(.7+rnd()*.5)}`);}
   el('polygon',{points:pts.join(' '),fill:'#2b5b63',stroke:'#6fe3ee','stroke-width':2,opacity:.85},G);
-  el('circle',{cx:f.x,cy:f.y,r:f.r*.35,fill:'#8df3ff',opacity:.7,filter:'url(#soft)'},G);
+  el('circle',{cx:f.x,cy:f.y,r:f.r*.35,fill:'#8df3ff',opacity:.65},G);
 });
 
-// ——— 空壳尸群 ———
+// ——— 空壳尸群（按纪元合并为 5 条 path） ———
 const hotspots=[
-  {x:1200,y:210,r:190,n:70,era:0},   // 深井
-  {x:1200,y:830,r:230,n:110,era:0},  // 碧瞳 / 城中心
-  {x:880,y:860,r:180,n:65,era:0},    // 医院 / 隔离区
-  {x:980,y:620,r:170,n:55,era:0},    // 旧城街区
-  {x:1320,y:1080,r:220,n:70,era:1},  // 下水管网巢穴
-  {x:640,y:980,r:170,n:40,era:0},    // 西郊
-  {x:1550,y:760,r:180,n:45,era:1},   // 东郊
-  {x:430,y:1180,r:130,n:22,era:1},   // 铁桥外围
-  {x:540,y:380,r:140,n:18,era:0},    // 机场外围
-  {x:1940,y:430,r:160,n:14,era:1},   // 水库外围
-  {x:1940,y:1250,r:150,n:10,era:1}   // 灯塔外围
+ {x:1500,y:220,r:240,n:110,e:0},{x:1450,y:950,r:280,n:165,e:0},
+ {x:900,y:960,r:220,n:95,e:0},{x:1200,y:720,r:210,n:80,e:0},
+ {x:1200,y:1280,r:250,n:100,e:1},{x:760,y:1050,r:200,n:60,e:0},
+ {x:1850,y:880,r:220,n:70,e:1},{x:450,y:1540,r:160,n:30,e:1},
+ {x:560,y:420,r:180,n:25,e:0},{x:2600,y:660,r:190,n:20,e:1},
+ {x:2620,y:1820,r:180,n:15,e:1},{x:2150,y:1650,r:220,n:65,e:2},
+ {x:1300,y:1900,r:190,n:42,e:1},{x:1900,y:1880,r:180,n:38,e:1},
+ {x:2900,y:1460,r:150,n:35,e:2},{x:680,y:1150,r:140,n:45,e:1},
+ {x:1650,y:1200,r:170,n:50,e:1},{x:2250,y:230,r:120,n:8,e:0}
 ];
-// 热力光晕
-hotspots.forEach(h=>el('circle',{cx:h.x,cy:h.y,r:h.r*1.35,fill:'url(#hordeHeat)'},H));
-const hordeItems=[];
-function zombie(x,y,type,era){
-  let g=el('g',{transform:`translate(${x.toFixed(1)},${y.toFixed(1)})`},H);
-  if(type==='howler'){
-    el('circle',{cx:0,cy:0,r:16,fill:'none',stroke:'#cf7053','stroke-width':1.5,opacity:.65},g);
-    el('circle',{cx:0,cy:0,r:28,fill:'none',stroke:'#cf7053','stroke-width':1,opacity:.35},g);
-    el('polygon',{points:'-4,5 0,-6 4,5',fill:'#d9d0c0'},g);
-  }else if(type==='nest'){
-    el('ellipse',{cx:0,cy:0,rx:26,ry:16,fill:'#4a2b26',stroke:'#a9573e','stroke-width':2},g);
-    el('polygon',{points:'-10,4 0,-16 10,4',fill:'#cf7053'},g);
-  }else if(type==='lurker'){
-    el('rect',{x:-5,y:-5,width:10,height:10,fill:'#9fa39c',stroke:'#2a2b29','stroke-width':1},g);
-  }else if(type==='resonance'){
-    el('circle',{cx:0,cy:0,r:9,fill:'#4cc7d6',opacity:.7},g);
-    el('line',{x1:0,y1:-10,x2:0,y2:-30,stroke:'#d8d4c8','stroke-width':2},g);
-    el('polygon',{points:'0,-30 18,-26 0,-21',fill:'#eae5d8'},g);
-  }else{
-    const s=rr(3.2,5.2);
-    el('polygon',{points:`0,${-s*1.4} ${-s*.7},${s} ${s*.7},${s}`,fill:era>=3?'#a9c8c6':'#b8b3a7',opacity:.85},g);
-  }
-  g.dataset.era=era;
-  hordeItems.push(g);
-  return g;
-}
+hotspots.forEach(h=>el('circle',{cx:h.x,cy:h.y,r:h.r*1.3,fill:'url(#hordeHeat)'},H));
+const paths=[0,1,2,3,4].map(e=>el('path',{d:'',fill:'#b8b3a7',opacity:.85,'data-era':e},H));
 seed=20410317;
 hotspots.forEach(h=>{
   for(let i=0;i<h.n;i++){
     const a=rnd()*Math.PI*2,d=Math.sqrt(rnd())*h.r;
-    zombie(h.x+Math.cos(a)*d,h.y+Math.sin(a)*d,'hollow',rnd()<.5?h.era:Math.min(4,h.era+1));
+    const x=h.x+Math.cos(a)*d,y=h.y+Math.sin(a)*d;
+    const e=Math.min(4,rnd()<.5?h.e:Math.min(4,h.e+1));
+    const s=rr(3.4,5.6);
+    paths[e].setAttribute('d',paths[e].getAttribute('d')+
+      `M${x.toFixed(1)},${(y-s*1.4).toFixed(1)} l${(-s*.7).toFixed(1)},${(s*2.4).toFixed(1)} l${(s*1.4).toFixed(1)},0 z `);
   }
 });
-// 特殊形态
 const specials=[
-  [900,1080,'nest',2],[1320,1120,'nest',2],[1110,300,'nest',2],[1430,900,'nest',2],
-  [820,740,'howler',1],[1280,860,'howler',1],[1030,560,'howler',1],[1400,720,'howler',1],
-  [760,930,'lurker',1],[1150,680,'lurker',1],[1320,960,'lurker',1],[1520,810,'lurker',1],
-  [1200,1000,'resonance',3]
+ [1180,1280,'nest',2],[1320,1120,'nest',2],[1550,340,'nest',2],[1760,1120,'nest',2],
+ [2150,1650,'nest',2],[820,1140,'howler',1],[1450,880,'howler',1],[1180,680,'howler',1],
+ [1820,960,'howler',1],[1300,1900,'howler',1],[1000,960,'lurker',1],[1500,780,'lurker',1],
+ [1660,1180,'lurker',1],[1900,1880,'lurker',1],[680,1150,'lurker',1],
+ [1450,1360,'resonance',3],[2150,1650,'resonance',3]
 ];
-specials.forEach(s=>zombie(s[0],s[1],s[2],s[3]));
+const specialEls=[];
+specials.forEach(s=>{
+  const g=el('g',{transform:`translate(${s[0]},${s[1]})`,'data-era':s[3]},H);
+  if(s[2]==='nest'){el('ellipse',{cx:0,cy:0,rx:28,ry:17,fill:'#4a2b26',stroke:'#a9573e','stroke-width':2},g);
+    el('polygon',{points:'-11,5 0,-18 11,5',fill:'#cf7053'},g);}
+  else if(s[2]==='howler'){el('circle',{cx:0,cy:0,r:17,fill:'none',stroke:'#cf7053','stroke-width':1.5,opacity:.65},g);
+    el('circle',{cx:0,cy:0,r:30,fill:'none',stroke:'#cf7053','stroke-width':1,opacity:.35},g);
+    el('polygon',{points:'-4,5 0,-6 4,5',fill:'#d9d0c0'},g);}
+  else if(s[2]==='lurker')el('rect',{x:-5,y:-5,width:10,height:10,fill:'#9fa39c',stroke:'#2a2b29','stroke-width':1},g);
+  else{el('circle',{cx:0,cy:0,r:9,fill:'#4cc7d6',opacity:.7},g);
+    el('line',{x1:0,y1:-10,x2:0,y2:-30,stroke:'#d8d4c8','stroke-width':2},g);
+    el('polygon',{points:'0,-30 18,-26 0,-21',fill:'#eae5d8'},g);}
+  specialEls.push(g);
+});
 function updateEra(){
   const era=+document.getElementById('era').value;
-  hordeItems.forEach(g=>{g.style.display=(+g.dataset.era<=era)?'':'none';});
+  paths.forEach(p=>p.style.display=(+p.dataset.era<=era)?'':'none');
+  specialEls.forEach(g=>g.style.display=(+g.dataset.era<=era)?'':'none');
+  document.getElementById('glowForest').style.display=era>=3?'':'none';
   document.getElementById('eraNote').textContent=eraText[era];
 }
 const eraText=[
-  '序章：只有缓慢游荡的「空壳」。城市尚存电网，枪声能传两公里。',
-  '灰烬：出现「潜伏者」与「嚎叫者」，尸群开始围堵据点。',
-  '余烬：形成「族群」与「巢母」，深井周边爆发裂隙潮，出现牧尸人。',
-  '重燃：高阶「共鸣体」举白旗谈判，尸群不再只是野兽。',
-  '新黎明：「觉醒者」静立城外，与人类对望，等待回应。'
+ '序章：只有缓慢游荡的「空壳」。城市尚存电网，枪声能传两公里。',
+ '灰烬：出现「潜伏者」与「嚎叫者」，尸群开始围堵据点。',
+ '余烬：形成「族群」与「巢母」，深井周边爆发裂隙潮，出现牧尸人。',
+ '重燃：高阶「共鸣体」举白旗谈判；旧城原址长出一片发光的森林。',
+ '新黎明：「觉醒者」静立城外，与人类对望，等待回应。'
 ];
 
-// ——— 地点标注 ———
+// ——— 8 大区域名 ———
+[
+ ['北岭静默区',2250,390],['深井封锁区',1500,480],['机场军管区',560,560],
+ ['旧城废墟',1480,1450],['水库农业带',2600,980],['铁桥商路',450,1850],
+ ['南荒流民区',1600,2080],['灯塔高地',2760,1980]
+].forEach(([name,x,y])=>{const t=el('text',{class:'region-name',x,y},REG);t.textContent=name;});
+
+// ——— 36 处可探索地点 ———
 const places=[
-  {x:1200,y:210,name:'深井 · 入口',sub:'回响源头 / 裂隙潮',f:'北方山脉深处的国家级高能物理设施。2041 年 03:17 第七次维度共振实验失控，无形「回响」自地底扩散全球。防爆门上刻着：「我们打开了门。门那边的东西，也看见了我们。」',q:'“每年 03:17，所有空壳都会同时停下，望向北方。”',tag:'第三纪元 · 封锁打开'},
-  {x:1740,y:180,name:'静默区 · 北岭',sub:'回响无法抵达',f:'回响无法到达的高地，各阵营世代争夺的核心。相对安全，却也意味着最激烈的资源与信仰冲突。',q:'“连空壳都不愿靠近的山，人却肯为它流血。”',tag:'全纪元 · 争议区'},
-  {x:540,y:380,name:'秩序守望机场',sub:'北方军政府',f:'军方残部据守的废弃机场，陈锋上校以此为基地建立秩序守望。残破跑道与飞机残骸至今仍是新兵的必经地。',q:'“带他去看机场的飞机残骸。”',tag:'崩塌 → 第二纪元'},
-  {x:740,y:855,name:'第三人民医院',sub:'隔离区 / 序章起点',f:'灾变当夜被反锁的隔离区。「大厅里的担架排成长龙，每一张上面都盖着白布。有几张白布……在轻轻起伏。」后由归田会改为疗养院。',q:'“你最后的记忆，是医院走廊尽头那扇反锁的门。”',tag:'序章 · 起点'},
-  {x:1020,y:720,name:'旧城 · 第七街区',sub:'城东住宅区',f:'旧城区最密集的废墟之一，空壳与潜伏者出没。一位白发老兵的请求，把很多玩家带回这里。',q:'“我想再看一眼我以前的家。在城东，第七街区。”',tag:'第二纪元起 · 随机事件'},
-  {x:1200,y:830,name:'碧瞳裂隙',sub:'回响教团 / 环形神殿',f:'城中心出现的第一座稳定裂隙，周围散落辉石与不该存在的骨骼。回响教团在裂隙旁建起环形神殿，先知于第三纪元完全辉石化。',q:'“当人们不再害怕空壳，他们就开始害怕彼此。”',tag:'第一纪元起 · 教团'},
-  {x:1500,y:620,name:'旧数据中心 / 档案馆',sub:'旧世界真相',f:'发掘旧世界数据中心，拼凑回响事件真相的地点。也是林夏加密录音与深井钥匙线索的交汇处。',q:'“回响不是武器，是一句问候。”',tag:'第三纪元 · 第四幕'},
-  {x:1940,y:430,name:'水库农场 · 归田会',sub:'老赵 / 赵禾',f:'水库旁的公社农田与旧农科院种子库。老赵发起公社，第 7 年病逝；养女赵禾接过种子袋与修枝剪，带归田会成为粮食霸主。',q:'“第一个冬天，死去的人比空壳杀死的还多。”',tag:'灰烬起 · 农耕阵营'},
-  {x:400,y:1240,name:'铁桥镇',sub:'拾荒者联盟 / 铁桥大集',f:'铁桥两侧的集市，秤砣的老杆秤与后视镜护目镜是标志。从几顶帐篷发展成南方最大的辉石交易所，四大阵营曾在此签订《铁桥条约》。',q:'“一颗子弹换一顿饭，一条情报换一条命。”',tag:'灰烬起 · 商路枢纽'},
-  {x:1940,y:1250,name:'灯塔中继站',sub:'FM 87.6 · 林夏',f:'山丘上的孤塔，暖橙信标彻夜亮着。林夏每天 18:00 播报安全路线；暴风雪后电台沉寂，留下加密录音。隐藏结局中，孙女接过麦克风。',q:'“这里是灯塔。如果你还活着，请来找我们。”',tag:'序章 → 隐藏结局'},
-  {x:1320,y:1120,name:'巢母巢穴 · 下水管网',sub:'空壳族群繁衍地',f:'旧城地下管网被空壳族群改造成巢穴。巢母的哀嚎能唤醒方圆十里的尸群，是第二纪元后最危险的据点之一。',q:'“它们开始筑巢，开始繁衍。”',tag:'第二纪元起 · 高危'},
-  {x:1200,y:1000,name:'白旗会面点',sub:'共鸣体谈判',f:'第 20 年，一名高阶空壳独自走到城门外，没有攻击，只举起一面白旗，用生涩的声音说出第一句话。',q:'“谈……判。” / “我们……记得……你们。”',tag:'第三纪元 · 剧情节点'}
+ {x:1500,y:220,n:'深井 · 入口',s:'回响源头 / 裂隙潮',t:'story',r:'深井封锁区',tag:'全纪元 · 终局',d:'北方山脉深处的国家级高能物理设施。2041 年 03:17 第七次维度共振实验失控，无形「回响」自地底扩散全球。第三纪元封锁被打开。',q:'“我们打开了门。门那边的东西，也看见了我们。”'},
+ {x:1260,y:340,n:'深井外围封锁线',s:'军方隔离带',t:'faction',r:'深井封锁区',tag:'崩塌起 · 延展',d:'秩序守望在深井外围拉起的铁丝网与哨卡，封锁线随裂隙潮反复内缩，是通往源头的必经关口。',q:'“封锁线不是用来挡住它们，是用来挡住知道真相的人。”'},
+ {x:1750,y:350,n:'裂隙潮观测站',s:'辉石采样 / 预警',t:'loot',r:'深井封锁区',tag:'第二纪元起 · 延展',d:'研究员遗留的监测站，记录裂隙扩张与辉石沉积数据，可取得共振防护与旧世界仪器。',q:'“第 15 年。地图上原本是城市的地方，长出了一片发光的森林。”'},
+ {x:1350,y:460,n:'北坡矿工旧营地',s:'废料 / 避难所',t:'loot',r:'深井封锁区',tag:'灰烬起 · 延展',d:'深井建设时期的工棚营地，遗留工具、炸药与地下通道，是靠近深井前最后的中继点。',q:'“山里的人比城里人更早学会不说话。”'},
+ {x:2250,y:220,n:'静默区 · 北岭高地',s:'回响无法抵达',t:'faction',r:'北岭静默区',tag:'全纪元 · 争议区',d:'回响无法到达的高地，各阵营世代争夺的核心。相对安全，却也意味着最激烈的资源与信仰冲突。',q:'“连空壳都不愿靠近的山，人却肯为它流血。”'},
+ {x:2050,y:300,n:'静默哨所「白塔」',s:'制高点 / 谈判地',t:'faction',r:'北岭静默区',tag:'第二纪元起 · 延展',d:'四方共同默认的中立哨所，每逢铁桥条约这类重大谈判，各方使节在此交换人质与情报。',q:'“在静默区开一枪，整个北岭都会听见。”'},
+ {x:2450,y:180,n:'旧世界气象台',s:'设备 / 预警',t:'loot',r:'北岭静默区',tag:'灰烬起 · 延展',d:'山脊上的自动气象站，仍能断续播报季节与暴风雪预警，是提前避险的关键。',q:'“暴风雪后，林夏的电台沉默了。”'},
+ {x:2600,y:330,n:'山脊避难洞',s:'越冬据点',t:'loot',r:'北岭静默区',tag:'灰烬起 · 延展',d:'天然岩洞改建的冬季避难所，回响值增长最慢，适合长期存放物资与族人。',q:'“第一个冬天教会我们：活下去，比勇敢更难。”'},
+ {x:560,y:420,n:'秩序守望机场',s:'北方军政府',t:'faction',r:'机场军管区',tag:'崩塌 → 第二纪元',d:'军方残部据守的废弃机场，陈锋上校以此为基地建立秩序守望。残破跑道与飞机残骸至今仍是新兵的必经地。',q:'“带他去看机场的飞机残骸。”'},
+ {x:340,y:520,n:'军方弹药库',s:'武器 / 高危',t:'danger',r:'机场军管区',tag:'崩塌起 · 延展',d:'混凝土掩体下的军用储备，枪械与炸药充足，但噪音会吸引数公里内的空壳，也是各派争夺目标。',q:'“噪音会吸引空壳。枪声能传两公里远。”'},
+ {x:820,y:560,n:'坠机残骸 · 城郊',s:'第 1 年事件',t:'story',r:'机场军管区',tag:'灰烬 · 原作',d:'「第 1 年：最后的军用直升机坠毁在城郊。」残骸中往往能找到应急电台与未拆封的军需。',q:'“最后的军用直升机坠毁在城郊。”'},
+ {x:700,y:700,n:'最后的列车 · 北站',s:'撤离铁路 / 序章',t:'story',r:'机场军管区',tag:'序章 · 原作',d:'军方撤离列车离站的站台。你可以上车、帮助他人上车，或留下来——这是序章最重的抉择之一。',q:'“军方撤离列车离站——你上车、帮助他人上车、或留下。”'},
+ {x:770,y:960,n:'第三人民医院',s:'隔离区 / 序章起点',t:'story',r:'旧城废墟',tag:'序章 · 起点',d:'灾变当夜被反锁的隔离区。后由归田会改为疗养院，重燃时代重新亮起手术灯。',q:'“你最后的记忆，是医院走廊尽头那扇反锁的门。”'},
+ {x:1780,y:920,n:'城东第七街区',s:'老兵的家',t:'story',r:'旧城废墟',tag:'第二纪元起 · 原作',d:'旧城区最密集的废墟之一，空壳与潜伏者出没。一位白发老兵的请求，把很多玩家带回这里。',q:'“我想再看一眼我以前的家。在城东，第七街区。”'},
+ {x:1450,y:950,n:'碧瞳裂隙',s:'第一座稳定裂隙',t:'danger',r:'旧城废墟',tag:'第一纪元起 · 教团',d:'城中心出现的第一座稳定裂隙，周围散落辉石与不该存在的骨骼。教团在旁建起环形神殿，先知于此辉石化。',q:'“空气里有铁锈与雨后泥土的气味。地上散落着辉石，以及不该存在的骨骼。”'},
+ {x:1450,y:1080,n:'回响教团环形神殿',s:'先知 / 吟唱',t:'faction',r:'旧城废墟',tag:'第二纪元起 · 原作',d:'信徒环绕裂隙建起的环形神殿，日夜吟唱，裂隙随之脉动；也是突变者的庇护所。',q:'“信徒们日夜吟唱，裂隙随之脉动。”'},
+ {x:2040,y:760,n:'旧数据中心 / 档案馆',s:'回响事件真相',t:'story',r:'旧城废墟',tag:'第三纪元 · 第四幕',d:'发掘旧世界数据中心，拼凑回响事件真相的地点，也是深井钥匙线索的交汇处。',q:'“回响不是武器，是一句问候。”'},
+ {x:1450,y:1360,n:'城门 · 白旗会面点',s:'共鸣体谈判',t:'story',r:'旧城废墟',tag:'第三纪元 · 原作',d:'第 20 年，一名高阶空壳独自走到城门外，没有攻击，只举起一面白旗，用生涩的声音说出第一句话。',q:'“谈……判。” / “我们……记得……你们。”'},
+ {x:1150,y:780,n:'旧城地铁站入口',s:'地下通路 / 伏击',t:'loot',r:'旧城废墟',tag:'崩塌起 · 延展',d:'塌陷的地铁出入口，连接旧城地下通道，能绕开地面尸群，但黑暗里常有潜伏者。',q:'“你梦见了地铁、奶茶和加班。醒来后，你哭了。”'},
+ {x:1180,y:1280,n:'地下管网 · 巢母巢穴',s:'空壳族群繁衍地',t:'danger',r:'旧城废墟',tag:'第二纪元起 · 高危',d:'旧城地下管网被空壳族群改造成巢穴，巢母的哀嚎能唤醒方圆十里的尸群。',q:'“它们开始筑巢，开始繁衍。”'},
+ {x:680,y:1150,n:'旧城监狱',s:'起源地点 / 武器',t:'loot',r:'旧城废墟',tag:'崩塌起 · 原作',d:'「牢门在第三天自己打开了。」监狱囚犯起源地，高墙适合防守，地下室仍封存着旧物。',q:'“牢门在第三天自己打开了。”'},
+ {x:1650,y:1200,n:'地下商场与超市',s:'旧世界物资',t:'loot',r:'旧城废墟',tag:'灰烬起 · 延展',d:'坍塌的地下商业街，罐头、药品与电池仍有存货，但结构不稳、回音极易引来尸群。',q:'“保质期两年前就过了。但在今天，它比黄金更珍贵。”'},
+ {x:2600,y:620,n:'水库农场 · 归田会',s:'老赵 / 赵禾',t:'faction',r:'水库农业带',tag:'灰烬起 · 农耕阵营',d:'水库旁的公社农田。老赵发起公社、第 7 年病逝；养女赵禾接过种子袋与修枝剪，带归田会成为粮食霸主。',q:'“第一个冬天，死去的人比空壳杀死的还多。”'},
+ {x:2820,y:760,n:'旧农科院种子库',s:'主线「种子」',t:'story',r:'水库农业带',tag:'第一纪元 · 第二幕',d:'为归田会寻找的旧农科院种子库，低温仓里保存着灾变前的作物种质，决定公社能否熬过饥荒。',q:'“为归田会寻找旧农科院的种子库。”'},
+ {x:2400,y:760,n:'灌溉水厂',s:'净水 / 据点',t:'loot',r:'水库农业带',tag:'灰烬起 · 延展',d:'水库下游的净水设施，修复后能稳定供应清洁水，也是归田会对外交换粮食的筹码。',q:'“篝火、烤肉、劣质的土豆酒。”'},
+ {x:2500,y:520,n:'丰收节晒谷场',s:'节日 / 社交',t:'faction',r:'水库农业带',tag:'灰烬起 · 原作',d:'每年秋季丰收节的举办地，篝火、烤肉与土豆酒，是末日里短暂假装一切如常的夜晚。',q:'“今晚，所有人都假装末日从未发生。”'},
+ {x:2860,y:540,n:'农田哨塔',s:'防线 / 瞭望',t:'faction',r:'水库农业带',tag:'灰烬起 · 延展',d:'俯瞰水库与东南公路的木制哨塔，负责预警流民与空壳小股渗透。',q:'“麦子熟的时候，也是它们最饿的时候。”'},
+ {x:450,y:1620,n:'铁桥镇',s:'拾荒者联盟 / 条约',t:'faction',r:'铁桥商路',tag:'灰烬起 · 商路枢纽',d:'铁桥两侧的集市，秤砣的老杆秤与后视镜护目镜是标志。四大阵营曾在此签订《铁桥条约》。',q:'“几顶帐篷、一堆篝火、几个不太友好的商人。”'},
+ {x:620,y:1680,n:'铁桥大集广场',s:'冬至大集',t:'trade',r:'铁桥商路',tag:'灰烬起 · 原作',d:'每年冬至，全世界的商人涌向这里，物资、情报与秘密在篝火旁交易。',q:'“全世界的商人都来了。你能买到任何东西——包括你不该知道的秘密。”'},
+ {x:330,y:1720,n:'辉石交易所',s:'新时代货币',t:'trade',r:'铁桥商路',tag:'第二纪元起 · 原作',d:'重燃时代铁桥两侧建起高楼，成为南方最大的辉石交易所，辉石财阀由此崛起。',q:'“铁桥两侧建起了高楼。这里是整个南方最大的辉石交易所。”'},
+ {x:760,y:1500,n:'旧公路加油站',s:'补给 / 载具改装',t:'loot',r:'铁桥商路',tag:'崩塌起 · 延展',d:'通往铁桥的公路加油站，遗留燃油、工具与购物车底盘，是载具改装的起点。',q:'“从购物车到装甲列车、辉石飞艇。”'},
+ {x:1300,y:1900,n:'流民营地「火盆」',s:'中立聚落 / 支线',t:'faction',r:'南荒流民区',tag:'灰烬起 · 延展',d:'河滩边由流民自发搭起的营地，不属任何阵营，收留逃亡者，也贩卖消息与临时庇护。',q:'“你把油箱加满，把地图扔出窗外。前方没有目的地，只有路。”'},
+ {x:1850,y:1820,n:'南荒公路检查站',s:'路霸 / 高危',t:'danger',r:'南荒流民区',tag:'余烬起 · 延展',d:'控制南荒干道的武装检查站，商队需缴纳过路费；有时也传出牧尸人活动的消息。',q:'“一个能指挥尸群的男人出现，自称陈锋上校的儿子。”'},
+ {x:2150,y:1650,n:'发光森林',s:'第 15 年异变',t:'danger',r:'南荒流民区',tag:'第三纪元起 · 原作',d:'原旧城边缘长出的一片青蓝发光森林，辉石与异界生态在此交融，教团视其为圣地，空壳在此聚集。',q:'“第 15 年。地图上原本是城市的地方，长出了一片发光的森林。”'},
+ {x:2620,y:1820,n:'灯塔中继站',s:'FM 87.6 · 林夏',t:'faction',r:'灯塔高地',tag:'序章 → 隐藏结局',d:'山丘上的孤塔，暖橙信标彻夜亮着。林夏每天 18:00 播报安全路线；暴风雪后沉寂，留下加密录音。',q:'“这里是灯塔。如果你还活着，请来找我们。”'},
+ {x:2900,y:1600,n:'无线电发射塔',s:'第 12 年 · 远方回信',t:'story',r:'灯塔高地',tag:'第二纪元 · 原作',d:'「第 12 年：有人修好了一台无线电发射塔。世界另一端，回复了信号。」',q:'“世界另一端，回复了信号。”'}
 ];
-places.forEach((p,i)=>{
-  const g=el('g',{class:'place','data-i':i},L);
-  el('circle',{class:'pl-ring',cx:p.x,cy:p.y,r:11,fill:'none',stroke:i<3?'#a9573e':'#d8d4c8',
-    'stroke-width':1.5,opacity:.9},g);
-  el('circle',{cx:p.x,cy:p.y,r:3.5,fill:i===9?'#e0a24a':(i===5?'#4cc7d6':'#d8d4c8')},g);
-  const up=i===1||i===0||i===7;
-  const ty=up?p.y+34:p.y-22;
-  const t=el('text',{class:'pl-label',x:p.x,y:ty,'text-anchor':'middle'},g);t.textContent=p.name;
-  const s=el('text',{class:'pl-sub',x:p.x,y:ty+15,'text-anchor':'middle'},g);s.textContent=p.sub;
-  g.addEventListener('click',e=>{e.stopPropagation();showPlace(i);});
-});
-function showPlace(i){
-  const p=places[i];
-  document.getElementById('sidebar').innerHTML=
-    `<h2>${p.name}</h2><span class="tag">${p.tag}</span><div style="font-size:11px;color:var(--cyan);margin-bottom:6px">${p.sub}</div>`+
-    `<p>${p.f}</p><div class="quote">${p.q}</div>`+
-    `<div class="meta">坐标（地图草图）：${p.x}, ${p.y} · 依据 docs/game-script.md</div>`;
+const COLORS={faction:'#6b8f71',story:'#e0a24a',loot:'#c9b36b',danger:'#b94835',trade:'#b07642'};
+const TYPE_NAME={faction:'阵营据点',story:'主线剧情',loot:'资源点',danger:'高危区',trade:'商路节点'};
+const KEY='yuwen_map_explored_v1';
+let explored=new Set();
+try{explored=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'));}catch(e){}
+function saveExplore(){try{localStorage.setItem(KEY,JSON.stringify([...explored]));}catch(e){}}
+function updateProgress(){document.getElementById('progress').textContent=`已探索 ${explored.size} / ${places.length}`;}
+let selected=13;
+function renderLabels(){
+  L.innerHTML='';
+  places.forEach((p,i)=>{
+    const col=COLORS[p.t],done=explored.has(i);
+    const g=el('g',{class:'place','data-i':i,'data-type':p.t},L);
+    el('circle',{class:'pl-ring',cx:p.x,cy:p.y,r:done?13:10,fill:col,
+      'fill-opacity':done?.32:.13,stroke:col,'stroke-width':done?2.4:1.6},g);
+    el('circle',{cx:p.x,cy:p.y,r:done?5:3.5,fill:col},g);
+    if(selected===i)el('circle',{cx:p.x,cy:p.y,r:20,fill:'none',stroke:'#fff','stroke-width':1.5,opacity:.8},g);
+    const up=p.y<380;
+    const ty=up?p.y+34:p.y-22;
+    const t=el('text',{class:'pl-label',x:p.x,y:ty,'text-anchor':'middle'},g);t.textContent=p.n;
+    const s=el('text',{class:'pl-sub',x:p.x,y:ty+15,'text-anchor':'middle'},g);s.textContent=p.s;
+    g.addEventListener('click',e=>{e.stopPropagation();showPlace(i);});
+  });
+  applyFilter();
 }
-updateEra();
-showPlace(5);
+function applyFilter(){
+  const type=document.querySelector('.chip[data-type].on').dataset.type;
+  document.querySelectorAll('.place').forEach(g=>{
+    g.style.display=(type==='all'||g.dataset.type===type)?'':'none';
+  });
+}
+function showPlace(i){
+  selected=i;renderLabels();
+  const p=places[i],done=explored.has(i);
+  document.getElementById('sidebar').innerHTML=
+    `<h2>${p.n}</h2><span class="tag">${TYPE_NAME[p.t]}</span><span class="tag">${p.tag}</span>`+
+    `<div style="font-size:11px;color:var(--cyan);margin-bottom:6px">${p.r} · ${p.s}</div>`+
+    `<p>${p.d}</p><div class="quote">${p.q}</div>`+
+    `<button id="exploreBtn" class="${done?'on':''}">${done?'✓ 已探索（点击取消）':'标记为已探索'}</button>`+
+    `<div class="meta">地图草图坐标：${p.x}, ${p.y} · 设定依据 docs/game-script.md</div>`;
+  document.getElementById('exploreBtn').onclick=()=>{
+    if(explored.has(i))explored.delete(i);else explored.add(i);
+    saveExplore();updateProgress();showPlace(i);
+  };
+}
+updateEra();updateProgress();renderLabels();showPlace(13);
 
-// ——— 图层开关 ———
-const layerMap={factions:F,horde:H,rifts:G,routes:R,labels:L};
-document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
-  b.classList.toggle('on');layerMap[b.dataset.layer].style.display=b.classList.contains('on')?'':'none';
+document.querySelectorAll('.chip[data-type]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.chip[data-type]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');applyFilter();
 }));
 document.getElementById('era').addEventListener('change',updateEra);
 
-// ——— 缩放平移 ———
-const svg=document.getElementById('map'),stage=document.getElementById('stage');
-let scale=1,tx=0,ty=0,drag=false,sx=0,sy=0,otx=0,oty=0;
-const vp=document.getElementById('viewport');
+const svg=document.getElementById('map'),stage=document.getElementById('stage'),vp=document.getElementById('viewport');
+let scale=.85,tx=0,ty=0,drag=false,sx=0,sy=0,otx=0,oty=0;
 function apply(){vp.setAttribute('transform',`translate(${tx},${ty}) scale(${scale})`);}
 function zoomAt(f,cx,cy){
-  const ns=Math.max(.45,Math.min(3.2,scale*f));
+  const ns=Math.max(.35,Math.min(3.2,scale*f));
   tx=cx-(cx-tx)*(ns/scale);ty=cy-(cy-ty)*(ns/scale);scale=ns;apply();
 }
 svg.addEventListener('wheel',e=>{
@@ -400,13 +434,14 @@ stage.addEventListener('pointerdown',e=>{
 });
 window.addEventListener('pointermove',e=>{
   if(!drag)return;
-  const k=2400/svg.getBoundingClientRect().width;
+  const k=3200/svg.getBoundingClientRect().width;
   tx=otx+(e.clientX-sx)*k;ty=oty+(e.clientY-sy)*k;apply();
 });
 window.addEventListener('pointerup',()=>{drag=false;stage.classList.remove('dragging');});
-document.getElementById('zin').onclick=()=>zoomAt(1.25,1200,800);
-document.getElementById('zout').onclick=()=>zoomAt(.8,1200,800);
-document.getElementById('reset').onclick=()=>{scale=1;tx=0;ty=0;apply();};
+document.getElementById('zin').onclick=()=>zoomAt(1.25,1600,1100);
+document.getElementById('zout').onclick=()=>zoomAt(.8,1600,1100);
+document.getElementById('reset').onclick=()=>{scale=.85;tx=0;ty=0;apply();};
+apply();
 })();
 </script>
 </body>
