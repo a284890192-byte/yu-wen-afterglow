@@ -151,10 +151,10 @@
 
 <div class="hud">
   <div class="top-left">
-    <div class="eyebrow">WEBGL2 SCULPTED LOW-POLY · V5</div>
+    <div class="eyebrow">WEBGL2 ENTERABLE BUILDINGS · V6</div>
     <div class="title-row">
       <h1>《余温》3D</h1>
-      <span id="hero-label">林夏 · 第三人民医院</span>
+      <span id="hero-label">室外 · 医院十字街区</span>
     </div>
     <div class="anim-pill">
       <span class="anim-tag on" id="tag-idle">IDLE</span>
@@ -164,9 +164,10 @@
       <span class="anim-tag" id="tag-attack">SWING</span>
     </div>
     <div class="obj-box">
-      <div class="obj-item" id="obj-loot"><span class="obj-dot"></span>按 E 搜索 3D 物资点（共 3 处）</div>
-      <div class="obj-item" id="obj-bag"><span class="obj-dot"></span>按 B / Tab 打开背包查看并使用物资</div>
-      <div class="obj-item" id="obj-fire"><span class="obj-dot"></span>点燃街口 3D 篝火（按 E）</div>
+      <div class="obj-item" id="obj-enter"><span class="obj-dot"></span>推门进入任意大楼室内（医院/便利店/公寓/警卫亭）</div>
+      <div class="obj-item" id="obj-loot"><span class="obj-dot"></span>按 E 搜索室内外物资柜（共 3 处）</div>
+      <div class="obj-item" id="obj-bag"><span class="obj-dot"></span>按 B / Tab 打开背包使用物资</div>
+      <div class="obj-item" id="obj-fire"><span class="obj-dot"></span>点燃街口石圈篝火（按 E）</div>
     </div>
   </div>
 
@@ -318,7 +319,9 @@ const ITEM_DB = {
   water_bottle: { id:'water_bottle', name:'净水壶', icon:'💧', cat:'饮水', weight:0.8, usable:true, desc:'经过净水药片处理的饮用水。耐心是末日里最廉价的奢侈品。（使用：水分 +40）' },
   med_bandage: { id:'med_bandage', name:'急救绷带', icon:'🩹', cat:'医疗', weight:0.3, usable:true, desc:'医院隔离区遗留的消毒绷带，能迅速止血。（使用：生命 +30）' },
   glintstone_shard: { id:'glintstone_shard', name:'辉石碎片', icon:'💎', cat:'能源 / 货币', weight:0.4, usable:true, desc:'温热，微微发光，像一颗还在跳动的心脏。握久了，你会听到低语。（使用：生命 +15，回响值 +18）' },
-  log_011: { id:'log_011', name:'日志碎片 #011', icon:'📜', cat:'环境叙事', weight:0.05, usable:true, desc:'无名士兵（第 5 天）：“上面命令我们开火。人群里有个小女孩，她手里拿着一只兔子玩偶。我闭上了眼睛。”' }
+  log_004: { id:'log_004', name:'日志 #004 · 便利店老板', icon:'📜', cat:'环境叙事', weight:0.05, usable:true, desc:'第 2 天：“隔壁老王发烧了，他老婆来买退烧药。我把最后一盒给了她。收银台后别忘了锁好地下室。”' },
+  log_011: { id:'log_011', name:'日志 #011 · 无名士兵', icon:'📜', cat:'环境叙事', weight:0.05, usable:true, desc:'第 5 天：“上面命令我们开火。人群里有个小女孩，她手里拿着一只兔子玩偶。我闭上了眼睛。”' },
+  log_023: { id:'log_023', name:'日志 #023 · 深井研究员', icon:'📜', cat:'环境叙事', weight:0.05, usable:true, desc:'灾变前：“共振频率达到 7.83Hz 时，监测仪捕捉到了一个‘回应’。我们不是在打开一扇门。我们是在敲门。”' }
 };
 const MAX_WEIGHT = 12.0;
 const backpack = [
@@ -328,11 +331,15 @@ const backpack = [
 let selectedBagId = 'expired_spam', activeContainer = null;
 
 const interactables = [
-  { id:'crate1', x:-6.2, z:-5.4, type:'loot', searched:false, done:false, name:'医院急诊急救箱', items:[{id:'med_bandage',qty:2},{id:'log_011',qty:1}] },
-  { id:'crate2', x:9.8, z:-4.4, type:'loot', searched:false, done:false, name:'便利店收银补给箱', items:[{id:'expired_spam',qty:2},{id:'water_bottle',qty:2}] },
-  { id:'crate3', x:-3.5, z:-0.5, type:'loot', searched:false, done:false, name:'救护车医疗尾箱', items:[{id:'med_bandage',qty:1},{id:'expired_spam',qty:1}] },
-  { id:'campfire', x:-1.2, z:1.8, type:'fire', done:false, name:'街口石圈篝火' },
-  { id:'rift', x:15.5, z:1.5, type:'rift', searched:false, done:false, name:'碧瞳辉石晶簇', items:[{id:'glintstone_shard',qty:2}] }
+  // Indoor searchable containers (inside the 4 enterable buildings!)
+  { id:'hosp_cab', x:-15.2, z:-14.0, type:'indoor_loot', searched:false, done:false, name:'医院隔离病房药柜', items:[{id:'med_bandage',qty:2},{id:'log_023',qty:1}] },
+  { id:'shop_reg', x:8.4,   z:-8.8,  type:'indoor_loot', searched:false, done:false, name:'便利店收银台暗格', note:'收银台后用口红写着：“别去地下室。”', items:[{id:'expired_spam',qty:2},{id:'water_bottle',qty:2},{id:'log_004',qty:1}] },
+  { id:'apt_bag',  x:-16.2, z:13.8,  type:'indoor_loot', searched:false, done:false, name:'公寓幸存者旅行包', items:[{id:'expired_spam',qty:1},{id:'med_bandage',qty:1},{id:'glintstone_shard',qty:1}] },
+  { id:'guard_lk', x:13.8,  z:11.8,  type:'indoor_loot', searched:false, done:false, name:'警卫亭战备储物柜', items:[{id:'water_bottle',qty:2},{id:'med_bandage',qty:1},{id:'log_011',qty:1}] },
+  // Outdoor searchable containers & landmarks
+  { id:'crate3',   x:-3.5,  z:-0.5,  type:'loot', searched:false, done:false, name:'救护车医疗尾箱', items:[{id:'med_bandage',qty:1},{id:'expired_spam',qty:1}] },
+  { id:'campfire', x:-1.2,  z:1.8,   type:'fire', done:false, name:'街口石圈篝火' },
+  { id:'rift',     x:15.5,  z:1.5,   type:'rift', searched:false, done:false, name:'碧瞳辉石晶簇', items:[{id:'glintstone_shard',qty:2}] }
 ];
 
 // ============================================================================
@@ -943,6 +950,25 @@ const BLOCK = { minX:-24, maxX:24, minZ:-20, maxZ:20 };
 const colliders = [];
 function addCollider(x, z, w, d) { colliders.push({ x, z, hw:w*0.5, hd:d*0.5 }); }
 
+const buildingsInfo = [];
+const doors = [];
+function registerDoor(id, bldId, name, axis, hingeX, hingeZ, len, closedYaw, openYaw, colorHex) {
+  const m = new MeshBuilder();
+  // Sculpted 3D Door Leaf (local +X from 0 to len, y from 0.17 to 2.22) with upper glass window & dual brass handles!
+  m.addBox(len, 1.02, 0.10, len*0.5, 0.68, 0, colorHex, 0.68);
+  m.addBox(len*0.82, 0.72, 0.12, len*0.5, 0.68, 0, 0x2a3034, 0.75); // Lower recessed panel
+  m.addBox(0.16, 1.05, 0.10, 0.08, 1.71, 0, colorHex, 0.68);
+  m.addBox(0.16, 1.05, 0.10, len-0.08, 1.71, 0, colorHex, 0.68);
+  m.addBox(len, 0.16, 0.10, len*0.5, 2.16, 0, colorHex, 0.68);
+  m.addBox(len-0.30, 0.88, 0.05, len*0.5, 1.66, 0, 0x1a2830, 0.18); // Upper glass pane
+  m.addBox(0.08, 0.06, 0.20, len-0.18, 1.08, 0, 0xdfa45b, 0.3, 0.4); // Doorknob
+  const cx = axis==='x' ? hingeX + len*0.5 : hingeX;
+  const cz = axis==='z' ? hingeZ + len*0.5 : hingeZ;
+  const hw = axis==='x' ? len*0.5 : 0.20;
+  const hd = axis==='z' ? len*0.5 : 0.20;
+  doors.push({ id, bldId, name, axis, hingeX, hingeZ, len, closedYaw, openYaw, angle:closedYaw, open:false, cx, cz, hw, hd, bangCd:0, bangs:0, mesh:m.upload() });
+}
+
 const worldMesh = (() => {
   const m = new MeshBuilder();
 
@@ -982,128 +1008,248 @@ const worldMesh = (() => {
   for (let z=-18; z<=18; z+=3.8) if (Math.abs(z)>7.5) m.addBox(0.18, 0.015, 1.8, 0, 0.008, z, 0xa88948, 0.85);
   m.addLoft([{y:0.0,rx:0.55,rz:0.55},{y:0.03,rx:0.52,rz:0.52}], 12, 0x2f3336, 0.5, 0, false, true, p=>[p[0]+2.2,p[1],p[2]-1.8]);
 
-  // --- B. THIRD PEOPLE'S HOSPITAL · EMERGENCY WING (North-West: x=-12.5, z=-11) ---
-  {
-    const bx=-12.5, bz=-11.2, bw=11.6, bd=7.6, bh=6.4;
-    addCollider(bx, bz, bw+0.4, bd+0.4);
-    // Plinth + Main concrete facade + Floor ledges + Roof parapet
-    m.addBox(bw+0.4, 0.55, bd+0.4, bx, 0.42, bz, 0x4c4944, 0.88, 0, 0.65);
-    m.addBox(bw, bh, bd, bx, 0.5 + bh*0.5, bz, 0x6e685f, 0.84, 0, 0.72);
-    m.addBox(bw+0.3, 0.22, bd+0.3, bx, 2.7, bz, 0x57524b, 0.82);
-    m.addBox(bw+0.3, 0.22, bd+0.3, bx, 4.8, bz, 0x57524b, 0.82);
-    m.addBox(bw+0.38, 0.32, bd+0.38, bx, 0.5+bh-0.35, bz, 0xb4553c, 0.72); // Rust-red hospital band
-    // Roof recessed floor & parapet walls
-    m.addBox(bw+0.35, 0.45, 0.32, bx, 0.5+bh+0.2, bz+bd*0.5, 0x57524b, 0.85);
-    m.addBox(bw+0.35, 0.45, 0.32, bx, 0.5+bh+0.2, bz-bd*0.5, 0x57524b, 0.85);
-    m.addBox(0.32, 0.45, bd+0.35, bx+bw*0.5, 0.5+bh+0.2, bz, 0x57524b, 0.85);
-    m.addBox(0.32, 0.45, bd+0.35, bx-bw*0.5, 0.5+bh+0.2, bz, 0x57524b, 0.85);
-
-    // Vertical structural pilasters on front (+Z) & east (+X) facades
-    for (let i=-2; i<=2; i++) m.addBox(0.38, bh, 0.28, bx + i*2.6, 0.5+bh*0.5, bz+bd*0.5+0.08, 0x5e5951, 0.84);
-
-    // 16 Recessed Framed Windows (with sills, mullions, dark glass, some lit/boarded!)
-    for (let floor=0; floor<2; floor++) {
-      const wy = 3.75 + floor*2.05;
-      for (let c=-2; c<=1; c++) {
-        const wx = bx + c*2.6 + 1.3;
-        const isLit = (floor===0 && c===0);
-        m.addBox(1.55, 1.25, 0.16, wx, wy, bz+bd*0.5+0.02, 0x2c3033, 0.7); // Outer frame
-        m.addBox(1.32, 1.04, 0.18, wx, wy, bz+bd*0.5+0.03, isLit ? 0xdfa45b : 0x182229, 0.2, isLit ? 1.5 : 0); // Glass
-        m.addBox(0.08, 1.06, 0.21, wx, wy, bz+bd*0.5+0.04, 0x45484a, 0.7); // Mullion
-        m.addBox(1.72, 0.14, 0.32, wx, wy-0.64, bz+bd*0.5+0.1, 0x524e47, 0.85); // Sill
+  // Helper: build perimeter wall with optional doorway; lower cutaway wall goes into m, upper facade goes into rm!
+  function addCutawayWallX(m, rm, z, x0, x1, doorCx, doorW, fullH, thick, wallHex, trimHex=0x262a2e) {
+    const cutH = 0.94; // y: 0.16 -> 1.10
+    const upH = fullH - cutH;
+    const segs = doorW > 0 ? [[x0, doorCx - doorW*0.5], [doorCx + doorW*0.5, x1]] : [[x0, x1]];
+    for (const [a, b] of segs) {
+      const len = b - a; if (len <= 0.05) continue;
+      const cx = (a + b) * 0.5;
+      addCollider(cx, z, len, thick + 0.08);
+      m.addBox(len, cutH, thick, cx, 0.16 + cutH*0.5, z, wallHex, 0.84, 0, 0.72);
+      m.addBox(len + 0.02, 0.04, thick + 0.03, cx, 0.16 + cutH + 0.01, z, trimHex, 0.6); // Cutaway cap
+      rm.addBox(len, upH, thick, cx, 0.16 + cutH + upH*0.5, z, wallHex, 0.84);
+    }
+    if (doorW > 0) {
+      // Door jambs (cutaway height in m, upper in rm) + lintel above door in rm
+      for (const jx of [doorCx - doorW*0.5, doorCx + doorW*0.5]) {
+        m.addBox(0.14, cutH + 0.05, thick + 0.08, jx, 0.16 + cutH*0.5, z, 0x383c40, 0.6);
+        rm.addBox(0.14, 1.15, thick + 0.08, jx, 1.10 + 0.575, z, 0x383c40, 0.6);
       }
+      const lintelH = Math.max(0.4, (0.16 + fullH) - 2.24);
+      rm.addBox(doorW + 0.16, lintelH, thick, doorCx, 2.24 + lintelH*0.5, z, wallHex, 0.84);
     }
-    // Ground floor emergency entrance double doors + cantilevered canopy + support pillars + boarded windows
-    const ex = bx + 1.3, ez = bz + bd*0.5;
-    m.addBox(2.4, 2.05, 0.2, ex, 1.55, ez+0.04, 0x1e262b, 0.25);
-    m.addBox(4.2, 0.26, 2.4, ex, 2.65, ez+1.15, 0x4a4640, 0.8);
-    m.addBox(4.3, 0.10, 2.46, ex, 2.78, ez+1.15, 0xb4553c, 0.7);
-    m.addBox(0.24, 2.5, 0.24, ex-1.85, 1.4, ez+2.15, 0x59554e, 0.8);
-    m.addBox(0.24, 2.5, 0.24, ex+1.85, 1.4, ez+2.15, 0x59554e, 0.8);
-    // Boarded ground floor windows
-    for (const wx of [bx-3.9, bx-1.3]) {
-      m.addBox(1.5, 1.2, 0.16, wx, 1.65, ez+0.02, 0x161c20, 0.3);
-      m.addBox(1.65, 0.18, 0.08, wx, 1.75, ez+0.12, 0x78593a, 0.88, 0, 0.9, 1, xfRotZ(0.12));
-      m.addBox(1.65, 0.18, 0.08, wx, 1.48, ez+0.12, 0x6e5033, 0.88);
-    }
-
-    // Rooftop Water Tower + Twin HVAC Fan Boxes + Standing Glowing 3D Red Cross Sign!
-    const ry = 0.5 + bh;
-    m.addLoft([{y:ry+0.6,rx:1.05,rz:1.05,ao:0.75},{y:ry+2.2,rx:1.05,rz:1.05},{y:ry+2.55,rx:0.1,rz:0.1}], 10, 0x5a6164, 0.55, 0, true, true, p=>[p[0]+bx-3.4,p[1],p[2]+bz-1.2]);
-    for (const lx of [-0.7,0.7]) for (const lz of [-0.7,0.7]) m.addBox(0.14, 0.7, 0.14, bx-3.4+lx, ry+0.35, bz-1.2+lz, 0x34383a, 0.6);
-    m.addBox(1.8, 1.05, 1.4, bx+2.8, ry+0.52, bz-1.4, 0x697072, 0.6);
-    m.addLoft([{y:ry+1.05,rx:0.52,rz:0.52},{y:ry+1.14,rx:0.50,rz:0.50}], 10, 0x222628, 0.5, 0, false, true, p=>[p[0]+bx+2.8,p[1],p[2]+bz-1.4]);
-    // Standing 3D Red Cross Sign facing street!
-    m.addBox(2.2, 2.2, 0.28, ex, ry+1.25, ez-0.2, 0x303336, 0.6);
-    m.addBox(1.55, 0.48, 0.36, ex, ry+1.25, ez-0.18, 0xd94e34, 0.2, 2.2);
-    m.addBox(0.48, 1.55, 0.36, ex, ry+1.25, ez-0.18, 0xd94e34, 0.2, 2.2);
   }
 
-  // --- C. ABANDONED CONVENIENCE STORE (North-East: x=11.5, z=-10.2) ---
+  function addCutawayWallZ(m, rm, x, z0, z1, doorCz, doorW, fullH, thick, wallHex, trimHex=0x262a2e) {
+    const cutH = 0.94;
+    const upH = fullH - cutH;
+    const segs = doorW > 0 ? [[z0, doorCz - doorW*0.5], [doorCz + doorW*0.5, z1]] : [[z0, z1]];
+    for (const [a, b] of segs) {
+      const len = b - a; if (len <= 0.05) continue;
+      const cz = (a + b) * 0.5;
+      addCollider(x, cz, thick + 0.08, len);
+      m.addBox(thick, cutH, len, x, 0.16 + cutH*0.5, cz, wallHex, 0.84, 0, 0.72);
+      m.addBox(thick + 0.03, 0.04, len + 0.02, x, 0.16 + cutH + 0.01, cz, trimHex, 0.6);
+      rm.addBox(thick, upH, len, x, 0.16 + cutH + upH*0.5, cz, wallHex, 0.84);
+    }
+    if (doorW > 0) {
+      for (const jz of [doorCz - doorW*0.5, doorCz + doorW*0.5]) {
+        m.addBox(thick + 0.08, cutH + 0.05, 0.14, x, 0.16 + cutH*0.5, jz, 0x383c40, 0.6);
+        rm.addBox(thick + 0.08, 1.15, 0.14, x, 1.10 + 0.575, jz, 0x383c40, 0.6);
+      }
+      const lintelH = Math.max(0.4, (0.16 + fullH) - 2.24);
+      rm.addBox(thick, lintelH, doorW + 0.16, x, 2.24 + lintelH*0.5, doorCz, wallHex, 0.84);
+    }
+  }
+
+  // --- B. ENTERABLE BUILDING 1: THIRD PEOPLE'S HOSPITAL (x: [-18.3, -6.7], z: [-15.0, -7.4]) ---
   {
-    const bx=11.5, bz=-10.2, bw=8.8, bd=6.6, bh=4.0;
-    addCollider(bx, bz, bw+0.4, bd+0.4);
-    m.addBox(bw, bh, bd, bx, 0.16+bh*0.5, bz, 0x565b52, 0.86, 0, 0.7);
-    m.addBox(bw+0.3, 0.36, bd+0.3, bx, 0.16+bh+0.12, bz, 0x3d423b, 0.82);
-    // Storefront glass + interior shelves + striped sloped awning!
-    const sz = bz + bd*0.5;
-    m.addBox(6.4, 2.1, 0.18, bx-0.4, 1.4, sz+0.02, 0x1a262b, 0.18);
-    m.addBox(5.2, 1.4, 0.35, bx-0.4, 1.05, sz-0.6, 0x3e3a33, 0.85); // Interior shelf silhouette
-    // Sloped Striped Awning (8 alternating rust & wheat panels)
+    const bx=-12.5, bz=-11.2, bw=11.6, bd=7.6, bh=6.4, x0=bx-bw*0.5, x1=bx+bw*0.5, z0=bz-bd*0.5, z1=bz+bd*0.5;
+    const rm = new MeshBuilder();
+    // Clinical checkered tile floor
+    for (let ix=0; ix<8; ix++) for (let iz=0; iz<5; iz++) {
+      const tx = x0 + 0.72 + ix*1.44, tz = z0 + 0.76 + iz*1.52;
+      m.addBox(1.42, 0.03, 1.50, tx, 0.175, tz, ((ix+iz)&1) ? 0x7c8782 : 0x67726d, 0.55);
+    }
+    // Hollow perimeter walls (South wall has emergency doorway at x = -11.2, width 2.0m!)
+    addCutawayWallX(m, rm, z0, x0, x1, 0, 0, bh, 0.28, 0x6e685f);
+    addCutawayWallX(m, rm, z1, x0, x1, -11.2, 2.0, bh, 0.28, 0x6e685f);
+    addCutawayWallZ(m, rm, x0, z0, z1, 0, 0, bh, 0.28, 0x686259);
+    addCutawayWallZ(m, rm, x1, z0, z1, 0, 0, bh, 0.28, 0x686259);
+    // Interior Partition Wall separating Triage Lobby & Isolation Ward (door gap at z = -10.3)
+    addCutawayWallZ(m, rm, -13.6, z0+0.2, z1-0.2, -10.3, 1.75, 2.4, 0.20, 0x7a807c);
+
+    // Interior 3D Hospital Furniture:
+    // 1) L-shaped Triage Nurse Reception Desk + Monitor + Waiting Bench
+    m.addBox(2.4, 0.96, 0.72, -8.6, 0.65, -12.6, 0x566361, 0.65); addCollider(-8.6, -12.6, 2.4, 0.75);
+    m.addBox(0.72, 0.96, 1.8, -9.5, 0.65, -13.5, 0x566361, 0.65); addCollider(-9.5, -13.5, 0.75, 1.8);
+    m.addBox(2.5, 0.08, 0.80, -8.6, 1.15, -12.6, 0xc8c5bc, 0.45);
+    m.addBox(0.46, 0.34, 0.10, -8.4, 1.38, -12.55, 0x22282c, 0.4); // Monitor
+    m.addBox(0.40, 0.28, 0.12, -8.4, 1.38, -12.54, 0x5ec7d6, 0.2, 1.4); // Glowing monitor screen
+    m.addBox(0.55, 0.48, 2.2, -7.35, 0.42, -9.6, 0x455259, 0.7); addCollider(-7.35, -9.6, 0.6, 2.2);
+    // 2) Isolation Ward: 2 Sculpted Hospital Beds + Mattresses + Pillows + IV Stands + Privacy Screen + Medicine Cabinet
+    for (const [bedZ, stained] of [[-13.5, true], [-8.9, false]]) {
+      m.addBox(2.15, 0.14, 1.05, -16.8, 0.62, bedZ, 0x485054, 0.5);
+      m.addBox(2.05, 0.18, 0.98, -16.8, 0.76, bedZ, stained ? 0xb59b93 : 0xd6d4cc, 0.85); // Sheet
+      if (stained) m.addBox(0.65, 0.03, 0.55, -16.6, 0.86, bedZ, 0x8f3d2f, 0.9); // Bloodstain
+      m.addBox(0.36, 0.10, 0.68, -17.55, 0.89, bedZ, 0xe6e4dc, 0.85); // Pillow
+      m.addBox(0.08, 0.95, 1.06, -17.85, 0.66, bedZ, 0x677378, 0.45); // Headboard
+      m.addBox(0.08, 0.72, 1.06, -15.72, 0.54, bedZ, 0x677378, 0.45); // Footboard
+      addCollider(-16.8, bedZ, 2.2, 1.1);
+    }
+    m.addLoft([{y:0.18,rx:0.22,rz:0.22},{y:0.24,rx:0.04,rz:0.04},{y:1.85,rx:0.025,rz:0.025}], 6, 0xa8b2b5, 0.3, 0, false, true, p=>[p[0]-15.8,p[1],p[2]-12.4]); // IV Drip Pole
+    m.addBox(1.55, 1.45, 0.08, -16.6, 0.92, -11.2, 0x4a707a, 0.78); // Blue medical privacy screen
+    // Searchable Pharmacy Medicine Cabinet on North Ward Wall (-15.2, -14.4)
+    m.addBox(1.35, 1.75, 0.48, -15.2, 1.05, -14.55, 0xc9c6bc, 0.5);
+    m.addBox(1.22, 0.95, 0.51, -15.2, 1.32, -14.54, 0x24383d, 0.2);
+    m.addBox(0.28, 0.09, 0.53, -15.2, 1.32, -14.53, 0xb4553c, 0.3, 1.2);
+    m.addBox(0.09, 0.28, 0.53, -15.2, 1.32, -14.53, 0xb4553c, 0.3, 1.2);
+
+    // Upper Facade, Windows, Canopy, Roof, Water Tower & Glowing Red Cross -> into rm (cutaway roofMesh!)
+    rm.addBox(bw+0.3, 0.22, bd+0.3, bx, 2.7, bz, 0x57524b, 0.82);
+    rm.addBox(bw+0.3, 0.22, bd+0.3, bx, 4.8, bz, 0x57524b, 0.82);
+    rm.addBox(bw+0.38, 0.32, bd+0.38, bx, 0.16+bh-0.35, bz, 0xb4553c, 0.72);
+    rm.addBox(bw+0.2, 0.24, bd+0.2, bx, 0.16+bh, bz, 0x4b4741, 0.88); // Roof slab
+    for (let i=-2; i<=2; i++) rm.addBox(0.36, bh-1.0, 0.26, bx + i*2.6, 1.1 + (bh-1.0)*0.5, z1+0.08, 0x5e5951, 0.84);
+    for (let floor=0; floor<2; floor++) {
+      const wy = 3.65 + floor*2.0;
+      for (let c=-2; c<=1; c++) {
+        const wx = bx + c*2.6 + 1.3, isLit = (floor===0 && c===0);
+        rm.addBox(1.55, 1.22, 0.16, wx, wy, z1+0.12, 0x2c3033, 0.7);
+        rm.addBox(1.32, 1.02, 0.18, wx, wy, z1+0.13, isLit ? 0xdfa45b : 0x182229, 0.2, isLit ? 1.5 : 0);
+        rm.addBox(1.72, 0.14, 0.30, wx, wy-0.62, z1+0.18, 0x524e47, 0.85);
+      }
+    }
+    const ex = -11.2, ez = z1;
+    rm.addBox(4.0, 0.24, 2.1, ex, 2.62, ez+1.05, 0x4a4640, 0.8);
+    rm.addBox(4.1, 0.10, 2.16, ex, 2.75, ez+1.05, 0xb4553c, 0.7);
+    const ry = 0.28 + bh;
+    rm.addLoft([{y:ry+0.5,rx:1.05,rz:1.05,ao:0.75},{y:ry+2.1,rx:1.05,rz:1.05},{y:ry+2.45,rx:0.1,rz:0.1}], 10, 0x5a6164, 0.55, 0, true, true, p=>[p[0]+bx-3.4,p[1],p[2]+bz-1.2]);
+    rm.addBox(1.8, 1.0, 1.4, bx+2.8, ry+0.5, bz-1.4, 0x697072, 0.6);
+    rm.addBox(2.2, 2.2, 0.28, ex, ry+1.15, ez-0.2, 0x303336, 0.6);
+    rm.addBox(1.55, 0.48, 0.36, ex, ry+1.15, ez-0.18, 0xd94e34, 0.2, 2.2);
+    rm.addBox(0.48, 1.55, 0.36, ex, ry+1.15, ez-0.18, 0xd94e34, 0.2, 2.2);
+
+    buildingsInfo.push({ id:'hospital', name:'第三人民医院 · 急诊与隔离区', x0, x1, z0, z1, roofMesh: rm.upload(), light:[bx, 2.3, bz, 9.5, 1.25, 0.95, 0.62] });
+    registerDoor('door_hosp', 'hospital', '医院急诊大门', 'x', -12.15, z1, 1.90, 0, 1.45, 0x3c5259);
+  }
+
+  // --- C. ENTERABLE BUILDING 2: ABANDONED CONVENIENCE STORE (x: [7.1, 15.9], z: [-13.5, -6.9]) ---
+  {
+    const bx=11.5, bz=-10.2, bw=8.8, bd=6.6, bh=4.0, x0=bx-bw*0.5, x1=bx+bw*0.5, z0=bz-bd*0.5, z1=bz+bd*0.5;
+    const rm = new MeshBuilder();
+    // Warm checkered convenience store tile floor
+    for (let ix=0; ix<6; ix++) for (let iz=0; iz<4; iz++) {
+      m.addBox(1.42, 0.03, 1.58, x0+0.74+ix*1.46, 0.175, z0+0.82+iz*1.64, ((ix+iz)&1)?0x6e6658:0x575146, 0.62);
+    }
+    addCutawayWallX(m, rm, z0, x0, x1, 0, 0, bh, 0.26, 0x565b52);
+    addCutawayWallX(m, rm, z1, x0, x1, 10.2, 1.85, bh, 0.26, 0x565b52);
+    addCutawayWallZ(m, rm, x0, z0, z1, 0, 0, bh, 0.26, 0x50554c);
+    addCutawayWallZ(m, rm, x1, z0, z1, 0, 0, bh, 0.26, 0x50554c);
+
+    // Interior 3D Convenience Store Furniture:
+    // 1) Checkout Counter + Vintage Cash Register (searchable shop_reg at 8.4, -8.8)
+    m.addBox(1.15, 0.96, 2.2, 8.35, 0.65, -9.0, 0x6b533b, 0.72); addCollider(8.35, -9.0, 1.2, 2.25);
+    m.addBox(0.46, 0.36, 0.42, 8.35, 1.30, -8.55, 0x9c9688, 0.45); // Cash register
+    m.addBox(0.22, 0.14, 0.08, 8.35, 1.52, -8.45, 0xdfa45b, 0.3, 1.2);
+    // 2) Two Stocked Double-Sided Grocery Gondola Shelves
+    for (const sx of [11.9, 14.1]) {
+      m.addBox(0.62, 1.52, 2.7, sx, 0.92, -10.1, 0x3b4042, 0.65); addCollider(sx, -10.1, 0.72, 2.8);
+      for (let k=0; k<5; k++) {
+        m.addBox(0.18, 0.22, 0.26, sx+0.2, 1.12, -11.1+k*0.5, k%2?0xb4553c:0xc8a862, 0.7);
+        m.addBox(0.18, 0.22, 0.26, sx-0.2, 0.72, -11.0+k*0.5, k%2?0x5ec7d6:0x8a9a6b, 0.7);
+      }
+    }
+    // 3) Back-wall Glass Beverage Refrigerators + Locked Iron Basement Trapdoor
+    m.addBox(3.8, 1.95, 0.55, 12.2, 1.15, -13.0, 0x283238, 0.4); addCollider(12.2, -13.0, 3.85, 0.6);
+    m.addBox(3.5, 1.55, 0.58, 12.2, 1.20, -12.98, 0x5ec7d6, 0.18, 0.85);
+    m.addBox(1.15, 0.08, 1.15, 14.9, 0.21, -12.4, 0x2c2f32, 0.55); // Basement trapdoor ("别去地下室")
+
+    // Outdoor Dumpster & Vending Machine
+    m.addBox(1.15, 1.95, 0.85, bx+3.4, 1.14, z1+0.55, 0x2d4c54, 0.45); addCollider(bx+3.4, z1+0.55, 1.2, 0.9);
+    m.addBox(0.85, 1.05, 0.06, bx+3.4, 1.32, z1+0.98, 0x5ec7d6, 0.2, 0.9);
+    m.addBox(1.8, 1.15, 1.3, x0-1.1, 0.74, bz+0.8, 0x3b4f3f, 0.78); addCollider(x0-1.1, bz+0.8, 1.9, 1.4);
+
+    // Cutaway Roof + Striped Awning + Rooftop Signboard
+    rm.addBox(bw+0.25, 0.28, bd+0.25, bx, 0.16+bh, bz, 0x3d423b, 0.85);
     for (let i=0; i<8; i++) {
       const col = (i%2===0) ? 0xb4553c : 0xc9b48b;
-      const axf = xfRotX(0.32, bx - 3.15 + i*0.82, 2.68, sz+0.68);
-      m.addBox(0.80, 0.08, 1.45, 0, 0, 0, col, 0.85, 0, 0.85, 1, axf);
+      rm.addBox(0.80, 0.08, 1.45, 0, 0, 0, col, 0.85, 0, 0.85, 1, xfRotX(0.32, bx - 3.15 + i*0.82, 2.68, z1+0.68));
     }
-    // Rooftop Signboard + Side Dumpster + Soda Vending Machine
-    m.addBox(5.4, 1.05, 0.22, bx-0.3, 0.16+bh+0.82, sz-0.3, 0xdfa45b, 0.5, 0.45);
-    m.addBox(5.7, 1.22, 0.16, bx-0.3, 0.16+bh+0.82, sz-0.34, 0x2c3134, 0.6);
-    m.addBox(1.15, 1.95, 0.85, bx+3.4, 1.14, sz+0.55, 0x2d4c54, 0.45); // Vending machine
-    m.addBox(0.85, 1.05, 0.06, bx+3.4, 1.32, sz+0.98, 0x5ec7d6, 0.2, 0.9);
-    m.addBox(1.8, 1.15, 1.3, bx-bw*0.5-1.1, 0.74, bz+0.8, 0x3b4f3f, 0.78); // Alley dumpster
-    addCollider(bx-bw*0.5-1.1, bz+0.8, 1.9, 1.4);
+    rm.addBox(5.4, 1.05, 0.22, bx-0.3, 0.16+bh+0.72, z1-0.3, 0xdfa45b, 0.5, 0.45);
+    rm.addBox(5.7, 1.22, 0.16, bx-0.3, 0.16+bh+0.72, z1-0.34, 0x2c3134, 0.6);
+
+    buildingsInfo.push({ id:'shop', name:'废弃便利店 · 货架与收银区', x0, x1, z0, z1, roofMesh: rm.upload(), light:[12.0, 2.1, -10.5, 8.5, 0.55, 1.15, 1.35] });
+    registerDoor('door_shop', 'shop', '便利店玻璃门', 'x', 9.28, z1, 1.84, 0, 1.45, 0x8c4b36);
   }
 
-  // --- D. RUINED APARTMENT WITH BALCONIES & RUBBLE (South-West: x=-13.2, z=11.5) ---
+  // --- D. ENTERABLE BUILDING 3: RUINED APARTMENT GROUND FLOOR (x: [-18.0, -8.4], z: [7.9, 15.1]) ---
   {
-    const bx=-13.2, bz=11.5, bw=9.6, bd=7.2, bh=7.4;
-    addCollider(bx, bz, bw+0.5, bd+0.5);
-    m.addBox(bw, bh, bd, bx, 0.16+bh*0.5, bz, 0x59524a, 0.88, 0, 0.68);
-    // Stepped collapsed upper corner + exposed floor slabs + balconies
+    const bx=-13.2, bz=11.5, bw=9.6, bd=7.2, bh=7.2, x0=bx-bw*0.5, x1=bx+bw*0.5, z0=bz-bd*0.5, z1=bz+bd*0.5;
+    const rm = new MeshBuilder();
+    // Dark oak parquet floorboards
+    for (let iz=0; iz<6; iz++) m.addBox(bw-0.4, 0.03, 1.12, bx, 0.175, z0+0.65+iz*1.16, (iz&1)?0x4d3c2e:0x423326, 0.78);
+    // North wall has entrance doorway at x = -13.2, width 1.90m!
+    addCutawayWallX(m, rm, z0, x0, x1, -13.2, 1.90, bh, 0.28, 0x59524a);
+    addCutawayWallX(m, rm, z1, x0, x1, 0, 0, bh, 0.28, 0x59524a);
+    addCutawayWallZ(m, rm, x0, z0, z1, 0, 0, bh, 0.28, 0x524b44);
+    addCutawayWallZ(m, rm, x1, z0, z1, 0, 0, bh, 0.28, 0x524b44);
+
+    // Interior Living Room Furniture: Sofa, Coffee Table, Old TV Stand, Broken Staircase & Survivor Duffel Bag
+    m.addBox(0.95, 0.76, 2.4, -16.6, 0.54, 11.2, 0x6b4c3e, 0.88); addCollider(-16.6, 11.2, 1.0, 2.45); // Sofa
+    m.addBox(0.24, 1.02, 2.4, -16.98, 0.68, 11.2, 0x593e32, 0.88);
+    m.addBox(0.85, 0.44, 1.35, -15.0, 0.38, 11.2, 0x5c432c, 0.75); addCollider(-15.0, 11.2, 0.9, 1.4); // Coffee table
+    m.addBox(1.8, 0.65, 0.62, -12.6, 0.48, 14.3, 0x4a3828, 0.8); addCollider(-12.6, 14.3, 1.85, 0.68); // TV cabinet
+    m.addBox(0.75, 0.58, 0.52, -12.6, 1.08, 14.3, 0x262a2c, 0.5); // Old CRT TV
+    // Concrete staircase steps leading to collapsed 2nd floor
+    for (let s=0; s<5; s++) m.addBox(1.3, 0.32*(s+1), 0.55, -9.5, 0.16 + 0.16*(s+1), 10.2 + s*0.62, 0x524d47, 0.88);
+    addCollider(-9.5, 11.5, 1.4, 3.2);
+    // Searchable Survivor Duffel Bag (-16.2, 13.8)
+    m.addLoft([{y:-0.42,rx:0.26,rz:0.22},{y:0.42,rx:0.24,rz:0.20}], 8, 0x8f5638, 0.82, 0, true, true, p=>xfRotZ(Math.PI*0.5, -16.2, 0.38, 13.8)(p));
+
+    // Outdoor NE corner rubble mound
+    for (let i=0; i<7; i++) {
+      const rx = x1 - 0.2 + (i%3)*0.62, rz = z0 - 0.35 - Math.floor(i/3)*0.52;
+      m.addLoft([{y:0.15,rx:0.50,rz:0.44,ao:0.65},{y:0.62+(i%2)*0.25,rx:0.20,rz:0.18}], 6, i%2?0x5c554d:0x4a453e, 0.92, 0, false, true, p=>[p[0]+rx,p[1],p[2]+rz]);
+    }
+
+    // Cutaway Upper Stories + Balconies + Roof
+    rm.addBox(bw+0.2, 0.26, bd+0.2, bx, 0.16+bh, bz, 0x3b3732, 0.9);
     for (let f=1; f<=3; f++) {
-      const fy = f * 2.15;
+      const fy = f * 2.1;
       for (const ox of [-2.4, 1.8]) {
-        const nz = bz - bd*0.5;
-        m.addBox(2.2, 0.18, 1.1, bx+ox, fy, nz-0.55, 0x47423c, 0.86); // Balcony slab
-        m.addBox(2.2, 0.75, 0.10, bx+ox, fy+0.45, nz-1.05, 0x2d3032, 0.6); // Iron railing
-        m.addBox(1.3, 1.35, 0.16, bx+ox, fy+0.85, nz-0.02, 0x181d20, 0.28); // Balcony door
+        rm.addBox(2.1, 0.18, 1.05, bx+ox, fy, z0-0.55, 0x47423c, 0.86);
+        rm.addBox(2.1, 0.72, 0.10, bx+ox, fy+0.44, z0-1.02, 0x2d3032, 0.6);
+        rm.addBox(1.25, 1.30, 0.16, bx+ox, fy+0.82, z0-0.12, 0x181d20, 0.28);
       }
     }
-    // Fallen concrete rubble mound at North-East corner
-    for (let i=0; i<9; i++) {
-      const rx = bx + bw*0.5 - 0.4 + (i%3)*0.65, rz = bz - bd*0.5 - 0.3 - Math.floor(i/3)*0.55;
-      m.addLoft([{y:0.15,rx:0.55,rz:0.48,ao:0.65},{y:0.65+(i%2)*0.3,rx:0.22,rz:0.2}], 6, i%2?0x5c554d:0x4a453e, 0.92, 0, false, true, p=>[p[0]+rx,p[1],p[2]+rz]);
-    }
+    buildingsInfo.push({ id:'apartment', name:'旧城公寓残骸 · 一层起居室', x0, x1, z0, z1, roofMesh: rm.upload(), light:[bx, 2.2, bz, 8.5, 1.05, 0.78, 0.48] });
+    registerDoor('door_apt', 'apartment', '公寓单元木门', 'x', -14.15, z0, 1.90, 0, -1.45, 0x5c422d);
   }
 
-  // --- E. ORDER WATCH CHECKPOINT & SANDBAG BUNKER (South-East: x=12.2, z=10.5) ---
+  // --- E. ENTERABLE BUILDING 4: ORDER WATCH GUARD POST (x: [9.6, 14.8], z: [8.2, 12.8]) ---
   {
-    const bx=12.2, bz=10.5;
-    addCollider(bx, bz, 5.6, 5.0);
-    m.addBox(4.8, 3.1, 4.2, bx, 1.7, bz, 0x4b5349, 0.84, 0, 0.72);
-    m.addBox(4.92, 0.75, 4.32, bx, 2.35, bz, 0x1b2426, 0.22); // Wrap-around observation slit
-    const rxf = xfRotX(-0.08, bx, 3.35, bz);
-    m.addBox(5.6, 0.22, 5.0, 0, 0, 0, 0x373d36, 0.72, 0, 0.85, 1, rxf);
-    // Stacked plump sculpted sandbags in 3 courses!
+    const bx=12.2, bz=10.5, bw=5.2, bd=4.6, bh=3.1, x0=bx-bw*0.5, x1=bx+bw*0.5, z0=bz-bd*0.5, z1=bz+bd*0.5;
+    const rm = new MeshBuilder();
+    m.addBox(bw-0.3, 0.03, bd-0.3, bx, 0.175, bz, 0x3d443e, 0.75);
+    // West wall has entrance doorway at z = 10.5, width 1.75m!
+    addCutawayWallX(m, rm, z0, x0, x1, 0, 0, bh, 0.24, 0x4b5349);
+    addCutawayWallX(m, rm, z1, x0, x1, 0, 0, bh, 0.24, 0x4b5349);
+    addCutawayWallZ(m, rm, x0, z0, z1, 10.5, 1.75, bh, 0.24, 0x4b5349);
+    addCutawayWallZ(m, rm, x1, z0, z1, 0, 0, bh, 0.24, 0x4b5349);
+
+    // Interior Guard Post Radio Console + Tactical Steel Locker (guard_lk at 13.8, 11.8)
+    m.addBox(1.8, 0.85, 0.75, 13.3, 0.58, 9.0, 0x3a403b, 0.65); addCollider(13.3, 9.0, 1.85, 0.8);
+    m.addBox(0.55, 0.35, 0.42, 13.1, 1.18, 8.95, 0x262c28, 0.45);
+    m.addBox(0.14, 0.10, 0.05, 13.1, 1.24, 9.17, 0xdfa45b, 0.2, 2.0);
+    m.addBox(0.75, 1.85, 0.65, 14.0, 1.10, 11.9, 0x4d594c, 0.5); addCollider(14.0, 11.9, 0.8, 0.7); // Steel locker
+
+    // Stacked outdoor sandbags (North of booth) & Steel Oil Drums (East of booth, keeping West door clear!)
     for (let row=0; row<3; row++) {
-      for (let i=0; i<6; i++) {
-        m.addBox(0.76, 0.28, 0.44, bx-2.0 + i*0.78 + (row%2)*0.2, 0.30 + row*0.27, bz-2.8, 0x9e8c6c, 0.92, 0, 0.7, 0.85);
-      }
+      for (let i=0; i<6; i++) m.addBox(0.76, 0.28, 0.44, bx-2.0 + i*0.78 + (row%2)*0.2, 0.30 + row*0.27, z0-0.65, 0x9e8c6c, 0.92, 0, 0.7, 0.85);
     }
-    // Radio Antenna Mast & Steel Oil Drums
-    m.addLoft([{y:3.4,rx:0.07,rz:0.07},{y:7.6,rx:0.02,rz:0.02}], 6, 0x7c8284, 0.45, 0, false, true, p=>[p[0]+bx+1.6,p[1],p[2]+bz+1.2]);
-    m.addLoft([{y:0.16,rx:0.34,rz:0.34,ao:0.7},{y:1.08,rx:0.34,rz:0.34}], 12, 0x8c4635, 0.55, 0, false, true, p=>[p[0]+bx-3.1,p[1],p[2]+bz-1.5]);
-    m.addLoft([{y:0.16,rx:0.34,rz:0.34,ao:0.7},{y:1.08,rx:0.34,rz:0.34}], 12, 0x4b5945, 0.55, 0, false, true, p=>[p[0]+bx-3.1,p[1],p[2]+bz-0.7]);
+    addCollider(bx, z0-0.65, 5.0, 0.55);
+    m.addLoft([{y:0.16,rx:0.34,rz:0.34,ao:0.7},{y:1.08,rx:0.34,rz:0.34}], 12, 0x8c4635, 0.55, 0, false, true, p=>[p[0]+x1+0.65,p[1],p[2]+bz-0.8]);
+    m.addLoft([{y:0.16,rx:0.34,rz:0.34,ao:0.7},{y:1.08,rx:0.34,rz:0.34}], 12, 0x4b5945, 0.55, 0, false, true, p=>[p[0]+x1+0.65,p[1],p[2]+bz+0.1]);
+
+    // Cutaway Corrugated Roof & Antenna Mast
+    rm.addBox(5.8, 0.24, 5.2, 0, 0, 0, 0x373d36, 0.72, 0, 0.85, 1, xfRotX(-0.06, bx, 0.26+bh, bz));
+    rm.addLoft([{y:0.3+bh,rx:0.07,rz:0.07},{y:4.5+bh,rx:0.02,rz:0.02}], 6, 0x7c8284, 0.45, 0, false, true, p=>[p[0]+bx+1.6,p[1],p[2]+bz+1.2]);
+
+    buildingsInfo.push({ id:'guard', name:'秩序守望 · 警卫亭值班室', x0, x1, z0, z1, roofMesh: rm.upload(), light:[bx, 2.0, bz, 6.5, 0.95, 1.05, 0.75] });
+    registerDoor('door_guard', 'guard', '警卫亭铁门', 'z', x0, 9.65, 1.70, -Math.PI*0.5, 0.05, 0x4a5448);
   }
 
   // --- F. SCULPTED VEHICLES (Ambulance & Military Off-Road Jeep) ---
@@ -1112,22 +1258,18 @@ const worldMesh = (() => {
     const vx=-3.5, vz=-2.5, vyaw=0.14;
     addCollider(vx, vz, 4.5, 2.2);
     const vxf = xfRotY(vyaw, vx, 0, vz);
-    // Undercarriage + Rear Medical Module + Sloped Front Cab & Hood + Windshield
     m.addBox(4.3, 0.24, 1.92, 0, 0.42, 0, 0x26292b, 0.8, 0, 0.5, 1, vxf);
-    m.addBox(2.75, 1.52, 1.98, -0.72, 1.28, 0, 0xd8d3c8, 0.42, 0, 0.8, 0.96, vxf); // Rear box
-    m.addBox(2.78, 0.26, 2.01, -0.72, 1.12, 0, 0xb4553c, 0.45, 0, 0.9, 1, vxf); // Red stripe
-    // Side Red Crosses on ambulance
+    m.addBox(2.75, 1.52, 1.98, -0.72, 1.28, 0, 0xd8d3c8, 0.42, 0, 0.8, 0.96, vxf);
+    m.addBox(2.78, 0.26, 2.01, -0.72, 1.12, 0, 0xb4553c, 0.45, 0, 0.9, 1, vxf);
     m.addBox(0.46, 0.15, 2.03, -0.72, 1.58, 0, 0xb4553c, 0.4, 0, 1, 1, vxf);
     m.addBox(0.15, 0.46, 2.03, -0.72, 1.58, 0, 0xb4553c, 0.4, 0, 1, 1, vxf);
-    // Front Cab + Sloped Windshield + Hood + Bumper + Headlights + Siren Lightbar
     m.addBox(1.15, 1.18, 1.84, 1.12, 1.10, 0, 0xd8d3c8, 0.42, 0, 0.85, 0.86, vxf);
-    m.addBox(0.82, 0.62, 1.82, 1.82, 0.82, 0, 0xd0cbc0, 0.42, 0, 0.85, 0.92, vxf); // Hood
-    m.addBox(0.14, 0.52, 1.64, 1.52, 1.32, 0, 0x1a262e, 0.15, 0, 1, 1, p => vxf(xfRotZ(-0.38, 0,0,0)(p))); // Sloped windshield
-    m.addBox(0.22, 0.24, 1.98, 2.22, 0.52, 0, 0x2f3336, 0.5, 0, 0.7, 1, vxf); // Front bumper
+    m.addBox(0.82, 0.62, 1.82, 1.82, 0.82, 0, 0xd0cbc0, 0.42, 0, 0.85, 0.92, vxf);
+    m.addBox(0.14, 0.52, 1.64, 1.52, 1.32, 0, 0x1a262e, 0.15, 0, 1, 1, p => vxf(xfRotZ(-0.38, 0,0,0)(p)));
+    m.addBox(0.22, 0.24, 1.98, 2.22, 0.52, 0, 0x2f3336, 0.5, 0, 0.7, 1, vxf);
     m.addBox(0.08, 0.16, 0.28, 2.24, 0.80,  0.65, 0xffe0a3, 0.2, 1.2, 1, 1, vxf);
     m.addBox(0.08, 0.16, 0.28, 2.24, 0.80, -0.65, 0xffe0a3, 0.2, 1.2, 1, 1, vxf);
-    m.addBox(0.32, 0.16, 0.95, 0.95, 2.12, 0, 0xd94e34, 0.2, 1.6, 1, 1, vxf); // Roof lightbar
-    // 4 Round 14-sided Tires with Alloy Rims (wheels run along local Z -> rotate 90deg!)
+    m.addBox(0.32, 0.16, 0.95, 0.95, 2.12, 0, 0xd94e34, 0.2, 1.6, 1, 1, vxf);
     const wxf = (wx, wz) => p => vxf(xfRotY(Math.PI*0.5, wx, 0.38, wz)(p));
     for (const wx of [-1.28, 1.38]) for (const wz of [-0.96, 0.96]) {
       m.addWheelX(0.38, 0.28, 0, 0, 0, 14, 0x1b1d1f, 0x9aa09e, wxf(wx, wz));
@@ -1140,14 +1282,13 @@ const worldMesh = (() => {
     addCollider(vx, vz, 3.8, 2.1);
     const vxf = xfRotY(vyaw, vx, 0, vz);
     m.addBox(3.5, 0.58, 1.76, 0, 0.66, 0, 0x525c46, 0.65, 0, 0.72, 0.96, vxf);
-    m.addBox(1.85, 0.74, 1.68, -0.55, 1.30, 0, 0x6e6752, 0.88, 0, 0.9, 0.9, vxf); // Canvas canopy
-    m.addBox(0.10, 0.54, 1.56, 0.58, 1.22, 0, 0x1c2830, 0.18, 0, 1, 1, vxf); // Windshield
-    m.addBox(0.20, 0.26, 1.86, 1.82, 0.54, 0, 0x2a2e2c, 0.55, 0, 0.7, 1, vxf); // Bullbar
+    m.addBox(1.85, 0.74, 1.68, -0.55, 1.30, 0, 0x6e6752, 0.88, 0, 0.9, 0.9, vxf);
+    m.addBox(0.10, 0.54, 1.56, 0.58, 1.22, 0, 0x1c2830, 0.18, 0, 1, 1, vxf);
+    m.addBox(0.20, 0.26, 1.86, 1.82, 0.54, 0, 0x2a2e2c, 0.55, 0, 0.7, 1, vxf);
     const wxf = (wx, wz) => p => vxf(xfRotY(Math.PI*0.5, wx, 0.40, wz)(p));
     for (const wx of [-1.12, 1.15]) for (const wz of [-0.90, 0.90]) {
       m.addWheelX(0.40, 0.30, 0, 0, 0, 14, 0x1a1c1e, 0x5f635b, wxf(wx, wz));
     }
-    // Rear spare tire
     m.addWheelX(0.36, 0.24, -1.86, 0.92, 0, 12, 0x1a1c1e, 0x5f635b, vxf);
   }
 
@@ -1159,10 +1300,9 @@ const worldMesh = (() => {
   for (const br of barriers) {
     addCollider(br.x, br.z, 2.5, 0.8);
     const bxf = xfRotY(br.yaw, br.x, 0, br.z);
-    // Authentic tapered Jersey barrier profile
     m.addBox(2.4, 0.24, 0.68, 0, 0.12, 0, 0x6b6860, 0.9, 0, 0.65, 0.85, bxf);
     m.addBox(2.38, 0.62, 0.42, 0, 0.55, 0, 0x7c786e, 0.88, 0, 0.85, 0.52, bxf);
-    m.addBox(0.45, 0.58, 0.44, -0.7, 0.55, 0, 0xdfa45b, 0.85, 0, 0.85, 0.52, bxf); // Hazard stripe
+    m.addBox(0.45, 0.58, 0.44, -0.7, 0.55, 0, 0xdfa45b, 0.85, 0, 0.85, 0.52, bxf);
   }
 
   const lamps = [
@@ -1177,7 +1317,6 @@ const worldMesh = (() => {
     if (l.lit) m.addBox(0.32, 0.06, 0.18, 1.15, 4.36, 0, 0xffcf87, 0.15, 2.5, 1, 1, lxf);
   }
 
-  // Organic Gnarled Multi-Branch 3D Dead Trees (Lofted twisted trunks & forked branches!)
   function addDeadTree(tx, tz, s, seed) {
     addCollider(tx, tz, 0.9, 0.9);
     m.addLoft([
@@ -1186,31 +1325,20 @@ const worldMesh = (() => {
       { y:1.9*s, rx:0.13*s, rz:0.12*s, ox:-0.04*s, oz:0.06*s, ao:0.96 },
       { y:2.7*s, rx:0.07*s, rz:0.07*s, ox:0.05*s, ao:1.0 }
     ], 7, 0x463b31, 0.92);
-    // 4 Tapered Forked Branches
-    const branches = [
-      [1.8*s, 0.62, 0.4, 1.5*s], [2.1*s, -0.58, 2.1, 1.4*s],
-      [2.4*s, 0.52, 3.8, 1.2*s], [2.5*s, -0.48, 5.1, 1.1*s]
-    ];
+    const branches = [[1.8*s,0.62,0.4,1.5*s],[2.1*s,-0.58,2.1,1.4*s],[2.4*s,0.52,3.8,1.2*s],[2.5*s,-0.48,5.1,1.1*s]];
     for (const [by, tilt, yaw, len] of branches) {
-      const bxf = p => {
-        const q = xfRotZ(tilt)(p);
-        return xfRotY(yaw + seed, tx, by, tz)(q);
-      };
+      const bxf = p => xfRotY(yaw + seed, tx, by, tz)(xfRotZ(tilt)(p));
       m.addLoft([{y:0,rx:0.075*s,rz:0.075*s},{y:len*0.6,rx:0.04*s,rz:0.04*s,ox:0.08},{y:len,rx:0.012*s,rz:0.012*s,ox:0.14}], 6, 0x4c4036, 0.92, 0, false, true, bxf);
     }
   }
-  // Place dead trees by offsetting into world space via temporary wrapper
   for (const [tx, tz, s, sd] of [[-20,-6,1.1,0.4],[-20,6,0.95,1.7],[20,-5.5,1.15,2.5],[19.5,6.5,1.0,0.9],[-6,-17.5,1.05,3.1],[6.5,17.5,1.1,4.2]]) {
     const startIdx = m.data.length;
     addDeadTree(0, 0, s, sd);
-    for (let i = startIdx; i < m.data.length; i += 12) {
-      m.data[i] += tx; m.data[i+2] += tz;
-    }
+    for (let i = startIdx; i < m.data.length; i += 12) { m.data[i] += tx; m.data[i+2] += tz; }
     colliders[colliders.length-1].x = tx; colliders[colliders.length-1].z = tz;
   }
 
   // --- H. STONE-RING CAMPFIRE BASE & MULTI-FACETED CYAN GLINTSTONE RIFT ---
-  // Campfire stone ring + crossed logs at (-1.2, 1.8)
   {
     const fx=-1.2, fz=1.8;
     for (let i=0; i<10; i++) {
@@ -1222,7 +1350,6 @@ const worldMesh = (() => {
       m.addLoft([{y:-0.45,rx:0.07,rz:0.07},{y:0.45,rx:0.055,rz:0.055}], 7, 0x422f21, 0.92, 0, true, true, lxf);
     }
   }
-  // Cyan Glintstone Crystal Cluster at (15.5, 1.5)
   {
     const rx=15.5, rz=1.5;
     addCollider(rx, rz, 2.2, 2.2);
@@ -1232,30 +1359,21 @@ const worldMesh = (() => {
       [0.25,-0.55,0.15,0.34, 0.22, 1.55], [-0.4,-0.45,-0.25,-0.28, 0.20, 1.35], [0.78,-0.25,0.42,0.1, 0.17, 1.15]
     ];
     for (const [ox, oz, tx, tz, rad, h] of spires) {
-      const cxf = p => {
-        const q = xfRotZ(-tx)(xfRotX(tz)(p));
-        return [q[0]+rx+ox, q[1]+0.15, q[2]+rz+oz];
-      };
-      // Hexagonal crystal shaft + sharp pyramid tip!
-      m.addLoft([
-        { y:0, rx:rad*1.05, rz:rad*1.05, ao:0.8 },
-        { y:h*0.72, rx:rad*0.88, rz:rad*0.88, ao:1.0 },
-        { y:h, rx:0.008, rz:0.008, ao:1.0 }
-      ], 6, 0x5ec7d6, 0.14, 1.85, false, false, cxf);
+      const cxf = p => { const q = xfRotZ(-tx)(xfRotX(tz)(p)); return [q[0]+rx+ox, q[1]+0.15, q[2]+rz+oz]; };
+      m.addLoft([{y:0,rx:rad*1.05,rz:rad*1.05,ao:0.8},{y:h*0.72,rx:rad*0.88,rz:rad*0.88,ao:1.0},{y:h,rx:0.008,rz:0.008,ao:1.0}], 6, 0x5ec7d6, 0.14, 1.85, false, false, cxf);
     }
   }
 
   return m.upload();
 })();
 
-// Dynamic Prop Meshes (Detailed Crates & Flickering 3D Campfire Flame)
 const crateClosedMesh = (() => {
   const m = new MeshBuilder();
   m.addBox(0.92, 0.56, 0.68, 0, 0.28, 0, 0x7d5c38, 0.84, 0, 0.7);
-  m.addBox(0.98, 0.12, 0.74, 0, 0.58, 0, 0x5c4328, 0.8); // Lid
-  m.addBox(0.10, 0.60, 0.75, -0.32, 0.30, 0, 0x383d40, 0.45); // Iron straps
+  m.addBox(0.98, 0.12, 0.74, 0, 0.58, 0, 0x5c4328, 0.8);
+  m.addBox(0.10, 0.60, 0.75, -0.32, 0.30, 0, 0x383d40, 0.45);
   m.addBox(0.10, 0.60, 0.75,  0.32, 0.30, 0, 0x383d40, 0.45);
-  m.addBox(0.16, 0.12, 0.06, 0, 0.54, 0.36, 0xdfa45b, 0.3, 1.4); // Glowing latch
+  m.addBox(0.16, 0.12, 0.06, 0, 0.54, 0.36, 0xdfa45b, 0.3, 1.4);
   return m.upload();
 })();
 const crateOpenMesh = (() => {
@@ -1275,6 +1393,11 @@ function collideWorld(nx, nz, r) {
   for (const c of colliders) {
     if (nx+r > c.x - c.hw && nx-r < c.x + c.hw && nz+r > c.z - c.hd && nz-r < c.z + c.hd) return true;
   }
+  for (const d of doors) {
+    if (!d.open) {
+      if (nx+r > d.cx - d.hw && nx-r < d.cx + d.hw && nz+r > d.cz - d.hd && nz-r < d.cz + d.hd) return true;
+    }
+  }
   return false;
 }
 
@@ -1288,12 +1411,13 @@ const player = {
 };
 
 const hollows = [
-  {x:7.2,z:-1.8},{x:11.2,z:3.2},{x:3.8,z:-10.8},
+  {x:-16.2,z:-11.6}, // Indoor Lurker inside Third People's Hospital Isolation Ward!
+  {x:7.2,z:-1.8},{x:11.2,z:3.2},{x:1.8,z:-10.8},
   {x:-8.8,z:3.2},{x:-4.2,z:12.2},{x:13.8,z:-2.8},{x:1.4,z:11.0}
 ].map((p,i) => ({ x:p.x, z:p.z, rotY:i, anim:'idle', swingT:0, hp:50, speed:i%2?3.0:2.35, atkCd:0, phase:i*1.9, variant:i%2 }));
 
 let camYaw = Math.PI * 0.25, targetYaw = camYaw;
-let camDist = 14.5, targetDist = 14.5; // Press V or scroll down to 4.2m close-up model inspection!
+let camDist = 14.5, targetDist = 14.5;
 let camPitch = 0.62, targetPitch = 0.62;
 
 let searching = null;
@@ -1330,7 +1454,7 @@ function useItemById(id) {
   if (!entry || entry.qty <= 0) return;
   const def = ITEM_DB[id];
   if (id === 'handcrank_radio') { closeModal('bag-modal'); openRadio(); return; }
-  if (id === 'log_011') { addFeed(`📜 ${def.desc}`, 'amber'); return; }
+  if (id.startsWith('log_')) { addFeed(`📜 ${def.desc}`, 'amber'); return; }
   if (id === 'expired_spam') { player.hunger = Math.min(100, player.hunger+35); addFeed('吃下过期午餐肉罐头（饱食 +35）。', 'amber'); }
   else if (id === 'water_bottle') { player.thirst = Math.min(100, player.thirst+40); addFeed('喝下净水（水分 +40）。', 'amber'); }
   else if (id === 'med_bandage') { player.hp = Math.min(100, player.hp+30); addFeed('包扎伤口（生命 +30）。', 'amber'); }
@@ -1418,7 +1542,6 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 function rotateCam() { targetYaw += Math.PI * 0.5; }
 function cycleHero() {
   heroIdx = (heroIdx + 1) % HERO_PRESETS.length;
-  document.getElementById('hero-label').textContent = HERO_PRESETS[heroIdx].name;
   addFeed(`🧑 已切换 3D 精雕角色模型：${HERO_PRESETS[heroIdx].name}`, 'cyan');
 }
 function inspectHero() {
@@ -1447,20 +1570,36 @@ function doAttack() {
 
 function tryInteract() {
   if (paused) return;
+  // 1) Check interactive 3D Building Doors first!
+  for (const d of doors) {
+    if (Math.hypot(d.cx - player.x, d.cz - player.z) < 2.35) {
+      // Prevent closing door directly on top of player
+      if (d.open && Math.abs(player.x - d.cx) < d.hw + 0.38 && Math.abs(player.z - d.cz) < d.hd + 0.38) {
+        addFeed('你正站在门框中间，稍微退一步再关门。'); return;
+      }
+      d.open = !d.open;
+      d.bangs = 0;
+      emitNoise(d.cx, d.cz, 4.5);
+      addFeed(d.open ? `🚪 推开了【${d.name}】，建筑屋顶自动剖切透视，可进入室内探索！` : `🚪 关上了【${d.name}】，可阻挡门外空壳。`, d.open ? 'cyan' : 'amber');
+      return;
+    }
+  }
+  // 2) Check indoor & outdoor searchable containers / campfire
   for (const it of interactables) {
-    if (Math.hypot(it.x - player.x, it.z - player.z) < 2.8) {
+    if (Math.hypot(it.x - player.x, it.z - player.z) < 2.6) {
       if (it.type === 'fire') {
         it.done = true; document.getElementById('obj-fire').classList.add('done');
         addFeed('🔥 点燃了街口石圈篝火！实时暖橙点光源与阴影已激活。', 'amber'); return;
       }
+      if (it.note && !it.searched) addFeed(`📝 ${it.note}`, 'rust');
       if (it.searched) { openLootModal(it); return; }
-      searching = { target:it, elapsed:0, duration:1.3 };
+      searching = { target:it, elapsed:0, duration:1.25 };
       document.getElementById('search-title').textContent = `🔎 正在搜索【${it.name}】...`;
       document.getElementById('search-hud').classList.add('show');
       emitNoise(it.x, it.z, 6.0); return;
     }
   }
-  addFeed('附近没有可搜索的物资点（请靠近急救箱、救护车、便利店或裂隙）。');
+  addFeed('附近没有可交互的大门或物资柜（靠近四栋楼的大门按 E 可推门进入室内）。');
 }
 
 window.addEventListener('keydown', e => {
@@ -1639,19 +1778,56 @@ function loop(now) {
     const rift = interactables.find(i=>i.id==='rift');
     if (Math.hypot(player.x - rift.x, player.z - rift.z) < 4.5) gainEcho(dt * 3.2);
 
+    // Animate 3D Hinged Doors
+    for (const d of doors) {
+      const want = d.open ? d.openYaw : d.closedYaw;
+      d.angle += (want - d.angle) * Math.min(1, dt * 10);
+      if (d.bangCd > 0) d.bangCd -= dt;
+    }
+
+    const findBld = (x, z, pad=0) => buildingsInfo.find(b => x >= b.x0-pad && x <= b.x1+pad && z >= b.z0-pad && z <= b.z1+pad) || null;
+    const pBld = findBld(player.x, player.z, 0.1);
+    if (pBld) {
+      document.getElementById('obj-enter').classList.add('done');
+      document.getElementById('hero-label').textContent = `室内 · ${pBld.name.split(' · ')[0]}`;
+    } else {
+      document.getElementById('hero-label').textContent = `${HERO_PRESETS[heroIdx].name.split(' · ')[0]} · 医院街区`;
+    }
+
     for (const h of hollows) {
       if (h.hp <= 0) continue;
       if (h.atkCd > 0) h.atkCd -= dt;
+      const hBld = findBld(h.x, h.z, 0.1);
+      // Closed buildings block sight between inside and outside!
+      let sightBlocked = false;
+      if (hBld !== pBld) {
+        const bId = (hBld || pBld)?.id;
+        const bd = doors.find(d => d.bldId === bId);
+        if (bd && !bd.open) sightBlocked = true;
+      }
       const dx = player.x - h.x, dz = player.z - h.z, dist = Math.hypot(dx, dz);
-      const sight = player.lamp ? 11.5 : (player.stance==='sneak' ? 4.2 : 7.5);
-      if (dist < sight) h.anim = 'walk'; else if (dist > 16) h.anim = 'idle';
+      const sight = sightBlocked ? 0 : (player.lamp ? 11.5 : (player.stance==='sneak' ? 4.2 : 7.5));
+      if (dist < sight) h.anim = 'walk'; else if (dist > 16 || (sightBlocked && dist > 3.2)) h.anim = 'idle';
       if (h.anim === 'walk' && dist > 1.3) {
         const nx = h.x + (dx/dist)*h.speed*dt, nz = h.z + (dz/dist)*h.speed*dt;
         if (!collideWorld(nx, h.z, 0.45)) h.x = nx;
         if (!collideWorld(h.x, nz, 0.45)) h.z = nz;
         h.rotY = Math.atan2(dx, dz);
+        // Check if Hollow is banging against a closed door!
+        for (const d of doors) {
+          if (!d.open && d.bangCd <= 0 && Math.hypot(h.x - d.cx, h.z - d.cz) < 1.45) {
+            d.bangCd = 1.5; d.bangs++;
+            emitNoise(d.cx, d.cz, 5.5, 'rgba(180,85,60,0.8)');
+            if (d.bangs >= 4) {
+              d.open = true; d.bangs = 0;
+              addFeed(`💥 【${d.name}】被空壳撞开了！`, 'rust');
+            } else {
+              addFeed(`💥 砰！空壳正在撞击【${d.name}】（${d.bangs}/4）！`, 'rust');
+            }
+          }
+        }
       }
-      if (dist < 1.45 && h.atkCd <= 0 && player.invuln <= 0) {
+      if (!sightBlocked && dist < 1.45 && h.atkCd <= 0 && player.invuln <= 0) {
         cancelSearch(); h.atkCd = 1.15; player.invuln = 0.5;
         player.hp = Math.max(0, player.hp - 12);
         addFeed('被空壳抓伤！（生命 -12）', 'rust');
@@ -1670,8 +1846,24 @@ function loop(now) {
     document.getElementById('bar-echo').style.width = player.echo+'%'; document.getElementById('val-echo').textContent = Math.round(player.echo);
   }
 
+  // Determine which buildings currently have isometric roof cutaway active!
+  const isBldCutaway = b => {
+    if (player.x >= b.x0-0.65 && player.x <= b.x1+0.65 && player.z >= b.z0-0.65 && player.z <= b.z1+0.65) return true;
+    const bd = doors.find(d => d.bldId === b.id);
+    if (bd && bd.open && Math.hypot(player.x - bd.cx, player.z - bd.cz) < 2.8) return true;
+    return false;
+  };
+  let activeCutawayBld = null;
+
   // --- Assemble All Draw Calls for Current Frame ---
   const drawCalls = [[worldMesh, M4.ident()]];
+  for (const b of buildingsInfo) {
+    if (isBldCutaway(b)) activeCutawayBld = b;
+    else drawCalls.push([b.roofMesh, M4.ident()]);
+  }
+  for (const d of doors) {
+    drawCalls.push([d.mesh, M4.rotY(M4.translate(M4.ident(), d.hingeX, 0, d.hingeZ), d.angle)]);
+  }
   for (const it of interactables) {
     if (it.type === 'loot') {
       drawCalls.push([it.done ? crateOpenMesh : crateClosedMesh, M4.translate(M4.ident(), it.x, 0.16, it.z)]);
@@ -1731,14 +1923,14 @@ function loop(now) {
   gl.uniform3fv(U.uCamPos, eye);
   gl.uniform3fv(U.uSunDir, sunDir);
 
-  const boost = player.hasNightPupil ? 1.45 : 1.0;
+  const boost = (player.hasNightPupil ? 1.45 : 1.0) * (activeCutawayBld ? 0.82 : 1.0);
   gl.uniform3f(U.uSunCol, (1.28 - nightF*0.85)*boost, (1.06 - nightF*0.72)*boost, (0.86 - nightF*0.50)*boost);
   gl.uniform3f(U.uSkyCol, (0.34 - nightF*0.16)*boost, (0.40 - nightF*0.18)*boost, (0.48 - nightF*0.18)*boost);
   gl.uniform3f(U.uGndCol, 0.16, 0.14, 0.12);
   gl.uniform3f(U.uFogCol, 0.05, 0.06, 0.07);
   gl.uniform1f(U.uFogDensity, player.hasNightPupil ? 0.00028 : 0.00062);
 
-  // 6 Dynamic Point Lights: [0] Handheld Lantern, [1] Campfire, [2] Cyan Rift, [3] Streetlamp NW, [4] Streetlamp SE, [5] Hospital Red Cross
+  // 6 Dynamic Point Lights: [0] Handheld Lantern, [1] Campfire, [2] Cyan Rift, [3] Streetlamp NW, [4] Streetlamp SE, [5] Indoor Room Light / Red Cross
   const ptPos = new Float32Array(24), ptCol = new Float32Array(18);
   const setPt = (i, x, y, z, rad, r, g, b) => {
     ptPos[i*4]=x; ptPos[i*4+1]=y; ptPos[i*4+2]=z; ptPos[i*4+3]=rad;
@@ -1754,10 +1946,15 @@ function loop(now) {
     setPt(1, fireObj.x, 0.85, fireObj.z, 12.0, 2.6*fl, 1.45*fl, 0.58*fl);
   }
   const rp = 0.88 + Math.sin(t*2.8)*0.15;
-  setPt(2, 15.5, 1.5, 1.5, 11.5, 0.45*rp, 1.85*rp, 2.25*rp); // Cyan Rift
-  setPt(3, -4.6, 4.1, -4.2, 9.5, 1.35, 0.98, 0.55);          // NW Streetlamp
-  setPt(4,  4.6, 4.1,  4.2, 9.5, 1.35, 0.98, 0.55);          // SE Streetlamp
-  setPt(5, -11.2, 8.0, -7.6, 7.5, 1.4, 0.35, 0.22);          // Hospital Red Cross glow
+  setPt(2, 15.5, 1.5, 1.5, 11.5, 0.45*rp, 1.85*rp, 2.25*rp);
+  setPt(3, -4.6, 4.1, -4.2, 9.5, 1.35, 0.98, 0.55);
+  setPt(4,  4.6, 4.1,  4.2, 9.5, 1.35, 0.98, 0.55);
+  if (activeCutawayBld) {
+    const L = activeCutawayBld.light;
+    setPt(5, L[0], L[1], L[2], L[3], L[4], L[5], L[6]);
+  } else {
+    setPt(5, -11.2, 8.0, -7.6, 7.5, 1.4, 0.35, 0.22);
+  }
 
   gl.uniform4fv(U.uPtPos, ptPos);
   gl.uniform3fv(U.uPtCol, ptCol);
@@ -1772,7 +1969,7 @@ function loop(now) {
     gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
   }
 
-  // --- Overlay 2D Canvas: Crisp 3D-Projected Sound Ripples & Interaction Prompts ---
+  // --- Overlay 2D Canvas: Sound Ripples, Door Prompts & Container Prompts ---
   uictx.clearRect(0, 0, W, H);
   const proj2D = (wx, wy, wz) => {
     const c0 = vp[0]*wx + vp[4]*wy + vp[8]*wz + vp[12];
@@ -1797,23 +1994,38 @@ function loop(now) {
   }
   uictx.globalAlpha = 1;
 
+  const drawTag = (p, txt, borderCol, txtCol) => {
+    uictx.font = 'bold 11px sans-serif'; uictx.textAlign = 'center';
+    const tw = Math.max(136, uictx.measureText(txt).width + 22);
+    uictx.fillStyle = 'rgba(15,17,19,0.88)'; uictx.fillRect(p.x - tw*0.5, p.y - 16, tw, 21);
+    uictx.strokeStyle = borderCol; uictx.lineWidth = 1; uictx.strokeRect(p.x - tw*0.5, p.y - 16, tw, 21);
+    uictx.fillStyle = txtCol; uictx.fillText(txt, p.x, p.y - 2);
+  };
+
+  for (const d of doors) {
+    if (Math.hypot(d.cx - player.x, d.cz - player.z) < 3.2) {
+      const p = proj2D(d.cx, 1.55, d.cz);
+      if (p) drawTag(p, d.open ? `[E] 关上 ${d.name}` : `[E] 推开 ${d.name}（进楼）`, '#5ec7d6', '#5ec7d6');
+    }
+  }
+
   for (const it of interactables) {
-    if (Math.hypot(it.x - player.x, it.z - player.z) < 3.4) {
+    if (it.type === 'indoor_loot') {
+      const ownerBld = buildingsInfo.find(b => it.x >= b.x0 && it.x <= b.x1 && it.z >= b.z0 && it.z <= b.z1);
+      if (ownerBld && !isBldCutaway(ownerBld)) continue;
+    }
+    if (Math.hypot(it.x - player.x, it.z - player.z) < 3.3) {
       const p = proj2D(it.x, 1.35, it.z);
       if (!p) continue;
-      uictx.font = 'bold 11px sans-serif'; uictx.textAlign = 'center';
-      uictx.fillStyle = 'rgba(15,17,19,0.88)'; uictx.fillRect(p.x-72, p.y-16, 144, 21);
-      uictx.strokeStyle = it.done ? '#3a4044' : '#dfa45b'; uictx.lineWidth = 1; uictx.strokeRect(p.x-72, p.y-16, 144, 21);
-      uictx.fillStyle = it.done ? '#9aa09e' : '#dfa45b';
       const txt = it.type==='fire' ? (it.done?'篝火已点燃':'[E] 点燃石圈篝火') : (it.done?`${it.name}（已空）`:(it.searched?`[E] 打开 ${it.name}`:`[E] 搜索 ${it.name}`));
-      uictx.fillText(txt, p.x, p.y - 2);
+      drawTag(p, txt, it.done ? '#3a4044' : '#dfa45b', it.done ? '#9aa09e' : '#dfa45b');
     }
   }
 }
 
 renderHotbar();
-addFeed('✨ 已升级为 WebGL2 硬件精雕低多边形引擎 + 2048px 实时柔和阴影！', 'cyan');
-addFeed('按 V（或滚轮拉近）可近距离 360° 检视角色模型细节；按 H 切换林夏 / 陈烬 / 赵禾。', 'amber');
+addFeed('🏢 四栋大楼已全部支持推门进入 + 屋顶自动剖切透视 + 3D 室内家具与搜刮！', 'cyan');
+addFeed('走向医院大门、便利店、公寓或警卫亭按 E 推开门进入室内；关门还能挡住空壳。', 'amber');
 requestAnimationFrame(loop);
 </script>
 </body>
