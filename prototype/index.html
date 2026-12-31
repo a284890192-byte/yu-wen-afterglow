@@ -3,22 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>《余温》AFTERGLOW · 真 3D 街区原型 v4（搜索 + 背包）</title>
+<title>《余温》AFTERGLOW · WebGL2 精雕低多边形 3D 原型 v5</title>
 <style>
   :root{
-    --bg:#0f1113; --panel:rgba(20,23,26,0.92); --panel-solid:#181c1f; --line:#2c3338;
+    --bg:#0f1113; --panel:rgba(20,23,26,0.90); --panel-solid:#181c1f; --line:#2c3338;
     --text:#e6e2da; --muted:#9aa09e; --dim:#6e7674;
     --rust:#b4553c; --amber:#dfa45b; --cyan:#5ec7d6; --olive:#8a9a6b; --wheat:#c8a862;
   }
   *{box-sizing:border-box;margin:0;padding:0;user-select:none}
   html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
-  canvas#view{display:block;width:100%;height:100%;cursor:crosshair}
+  canvas#glcanvas{display:block;width:100%;height:100%;cursor:crosshair}
+  canvas#overlay{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 
   .hud{position:fixed;inset:0;pointer-events:none;z-index:10}
   .hud button,.hud .slot{pointer-events:auto}
 
-  .top-left{position:absolute;top:12px;left:12px;width:282px;background:var(--panel);border:1px solid var(--line);padding:11px 13px;backdrop-filter:blur(6px)}
-  .eyebrow{font-size:10px;letter-spacing:.22em;color:var(--cyan);text-transform:uppercase}
+  .top-left{position:absolute;top:12px;left:12px;width:288px;background:var(--panel);border:1px solid var(--line);padding:11px 13px;backdrop-filter:blur(6px)}
+  .eyebrow{font-size:10px;letter-spacing:.20em;color:var(--cyan);text-transform:uppercase}
   .title-row{display:flex;align-items:baseline;justify-content:space-between;margin-top:2px}
   .title-row h1{font-size:17px;letter-spacing:.08em}
   .title-row span{font-size:11px;color:var(--amber)}
@@ -32,7 +33,7 @@
   .obj-item.done .obj-dot{background:var(--olive)}
 
   .top-right{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
-  .clock-card{background:var(--panel);border:1px solid var(--line);padding:9px 13px;min-width:224px;backdrop-filter:blur(6px)}
+  .clock-card{background:var(--panel);border:1px solid var(--line);padding:9px 13px;min-width:228px;backdrop-filter:blur(6px)}
   .era-line{font-size:11px;color:var(--amber);letter-spacing:.06em;display:flex;justify-content:space-between;gap:10px}
   .time-line{font-size:22px;font-weight:700;letter-spacing:.06em;margin-top:2px;display:flex;align-items:baseline;justify-content:space-between}
   .time-sub{font-size:11px;color:var(--muted);font-weight:400}
@@ -43,11 +44,10 @@
   .radio-pill.live .radio-dot{background:var(--amber)}
   @keyframes pulse{0%,100%{box-shadow:0 0 8px rgba(223,164,91,.2)}50%{box-shadow:0 0 22px rgba(223,164,91,.55)}}
 
-  .quick-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .quick-btns{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:340px}
   .qbtn{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:5px 9px;font-size:11px;cursor:pointer;transition:.15s}
   .qbtn:hover{border-color:var(--amber);color:var(--text)}
 
-  /* Timed Search Progress Bar */
   .search-hud{position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);width:240px;background:var(--panel);border:1px solid var(--amber);padding:10px 12px;display:none;text-align:center}
   .search-hud.show{display:block}
   .search-title{font-size:12px;color:var(--amber);margin-bottom:6px}
@@ -78,7 +78,7 @@
   .slot .ico{font-size:18px;line-height:1}
   .slot .lbl{font-size:9px;color:var(--muted);margin-top:2px;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-  .bottom-right{position:absolute;bottom:12px;right:12px;width:290px;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+  .bottom-right{position:absolute;bottom:12px;right:12px;width:296px;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
   .feed{width:100%;max-height:115px;overflow:hidden;display:flex;flex-direction:column;gap:4px}
   .feed-msg{background:rgba(15,17,19,.86);border-left:2px solid var(--line);padding:5px 9px;font-size:11px;color:var(--muted);line-height:1.4}
   .feed-msg.amber{border-color:var(--amber);color:var(--text)}
@@ -87,7 +87,6 @@
   .controls-hint{background:var(--panel);border:1px solid var(--line);padding:6px 9px;font-size:10px;color:var(--dim);line-height:1.6;width:100%}
   .controls-hint kbd{background:#23282c;border:1px solid #394147;color:var(--text);padding:0 4px;border-radius:2px;font-family:monospace}
 
-  /* Modals */
   .modal-backdrop{position:fixed;inset:0;background:rgba(8,10,12,.84);display:none;align-items:center;justify-content:center;z-index:30;backdrop-filter:blur(4px)}
   .modal-backdrop.open{display:flex}
   .modal{background:var(--panel-solid);border:1px solid var(--line);width:min(720px,94vw);max-height:88vh;overflow:auto}
@@ -97,7 +96,6 @@
   .modal-close:hover{color:var(--text);border-color:var(--text)}
   .modal-body{padding:16px}
 
-  /* Backpack & Container Dual-Pane UI */
   .inv-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:12px;color:var(--muted)}
   .cap-bar{width:180px;height:8px;background:#0c0e10;border:1px solid var(--line);display:inline-block;vertical-align:middle;margin-left:8px;overflow:hidden}
   .cap-fill{height:100%;background:var(--amber);transition:width .2s}
@@ -148,14 +146,15 @@
 </style>
 </head>
 <body>
-<canvas id="view"></canvas>
+<canvas id="glcanvas"></canvas>
+<canvas id="overlay"></canvas>
 
 <div class="hud">
   <div class="top-left">
-    <div class="eyebrow">FULL 3D LOW-POLY · V4</div>
+    <div class="eyebrow">WEBGL2 SCULPTED LOW-POLY · V5</div>
     <div class="title-row">
       <h1>《余温》3D</h1>
-      <span>第三人民医院街区</span>
+      <span id="hero-label">林夏 · 第三人民医院</span>
     </div>
     <div class="anim-pill">
       <span class="anim-tag on" id="tag-idle">IDLE</span>
@@ -182,14 +181,14 @@
     </button>
     <div class="quick-btns">
       <button class="qbtn" onclick="openBackpack()">🎒 背包 (B)</button>
-      <button class="qbtn" onclick="tryInteract()">🔎 搜索/交互 (E)</button>
+      <button class="qbtn" onclick="tryInteract()">🔎 搜索 (E)</button>
+      <button class="qbtn" onclick="cycleHero()">🧑 换角色 (H)</button>
+      <button class="qbtn" onclick="inspectHero()">🔍 近景检视 (V)</button>
       <button class="qbtn" onclick="openMap()">🗺️ 地图 (M)</button>
-      <button class="qbtn" onclick="rotateCam()">🔄 视角 (Q)</button>
-      <button class="qbtn" onclick="cycleZoom()">📷 缩放 (Z)</button>
+      <button class="qbtn" onclick="rotateCam()">🔄 旋转 (Q)</button>
     </div>
   </div>
 
-  <!-- Timed Search Progress Bar -->
   <div class="search-hud" id="search-hud">
     <div class="search-title" id="search-title">🔎 正在翻找物资...</div>
     <div class="search-bar"><div class="search-fill" id="search-fill"></div></div>
@@ -201,7 +200,7 @@
     <div class="stat-row"><span>饱食</span><div class="bar"><div class="fill hunger" id="bar-hunger" style="width:74%"></div></div><span id="val-hunger">74</span></div>
     <div class="stat-row"><span>水分</span><div class="bar"><div class="fill thirst" id="bar-thirst" style="width:68%"></div></div><span id="val-thirst">68</span></div>
     <div class="stat-row"><span>回响值</span><div class="bar"><div class="fill echo" id="bar-echo" style="width:12%"></div></div><span id="val-echo">12</span></div>
-    <div class="mut-tag" id="mut-tag">🧬 突变觉醒：夜瞳（视野扩大）</div>
+    <div class="mut-tag" id="mut-tag">🧬 突变觉醒：夜瞳（视野与夜光增强）</div>
   </div>
 
   <div class="bottom-center">
@@ -218,7 +217,7 @@
     <div class="feed" id="feed"></div>
     <div class="controls-hint">
       <kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 奔跑 · <kbd>C</kbd> 潜行 · <kbd>左键/Space</kbd> 挥棒<br>
-      <kbd>E</kbd> 搜索物资/点火 · <kbd>B/Tab</kbd> 打开背包 · <kbd>1-5</kbd> 快捷使用 · <kbd>Q/Z</kbd> 视角
+      <kbd>E</kbd> 搜索/点火 · <kbd>B/Tab</kbd> 背包 · <kbd>H</kbd> 换角色 · <kbd>V/滚轮</kbd> 近景检视模型 · <kbd>Q</kbd> 旋转
     </div>
   </div>
 </div>
@@ -237,17 +236,13 @@
       </div>
       <div class="inv-grid">
         <div class="inv-list" id="bag-list"></div>
-        <div class="detail-box" id="bag-detail">
-          <div class="detail-title">选择一件物品</div>
-          <div class="detail-cat">—</div>
-          <div class="detail-desc">生存，就是不断地选择带走什么、放弃什么。</div>
-        </div>
+        <div class="detail-box" id="bag-detail"></div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Container Search / Scavenge Modal -->
+<!-- Container Search Modal -->
 <div class="modal-backdrop" id="loot-modal">
   <div class="modal">
     <div class="modal-head">
@@ -256,7 +251,7 @@
     </div>
     <div class="modal-body">
       <div class="inv-header">
-        <span id="loot-sub">发现以下物资，点击拿取进入背包：</span>
+        <span>发现以下物资，点击拿取进入背包：</span>
         <button class="take-btn" onclick="takeAllLoot()">全部拿取</button>
       </div>
       <div class="loot-list" id="loot-list"></div>
@@ -279,8 +274,8 @@
         <div>
           <div class="dialog-text">
             “滋……这里是 FM 87.6 灯塔。现在是 18:00。<br>
-            医院门口的急救箱、救护车后备箱和东侧便利店里还有残余物资。翻找时会发出声响，注意周围空壳。<br>
-            按 B 或 Tab 随时整理背包。明天 18:00 见。”
+            医院急诊楼、救护车后备箱和街角便利店里还有残余物资。翻找时会发出声响，小心徘徊的空壳。<br>
+            按 V 或滚轮可以拉到极近距离检视角色与建筑细节，按 H 可切换林夏 / 陈烬 / 赵禾。明天 18:00 见。”
           </div>
           <button class="choice-btn" onclick="addFeed('📻 已记录林夏播报的安全路线。','amber');closeModal('radio-modal')">① 记下路线并关闭电台</button>
           <button class="choice-btn" onclick="gainEcho(20);addFeed('📻 捕捉到 7.83Hz 深井共振（回响值 +20）。','cyan');closeModal('radio-modal')">② 监听 7.83Hz 深井底噪（回响值 +20，觉醒夜瞳）</button>
@@ -312,16 +307,12 @@ const RADIO_IMG_SRC = '../assets/models/林夏-3D-preview.png';
 document.getElementById('radio-img').src = RADIO_IMG_SRC;
 document.getElementById('world-map-img').src = MAP_IMG_SRC;
 
-const canvas = document.getElementById('view');
-const ctx = canvas.getContext('2d');
-let W = canvas.width = window.innerWidth;
-let H = canvas.height = window.innerHeight;
-window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
-
-// --- Item Database (aligned with data/items.json & docs/game-script.md) ---
+// ============================================================================
+// 1. INVENTORY & SCAVENGING DATA
+// ============================================================================
 const ITEM_DB = {
   nailed_bat: { id:'nailed_bat', name:'自制钉板球棒', icon:'🏏', cat:'近战武器', weight:1.8, usable:false, desc:'一根棒球棒，十几颗钉子，以及一个不想死的理由。（已装备，左键/Space 挥击）' },
-  handcrank_radio: { id:'handcrank_radio', name:'手摇收音机', icon:'📻', cat:'通讯工具', weight:0.9, usable:true, desc:'转动手柄，就能听到世界上还有别人活着。大多数时候，只有沙沙声。（使用可打开 FM 87.6）' },
+  handcrank_radio: { id:'handcrank_radio', name:'手摇收音机', icon:'📻', cat:'通讯工具', weight:0.9, usable:true, desc:'转动手柄，就能听到世界上还有别人活着。大多数时候，只有沙沙声。（使用打开 FM 87.6）' },
   family_photo: { id:'family_photo', name:'全家福照片', icon:'🖼️', cat:'遗物 · 不可丢弃', weight:0.1, usable:false, undroppable:true, desc:'照片里的人都在笑。你不记得上一次笑是什么时候了。（心情 +5，不可丢弃）' },
   expired_spam: { id:'expired_spam', name:'过期午餐肉罐头', icon:'🥫', cat:'食物', weight:0.6, usable:true, desc:'保质期两年前就过了。但在今天，它比黄金更珍贵。（使用：饱食 +35）' },
   water_bottle: { id:'water_bottle', name:'净水壶', icon:'💧', cat:'饮水', weight:0.8, usable:true, desc:'经过净水药片处理的饮用水。耐心是末日里最廉价的奢侈品。（使用：水分 +40）' },
@@ -329,143 +320,1077 @@ const ITEM_DB = {
   glintstone_shard: { id:'glintstone_shard', name:'辉石碎片', icon:'💎', cat:'能源 / 货币', weight:0.4, usable:true, desc:'温热，微微发光，像一颗还在跳动的心脏。握久了，你会听到低语。（使用：生命 +15，回响值 +18）' },
   log_011: { id:'log_011', name:'日志碎片 #011', icon:'📜', cat:'环境叙事', weight:0.05, usable:true, desc:'无名士兵（第 5 天）：“上面命令我们开火。人群里有个小女孩，她手里拿着一只兔子玩偶。我闭上了眼睛。”' }
 };
-
 const MAX_WEIGHT = 12.0;
 const backpack = [
-  { id:'nailed_bat', qty:1 },
-  { id:'handcrank_radio', qty:1 },
-  { id:'family_photo', qty:1 },
-  { id:'expired_spam', qty:1 },
-  { id:'water_bottle', qty:1 }
+  { id:'nailed_bat', qty:1 }, { id:'handcrank_radio', qty:1 },
+  { id:'family_photo', qty:1 }, { id:'expired_spam', qty:1 }, { id:'water_bottle', qty:1 }
 ];
-let selectedBagId = 'expired_spam';
-let activeContainer = null;
+let selectedBagId = 'expired_spam', activeContainer = null;
 
-function getBagWeight() {
-  return backpack.reduce((s, e) => s + (ITEM_DB[e.id].weight * e.qty), 0);
+const interactables = [
+  { id:'crate1', x:-6.2, z:-5.4, type:'loot', searched:false, done:false, name:'医院急诊急救箱', items:[{id:'med_bandage',qty:2},{id:'log_011',qty:1}] },
+  { id:'crate2', x:9.8, z:-4.4, type:'loot', searched:false, done:false, name:'便利店收银补给箱', items:[{id:'expired_spam',qty:2},{id:'water_bottle',qty:2}] },
+  { id:'crate3', x:-3.5, z:-0.5, type:'loot', searched:false, done:false, name:'救护车医疗尾箱', items:[{id:'med_bandage',qty:1},{id:'expired_spam',qty:1}] },
+  { id:'campfire', x:-1.2, z:1.8, type:'fire', done:false, name:'街口石圈篝火' },
+  { id:'rift', x:15.5, z:1.5, type:'rift', searched:false, done:false, name:'碧瞳辉石晶簇', items:[{id:'glintstone_shard',qty:2}] }
+];
+
+// ============================================================================
+// 2. WEBGL2 HARDWARE ENGINE + 2048px PCF SHADOW MAP + PBR-STYLE SHADER
+// ============================================================================
+const glCanvas = document.getElementById('glcanvas');
+const uiCanvas = document.getElementById('overlay');
+const uictx = uiCanvas.getContext('2d');
+const gl = glCanvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
+
+let W = window.innerWidth, H = window.innerHeight, DPR = Math.min(window.devicePixelRatio || 1, 2);
+function resize() {
+  W = window.innerWidth; H = window.innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  glCanvas.width = Math.floor(W * DPR); glCanvas.height = Math.floor(H * DPR);
+  uiCanvas.width = W; uiCanvas.height = H;
 }
+window.addEventListener('resize', resize);
+resize();
+
+// --- Matrix Math (Column-Major Float32Array) ---
+const M4 = {
+  ident: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+  mul: (a, b) => {
+    const o = new Float32Array(16);
+    for (let c=0;c<4;c++) for (let r=0;r<4;r++)
+      o[c*4+r] = a[0*4+r]*b[c*4+0] + a[1*4+r]*b[c*4+1] + a[2*4+r]*b[c*4+2] + a[3*4+r]*b[c*4+3];
+    return o;
+  },
+  translate: (m, x, y, z) => M4.mul(m, new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1])),
+  rotX: (m, a) => { const c=Math.cos(a),s=Math.sin(a); return M4.mul(m, new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1])); },
+  rotY: (m, a) => { const c=Math.cos(a),s=Math.sin(a); return M4.mul(m, new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1])); },
+  rotZ: (m, a) => { const c=Math.cos(a),s=Math.sin(a); return M4.mul(m, new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1])); },
+  scale: (m, x, y, z) => M4.mul(m, new Float32Array([x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1])),
+  persp: (fov, asp, n, f) => {
+    const t = 1 / Math.tan(fov * 0.5), nf = 1 / (n - f);
+    return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]);
+  },
+  ortho: (l, r, b, t, n, f) => new Float32Array([
+    2/(r-l),0,0,0, 0,2/(t-b),0,0, 0,0,-2/(f-n),0, -(r+l)/(r-l),-(t+b)/(t-b),-(f+n)/(f-n),1
+  ]),
+  lookAt: (eye, ctr, up=[0,1,0]) => {
+    let zx=eye[0]-ctr[0], zy=eye[1]-ctr[1], zz=eye[2]-ctr[2];
+    let zl=Math.hypot(zx,zy,zz)||1; zx/=zl; zy/=zl; zz/=zl;
+    let xx=up[1]*zz-up[2]*zy, xy=up[2]*zx-up[0]*zz, xz=up[0]*zy-up[1]*zx;
+    let xl=Math.hypot(xx,xy,xz)||1; xx/=xl; xy/=xl; xz/=xl;
+    const yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
+    return new Float32Array([
+      xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
+      -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
+    ]);
+  },
+  transformPt: (m, p) => [
+    m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],
+    m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],
+    m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]
+  ]
+};
+
+function compileProgram(vsSrc, fsSrc) {
+  const sh = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+
+// Shadow Pass Shader
+const shadowProg = compileProgram(`#version 300 es
+layout(location=0) in vec3 aPos;
+uniform mat4 uLightVP;
+uniform mat4 uModel;
+void main(){ gl_Position = uLightVP * uModel * vec4(aPos, 1.0); }
+`, `#version 300 es
+precision highp float;
+void main(){}
+`);
+
+// Main Stylized PBR + PCF Soft Shadow + Multi-PointLight + Micro-Grain Shader
+const mainProg = compileProgram(`#version 300 es
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNorm;
+layout(location=2) in vec3 aCol;
+layout(location=3) in vec3 aMat; // x: roughness, y: emissive, z: ambientOcclusion
+
+uniform mat4 uVP;
+uniform mat4 uModel;
+uniform mat4 uLightVP;
+
+out vec3 vWorldPos;
+out vec3 vNorm;
+out vec3 vCol;
+out vec3 vMat;
+out vec4 vShadowCoord;
+
+void main(){
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vWorldPos = wp.xyz;
+  vNorm = normalize(mat3(uModel) * aNorm);
+  vCol = aCol;
+  vMat = aMat;
+  vShadowCoord = uLightVP * wp;
+  gl_Position = uVP * wp;
+}
+`, `#version 300 es
+precision highp float;
+in vec3 vWorldPos;
+in vec3 vNorm;
+in vec3 vCol;
+in vec3 vMat;
+in vec4 vShadowCoord;
+
+uniform sampler2D uShadowMap;
+uniform vec3 uCamPos;
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uSkyCol;
+uniform vec3 uGndCol;
+uniform vec3 uFogCol;
+uniform float uFogDensity;
+uniform vec4 uPtPos[6]; // xyz, w = radius
+uniform vec3 uPtCol[6]; // rgb * intensity
+
+out vec4 fragColor;
+
+float hash3(vec3 p){
+  p = fract(p * 0.3183099 + 0.1);
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float calcShadow(vec4 sc, float ndl){
+  vec3 proj = sc.xyz / sc.w * 0.5 + 0.5;
+  if(proj.z > 0.998 || proj.x < 0.002 || proj.x > 0.998 || proj.y < 0.002 || proj.y > 0.998) return 1.0;
+  float bias = max(0.0022 * (1.0 - ndl), 0.0007);
+  float sum = 0.0;
+  vec2 texel = vec2(1.0 / 2048.0);
+  for(int x=-1; x<=1; x++){
+    for(int y=-1; y<=1; y++){
+      float d = texture(uShadowMap, proj.xy + vec2(x,y)*texel).r;
+      sum += (proj.z - bias > d) ? 0.0 : 1.0;
+    }
+  }
+  return sum / 9.0;
+}
+
+void main(){
+  vec3 N = normalize(gl_FrontFacing ? vNorm : -vNorm);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  float rough = clamp(vMat.x, 0.08, 1.0);
+  float emissive = vMat.y;
+  float ao = vMat.z;
+
+  // Subtle world-space surface micro-grain (breaks up plastic look on concrete/asphalt/cloth)
+  float grain = (hash3(floor(vWorldPos * 14.0)) - 0.5) * 0.055 * rough;
+  vec3 baseCol = clamp(vCol + grain, 0.0, 1.0);
+
+  // Hemisphere ambient + ground bounce
+  float hemi = N.y * 0.5 + 0.5;
+  vec3 ambient = mix(uGndCol, uSkyCol, hemi) * baseCol * ao;
+
+  // Directional Sun + 9-tap PCF Shadow + Specular
+  float ndl = max(dot(N, uSunDir), 0.0);
+  float shadow = calcShadow(vShadowCoord, ndl);
+  vec3 H = normalize(uSunDir + V);
+  float specPow = mix(64.0, 6.0, rough);
+  float spec = pow(max(dot(N, H), 0.0), specPow) * (1.0 - rough) * 0.45;
+  vec3 direct = (baseCol * ndl + spec) * uSunCol * shadow;
+
+  // Dynamic Point Lights (Warm Lantern, Campfire, Streetlights, Cyan Rift, Red Cross)
+  vec3 ptTotal = vec3(0.0);
+  for(int i=0; i<6; i++){
+    float rad = uPtPos[i].w;
+    if(rad <= 0.01) continue;
+    vec3 Lvec = uPtPos[i].xyz - vWorldPos;
+    float dist = length(Lvec);
+    if(dist > rad) continue;
+    vec3 L = Lvec / max(dist, 0.001);
+    float att = pow(clamp(1.0 - dist / rad, 0.0, 1.0), 1.85);
+    float pNdl = max(dot(N, L), 0.0) * 0.85 + 0.15; // slight wrap lighting for warm glow
+    vec3 pH = normalize(L + V);
+    float pSpec = pow(max(dot(N, pH), 0.0), specPow) * (1.0 - rough) * 0.3;
+    ptTotal += (baseCol * pNdl + pSpec) * uPtCol[i] * att;
+  }
+
+  // Subtle silhouette rim light so sculpted facets pop in dusk/night
+  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.2) * 0.14 * ao;
+  vec3 rimCol = uSkyCol * rim;
+
+  vec3 color = ambient + direct + ptTotal + rimCol + baseCol * emissive;
+
+  // Atmospheric exponential fog
+  float camDist = length(uCamPos - vWorldPos);
+  float fogF = 1.0 - exp(-uFogDensity * camDist * camDist);
+  color = mix(color, uFogCol, clamp(fogF, 0.0, 0.82));
+
+  // ACES-inspired filmic tonemap + sRGB gamma
+  color = (color * (2.51 * color + 0.03)) / (color * (2.43 * color + 0.59) + 0.14);
+  color = pow(clamp(color, 0.0, 1.0), vec3(1.0 / 2.2));
+  fragColor = vec4(color, 1.0);
+}
+`);
+
+// Create 2048x2048 Shadow Map FBO
+const SHADOW_RES = 2048;
+const shadowTex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SHADOW_RES, SHADOW_RES, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+const shadowFBO = gl.createFramebuffer();
+gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0);
+gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+// ============================================================================
+// 3. SCULPTED LOW-POLY 3D MESH BUILDER (Lofts, Chamfered Boxes, Cylinders, Cones)
+// ============================================================================
+function hexToRgb(hex) {
+  return [((hex>>16)&255)/255, ((hex>>8)&255)/255, (hex&255)/255];
+}
+function vSub(a,b){ return [a[0]-b[0],a[1]-b[1],a[2]-b[2]]; }
+function vCross(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+function vNorm(a){ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }
+
+class MeshBuilder {
+  constructor() { this.data = []; this.vertCount = 0; }
+
+  pushTri(p0, p1, p2, col, rough=0.78, em=0.0, ao0=1, ao1=1, ao2=1) {
+    const n = vNorm(vCross(vSub(p1, p0), vSub(p2, p0)));
+    const pushV = (p, ao) => {
+      this.data.push(p[0],p[1],p[2], n[0],n[1],n[2], col[0],col[1],col[2], rough,em,ao);
+      this.vertCount++;
+    };
+    pushV(p0, ao0); pushV(p1, ao1); pushV(p2, ao2);
+  }
+
+  pushQuad(p0, p1, p2, p3, col, rough=0.78, em=0.0, aoBottom=1, aoTop=1) {
+    this.pushTri(p0, p1, p2, col, rough, em, aoBottom, aoBottom, aoTop);
+    this.pushTri(p0, p2, p3, col, rough, em, aoBottom, aoTop, aoTop);
+  }
+
+  // Loft a sequence of elliptical/polygonal rings along local space!
+  // Each ring: { y, rx, rz, ox=0, oz=0, ao=1, rot=0 }
+  addLoft(rings, sides, hex, rough=0.75, em=0, capBottom=true, capTop=true, xf=null) {
+    const col = hexToRgb(hex);
+    const tx = p => xf ? xf(p) : p;
+    const pts = rings.map(r => {
+      const row = [];
+      for (let i=0; i<sides; i++) {
+        const a = (i / sides) * Math.PI * 2 + (r.rot || 0);
+        row.push(tx([(r.ox||0) + Math.cos(a)*r.rx, r.y, (r.oz||0) + Math.sin(a)*r.rz]));
+      }
+      return row;
+    });
+    for (let r=0; r<rings.length-1; r++) {
+      const ao0 = rings[r].ao ?? 1.0, ao1 = rings[r+1].ao ?? 1.0;
+      for (let i=0; i<sides; i++) {
+        const ni = (i + 1) % sides;
+        this.pushQuad(pts[r][ni], pts[r][i], pts[r+1][i], pts[r+1][ni], col, rough, em, ao0, ao1);
+      }
+    }
+    if (capBottom) {
+      const c = tx([rings[0].ox||0, rings[0].y, rings[0].oz||0]);
+      const ao = rings[0].ao ?? 1;
+      for (let i=0; i<sides; i++) this.pushTri(c, pts[0][i], pts[0][(i+1)%sides], col, rough, em, ao, ao, ao);
+    }
+    if (capTop) {
+      const L = rings.length - 1;
+      const c = tx([rings[L].ox||0, rings[L].y, rings[L].oz||0]);
+      const ao = rings[L].ao ?? 1;
+      for (let i=0; i<sides; i++) this.pushTri(c, pts[L][(i+1)%sides], pts[L][i], col, rough, em, ao, ao, ao);
+    }
+  }
+
+  // Sculpted beveled box (tapered or chamfered top, vertex AO at base!)
+  addBox(w, h, d, cx, cy, cz, hex, rough=0.8, em=0, aoBase=0.78, taperTop=1.0, xf=null) {
+    const col = hexToRgb(hex);
+    const tx = p => {
+      const q = [p[0]+cx, p[1]+cy, p[2]+cz];
+      return xf ? xf(q) : q;
+    };
+    const hw=w*0.5, hh=h*0.5, hd=d*0.5, tw=hw*taperTop, td=hd*taperTop;
+    const b0=tx([-hw,-hh, hd]), b1=tx([ hw,-hh, hd]), b2=tx([ hw,-hh,-hd]), b3=tx([-hw,-hh,-hd]);
+    const t0=tx([-tw, hh, td]), t1=tx([ tw, hh, td]), t2=tx([ tw, hh,-td]), t3=tx([-tw, hh,-td]);
+    this.pushQuad(b0,b1,t1,t0, col, rough, em, aoBase, 1.0); // Front +Z
+    this.pushQuad(b2,b3,t3,t2, col, rough, em, aoBase, 1.0); // Back -Z
+    this.pushQuad(b1,b2,t2,t1, col, rough, em, aoBase, 1.0); // Right +X
+    this.pushQuad(b3,b0,t0,t3, col, rough, em, aoBase, 1.0); // Left -X
+    this.pushQuad(t0,t1,t2,t3, col, rough, em, 1.0, 1.0);    // Top +Y
+    this.pushQuad(b3,b2,b1,b0, col, rough, em, aoBase, aoBase); // Bottom -Y
+  }
+
+  // Wheel / Horizontal Cylinder along X axis
+  addWheelX(radius, width, cx, cy, cz, sides, tireHex, rimHex, xf=null) {
+    const rotToX = p => {
+      const q = [p[1] + cx, p[0] + cy, p[2] + cz];
+      return xf ? xf(q) : q;
+    };
+    const hw = width * 0.5;
+    this.addLoft([
+      { y:-hw, rx:radius*0.82, rz:radius*0.82, ao:0.7 },
+      { y:-hw*0.7, rx:radius, rz:radius, ao:0.95 },
+      { y: hw*0.7, rx:radius, rz:radius, ao:0.95 },
+      { y: hw, rx:radius*0.82, rz:radius*0.82, ao:0.7 }
+    ], sides, tireHex, 0.88, 0, true, true, rotToX);
+    this.addLoft([
+      { y:-hw*1.03, rx:radius*0.52, rz:radius*0.52 },
+      { y: hw*1.03, rx:radius*0.52, rz:radius*0.52 }
+    ], 8, rimHex, 0.35, 0, true, true, rotToX);
+  }
+
+  upload() {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.data), gl.STATIC_DRAW);
+    const stride = 12 * 4;
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, stride, 12);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, stride, 24);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, stride, 36);
+    gl.bindVertexArray(null);
+    return { vao, count: this.vertCount };
+  }
+}
+
+const xfRotY = (yaw, tx=0, ty=0, tz=0) => p => {
+  const c=Math.cos(yaw), s=Math.sin(yaw);
+  return [p[0]*c + p[2]*s + tx, p[1] + ty, -p[0]*s + p[2]*c + tz];
+};
+const xfRotX = (ax, tx=0, ty=0, tz=0) => p => {
+  const c=Math.cos(ax), s=Math.sin(ax);
+  return [p[0] + tx, p[1]*c - p[2]*s + ty, p[1]*s + p[2]*c + tz];
+};
+const xfRotZ = (az, tx=0, ty=0, tz=0) => p => {
+  const c=Math.cos(az), s=Math.sin(az);
+  return [p[0]*c - p[1]*s + tx, p[0]*s + p[1]*c + ty, p[2] + tz];
+};
+
+// ============================================================================
+// 4. HIGH-DETAIL SCULPTED CHARACTER RIGS (Lin Xia / Chen Jin / Zhao He + Hollows)
+// ============================================================================
+function buildCharacterParts(preset) {
+  const parts = {};
+
+  // 1) Pelvis + Belt + Buckle + Optional Coat-Tails
+  {
+    const m = new MeshBuilder();
+    m.addLoft([
+      { y:-0.10, rx:0.17, rz:0.12, ao:0.75 },
+      { y: 0.02, rx:0.19, rz:0.135, ao:0.92 },
+      { y: 0.11, rx:0.18, rz:0.13, ao:0.95 }
+    ], 10, preset.pants, 0.82);
+    // Leather belt + metallic buckle
+    m.addLoft([{ y:0.06, rx:0.196, rz:0.14 }, { y:0.115, rx:0.196, rz:0.14 }], 10, 0x382b22, 0.55);
+    m.addBox(0.07, 0.06, 0.03, 0, 0.088, 0.142, 0xc2bcb0, 0.3);
+    if (preset.coatTails) {
+      // Long trenchcoat skirt flares (Chen Jin)
+      m.addLoft([
+        { y:-0.34, rx:0.27, rz:0.20, oz:-0.02, ao:0.72 },
+        { y: 0.08, rx:0.21, rz:0.15, oz:-0.01, ao:0.9 }
+      ], 10, preset.jacket, 0.78);
+    }
+    if (preset.seedPouch) {
+      // Seed pouch on hip (Zhao He)
+      m.addBox(0.11, 0.14, 0.09, 0.19, 0.02, 0.05, 0x9c7a4c, 0.85);
+    }
+    parts.hips = m.upload();
+  }
+
+  // 2) Sculpted Torso + Open High-Collar Jacket + Backpack + Headphones / Props
+  {
+    const m = new MeshBuilder();
+    // Inner shirt / sweater
+    m.addLoft([
+      { y:0.0,  rx:0.165, rz:0.115, ao:0.8 },
+      { y:0.26, rx:0.195, rz:0.135, ao:0.95 },
+      { y:0.48, rx:0.21,  rz:0.13,  ao:1.0 },
+      { y:0.55, rx:0.13,  rz:0.10,  ao:0.88 }
+    ], 10, preset.shirt, 0.85);
+
+    // Outer Sculpted Utility Jacket (wraps back & sides, open front lapels!)
+    m.addLoft([
+      { y:-0.03, rx:0.215, rz:0.15, oz:-0.01, ao:0.78 },
+      { y: 0.25, rx:0.23,  rz:0.158, oz:-0.005, ao:0.98 },
+      { y: 0.49, rx:0.245, rz:0.15,  oz:-0.005, ao:1.0 }
+    ], 12, preset.jacket, 0.76);
+    // Front inner shirt V-panel & jacket lapels
+    m.addBox(0.13, 0.44, 0.03, 0, 0.26, 0.145, preset.shirt, 0.85, 0, 0.75);
+    m.addBox(0.06, 0.46, 0.04, -0.095, 0.26, 0.152, preset.jacketTrim, 0.72);
+    m.addBox(0.06, 0.46, 0.04,  0.095, 0.26, 0.152, preset.jacketTrim, 0.72);
+    // Chest pockets
+    m.addBox(0.085, 0.095, 0.025,  0.12, 0.34, 0.156, preset.jacketTrim, 0.75);
+    m.addBox(0.085, 0.095, 0.025, -0.12, 0.34, 0.156, preset.jacketTrim, 0.75);
+
+    // High Upturned Collar!
+    m.addLoft([
+      { y:0.48, rx:0.145, rz:0.125, oz:-0.01, ao:0.82 },
+      { y:0.60, rx:0.175, rz:0.145, oz:-0.015, ao:1.0 }
+    ], 10, preset.jacketTrim, 0.74, 0, false, false);
+
+    if (preset.headphones) {
+      // Studio Headphones resting around neck + Deep-Well ID Badge
+      m.addWheelX(0.062, 0.042,  0.135, 0.54, 0.05, 10, 0x262a2e, 0xb8c0be);
+      m.addWheelX(0.062, 0.042, -0.135, 0.54, 0.05, 10, 0x262a2e, 0xb8c0be);
+      m.addBox(0.075, 0.10, 0.018, -0.11, 0.33, 0.172, 0xe6e2da, 0.4);
+      m.addBox(0.055, 0.025, 0.02, -0.11, 0.36, 0.174, 0x5ec7d6, 0.3);
+    }
+    if (preset.backpack) {
+      // Sculpted Survivor Backpack + Top Bedroll + Straps
+      m.addBox(0.30, 0.38, 0.16, 0, 0.27, -0.21, 0x4b4839, 0.86, 0, 0.72, 0.9);
+      m.addBox(0.31, 0.10, 0.17, 0, 0.42, -0.21, 0x5c5846, 0.84);
+      m.addWheelX(0.068, 0.32, 0, 0.50, -0.20, 10, 0x6e543b, 0x473626);
+      m.addBox(0.045, 0.44, 0.03,  0.13, 0.28, 0.15, 0x4a3828, 0.75);
+      m.addBox(0.045, 0.44, 0.03, -0.13, 0.28, 0.15, 0x4a3828, 0.75);
+    }
+    if (preset.cyanVeins) {
+      // Glowing Cyan Echo Resonance Veins on Hollow chest/clavicle!
+      m.addBox(0.035, 0.26, 0.03, 0.03, 0.33, 0.152, 0x5ec7d6, 0.2, 2.2);
+      m.addBox(0.14, 0.028, 0.03, -0.02, 0.42, 0.150, 0x5ec7d6, 0.2, 2.2);
+    }
+    if (preset.shoulderCrystal) {
+      // Rift crystal sprouting from shoulder
+      m.addLoft([{y:0,rx:0.06,rz:0.06},{y:0.28,rx:0.005,rz:0.005}], 6, 0x5ec7d6, 0.18, 2.0, true, false, xfRotZ(-0.55, 0.22, 0.48, 0));
+    }
+    parts.spine = m.upload();
+  }
+
+  // 3) Sculpted Low-Poly Head (Neck + Jawline + Cheekbones + Nose + Ears + Eyes + Multi-Tuft Hair)
+  {
+    const m = new MeshBuilder();
+    // Neck
+    m.addLoft([{ y:-0.02, rx:0.068, rz:0.068, ao:0.75 }, { y:0.07, rx:0.062, rz:0.062, ao:0.88 }], 8, preset.skin, 0.72);
+    // Faceted Cranium & Tapered Jawline
+    m.addLoft([
+      { y:0.05, rx:0.075, rz:0.085, oz:0.015, ao:0.82 }, // chin
+      { y:0.11, rx:0.115, rz:0.125, oz:0.01,  ao:0.95 }, // jaw
+      { y:0.19, rx:0.132, rz:0.142, oz:0.0,   ao:1.0  }, // cheekbones
+      { y:0.27, rx:0.128, rz:0.138, oz:-0.005,ao:1.0  }, // forehead
+      { y:0.33, rx:0.085, rz:0.095, oz:-0.01, ao:0.98 }  // crown
+    ], 10, preset.skin, 0.68);
+    // Sculpted Nose bridge + Ears
+    m.addBox(0.032, 0.065, 0.045, 0, 0.175, 0.145, preset.skin, 0.68, 0, 0.9, 0.6);
+    m.addBox(0.028, 0.058, 0.038,  0.132, 0.18, -0.005, preset.skin, 0.72);
+    m.addBox(0.028, 0.058, 0.038, -0.132, 0.18, -0.005, preset.skin, 0.72);
+    // Eyes & Brows
+    const eyeHex = preset.cyanEyes ? 0x5ec7d6 : 0x1c2024;
+    const eyeEm = preset.cyanEyes ? 2.4 : 0.0;
+    m.addBox(0.036, 0.020, 0.02,  0.052, 0.198, 0.136, eyeHex, 0.2, eyeEm);
+    m.addBox(0.036, 0.020, 0.02, -0.052, 0.198, 0.136, eyeHex, 0.2, eyeEm);
+    m.addBox(0.046, 0.012, 0.02,  0.052, 0.218, 0.138, preset.hair, 0.8);
+    m.addBox(0.046, 0.012, 0.02, -0.052, 0.218, 0.138, preset.hair, 0.8);
+
+    // Layered Faceted Low-Poly Hair Cap + Bangs + Ponytail / Bun
+    if (!preset.bald) {
+      m.addLoft([
+        { y:0.17, rx:0.142, rz:0.145, oz:-0.025, ao:0.85 },
+        { y:0.26, rx:0.148, rz:0.156, oz:-0.01,  ao:0.98 },
+        { y:0.345,rx:0.115, rz:0.125, oz:-0.01,  ao:1.0  },
+        { y:0.37, rx:0.045, rz:0.05,  oz:-0.01,  ao:1.0  }
+      ], 10, preset.hair, 0.82);
+      // Front asymmetric bangs tufts
+      m.addBox(0.08, 0.06, 0.04, -0.04, 0.265, 0.135, preset.hair, 0.82, 0, 0.9, 1.2);
+      m.addBox(0.06, 0.05, 0.035, 0.05, 0.272, 0.132, preset.hair, 0.82);
+      if (preset.ponytail) {
+        m.addLoft([
+          { y:-0.12, rx:0.025, rz:0.025, oz:-0.04 },
+          { y:-0.04, rx:0.058, rz:0.055, oz:-0.02 },
+          { y: 0.04, rx:0.038, rz:0.038, oz:0.0 }
+        ], 7, preset.hair, 0.82, 0, true, true, xfRotX(0.45, 0, 0.23, -0.155));
+      }
+      if (preset.bun) {
+        m.addLoft([{y:-0.04,rx:0.05,rz:0.05},{y:0.0,rx:0.065,rz:0.065},{y:0.04,rx:0.04,rz:0.04}], 8, preset.hair, 0.82, 0, true, true, p=>[p[0],p[1]+0.24,p[2]-0.15]);
+      }
+    }
+    parts.head = m.upload();
+  }
+
+  // 4) Upper Arm (Sculpted Shoulder Sleeve + Rolled Cuff)
+  {
+    const m = new MeshBuilder();
+    m.addLoft([
+      { y:-0.28, rx:0.058, rz:0.058, ao:0.85 },
+      { y:-0.12, rx:0.068, rz:0.068, ao:0.96 },
+      { y: 0.03, rx:0.078, rz:0.078, ao:1.0  }
+    ], 8, preset.jacket, 0.78);
+    // Rolled cuff ring
+    m.addLoft([{ y:-0.295, rx:0.065, rz:0.065 }, { y:-0.25, rx:0.066, rz:0.066 }], 8, preset.jacketTrim, 0.75);
+    parts.upperArm = m.upload();
+  }
+
+  // 5) Left Forearm + Hand + Framed Camping Lantern
+  {
+    const m = new MeshBuilder();
+    m.addLoft([
+      { y:-0.23, rx:0.040, rz:0.042, ao:0.9 },
+      { y: 0.0,  rx:0.052, rz:0.052, ao:0.95 }
+    ], 8, preset.bandaged ? 0xc2bcb0 : preset.skin, 0.72);
+    // Sculpted Hand + Thumb
+    m.addBox(0.065, 0.075, 0.075, 0, -0.26, 0.01, preset.skin, 0.72);
+    parts.foreArmBare = m.upload();
+
+    const ml = new MeshBuilder();
+    ml.data = m.data.slice(); ml.vertCount = m.vertCount;
+    // Detailed Metal-Caged Camping Lantern!
+    const lx = 0, ly = -0.42, lz = 0.07;
+    ml.addLoft([{y:ly-0.08,rx:0.072,rz:0.072},{y:ly-0.05,rx:0.065,rz:0.065}], 8, 0x2b3034, 0.4); // base
+    ml.addLoft([{y:ly-0.05,rx:0.052,rz:0.052},{y:ly+0.06,rx:0.056,rz:0.056}], 8, 0xffc670, 0.15, 2.4); // glowing glass core!
+    ml.addLoft([{y:ly+0.06,rx:0.082,rz:0.082},{y:ly+0.11,rx:0.032,rz:0.032}], 8, 0x2b3034, 0.4); // conical hood
+    for (let i=0;i<4;i++) {
+      const a = i * Math.PI * 0.5 + 0.4;
+      ml.addBox(0.012, 0.12, 0.012, lx+Math.cos(a)*0.062, ly+0.005, lz+Math.sin(a)*0.062, 0x3d4348, 0.4);
+    }
+    parts.foreArmLantern = ml.upload();
+  }
+
+  // 6) Right Forearm + Hand + Sculpted Nailed Baseball Bat
+  {
+    const m = new MeshBuilder();
+    m.addLoft([{ y:-0.23, rx:0.040, rz:0.042, ao:0.9 }, { y:0.0, rx:0.052, rz:0.052, ao:0.95 }], 8, preset.skin, 0.72);
+    m.addBox(0.068, 0.078, 0.078, 0, -0.26, 0.01, preset.skin, 0.72);
+    if (preset.hasBat) {
+      const bx = xfRotX(1.28, 0, -0.26, 0.04);
+      // Pommel + Grip Tape + Tapered Ash-Wood Barrel + Protruding Steel Nails!
+      m.addLoft([{y:-0.08,rx:0.032,rz:0.032},{y:-0.05,rx:0.022,rz:0.022}], 8, 0x5c3e26, 0.65, 0, true, false, bx);
+      m.addLoft([{y:-0.05,rx:0.021,rz:0.021},{y:0.18,rx:0.024,rz:0.024}], 8, 0xc9c2b4, 0.88, 0, false, false, bx);
+      m.addLoft([
+        {y:0.18, rx:0.024, rz:0.024},
+        {y:0.48, rx:0.042, rz:0.042},
+        {y:0.78, rx:0.054, rz:0.054},
+        {y:0.83, rx:0.036, rz:0.036}
+      ], 10, 0x8c6239, 0.62, 0, false, true, bx);
+      // Protruding iron nails near bat head
+      for (let i=0; i<6; i++) {
+        const ang = i * 1.05, ny = 0.56 + (i%3)*0.08;
+        const nxf = p => bx(xfRotY(ang, 0, ny, 0)(p));
+        m.addBox(0.012, 0.012, 0.16, 0, 0, 0, 0xcfd6d8, 0.25, 0, 1, 0.4, nxf);
+      }
+    }
+    parts.foreArmRight = m.upload();
+  }
+
+  // 7) Sculpted Cargo Thigh + Knee Pad
+  {
+    const m = new MeshBuilder();
+    m.addLoft([
+      { y:-0.42, rx:0.070, rz:0.072, ao:0.86 },
+      { y:-0.18, rx:0.086, rz:0.088, ao:0.96 },
+      { y: 0.02, rx:0.092, rz:0.095, ao:0.92 }
+    ], 9, preset.pants, 0.84);
+    // Thigh cargo pocket + sculpted dark knee pad
+    m.addBox(0.035, 0.13, 0.085, 0.082, -0.20, 0.0, preset.pants, 0.86);
+    m.addBox(0.085, 0.10, 0.035, 0, -0.38, 0.068, 0x2b302c, 0.55);
+    parts.thigh = m.upload();
+  }
+
+  // 8) Lower Leg + Sculpted Laced Combat Boot with Toe Cap & Lug Sole
+  {
+    const m = new MeshBuilder();
+    // Bloused pant cuff
+    m.addLoft([
+      { y:-0.22, rx:0.064, rz:0.066, ao:0.82 },
+      { y: 0.0,  rx:0.068, rz:0.070, ao:0.94 }
+    ], 8, preset.pants, 0.84);
+    // Leather Boot Shaft -> Ankle -> Toe Box -> Rubber Lug Sole
+    m.addLoft([
+      { y:-0.37, rx:0.066, rz:0.072, ao:0.75 },
+      { y:-0.21, rx:0.062, rz:0.065, ao:0.92 }
+    ], 8, preset.boots, 0.62);
+    // Foot & rounded toe cap extending forward (+Z)
+    m.addBox(0.125, 0.075, 0.23, 0, -0.37, 0.045, preset.boots, 0.6, 0, 0.72, 0.88);
+    m.addBox(0.132, 0.035, 0.245, 0, -0.415, 0.045, 0x1a1c1e, 0.9, 0, 0.6); // Dark rubber tread
+    parts.shin = m.upload();
+  }
+
+  return parts;
+}
+
+const HERO_PRESETS = [
+  { name:'林夏 · 灯塔主播', jacket:0x2e4150, jacketTrim:0x22313d, shirt:0x3d4245, pants:0x4e5942, boots:0x543d2b, skin:0xdcb69c, hair:0x1e2227, headphones:true, backpack:true, ponytail:true, hasBat:true },
+  { name:'陈烬 · 守望/牧尸人', jacket:0x2c3035, jacketTrim:0x1e2226, shirt:0x25282c, pants:0x32363a, boots:0x222426, skin:0xd5b49e, hair:0x181a1d, coatTails:true, cyanEyes:true, cyanVeins:true, hasBat:true },
+  { name:'赵禾 · 归田会首领', jacket:0x8c6f46, jacketTrim:0x6b5333, shirt:0x545c43, pants:0x4b523d, boots:0x4d3929, skin:0xd1a586, hair:0x231d18, bun:true, seedPouch:true, backpack:true, hasBat:true }
+];
+const heroRigs = HERO_PRESETS.map(buildCharacterParts);
+let heroIdx = 0;
+
+const HOLLOW_RIGS = [
+  buildCharacterParts({ jacket:0x4a504e, jacketTrim:0x383d3b, shirt:0x5c5850, pants:0x353837, boots:0x252727, skin:0x839996, hair:0x2d3234, cyanEyes:true, cyanVeins:true, bandaged:true }),
+  buildCharacterParts({ jacket:0x594a42, jacketTrim:0x40352f, shirt:0x454846, pants:0x2f3234, boots:0x222324, skin:0x7c918e, hair:0x3a3e40, cyanEyes:true, cyanVeins:true, shoulderCrystal:true })
+];
+
+// ============================================================================
+// 5. HIGH-DETAIL 3D STREET BLOCK ARCHITECTURE, VEHICLES & ORGANIC PROPS
+// ============================================================================
+const BLOCK = { minX:-24, maxX:24, minZ:-20, maxZ:20 };
+const colliders = [];
+function addCollider(x, z, w, d) { colliders.push({ x, z, hw:w*0.5, hd:d*0.5 }); }
+
+const worldMesh = (() => {
+  const m = new MeshBuilder();
+
+  // --- A. Ground, Asphalt Crossroad, Curbstones, Sidewalk Slabs, Crosswalks & Manholes ---
+  m.addBox(54, 0.2, 46, 0, -0.1, 0, 0x222526, 0.94, 0, 1.0); // Asphalt base
+
+  // 4 Raised Corner Sidewalks with individual beveled curbstones & concrete tile grid!
+  const quadrants = [
+    [-24, -5.0, -20, -4.6], [5.0, 24, -20, -4.6],
+    [-24, -5.0,  4.6, 20],  [5.0, 24,  4.6, 20]
+  ];
+  for (const [x0, x1, z0, z1] of quadrants) {
+    const cw = x1 - x0, cd = z1 - z0, cx = (x0+x1)*0.5, cz = (z0+z1)*0.5;
+    m.addBox(cw, 0.16, cd, cx, 0.08, cz, 0x3b3d39, 0.9, 0, 0.72);
+    // Sidewalk concrete slab joints
+    for (let sx = x0+1.5; sx < x1-0.5; sx += 2.2) {
+      for (let sz = z0+1.5; sz < z1-0.5; sz += 2.2) {
+        const shade = ((Math.floor(sx+sz)&1) ? 0x42443f : 0x393b37);
+        m.addBox(2.02, 0.02, 2.02, sx, 0.165, sz, shade, 0.88);
+      }
+    }
+    // Beveled concrete curbstones along road edges
+    const edgeZ = z0 < 0 ? z1 : z0;
+    for (let sx = x0+0.6; sx < x1; sx += 1.25) m.addBox(1.18, 0.19, 0.24, sx, 0.095, edgeZ, 0x575650, 0.85, 0, 0.65, 0.88);
+    const edgeX = x0 < 0 ? x1 : x0;
+    for (let sz = z0+0.6; sz < z1; sz += 1.25) m.addBox(0.24, 0.19, 1.18, edgeX, 0.095, sz, 0x575650, 0.85, 0, 0.65, 0.88);
+  }
+
+  // Zebra Crosswalk Stripes & Dashed Road Lines & Iron Manhole Covers
+  for (let i=-3; i<=3; i++) {
+    m.addBox(0.45, 0.015, 2.2, i*1.05, 0.008, -5.9, 0x9c9688, 0.85);
+    m.addBox(0.45, 0.015, 2.2, i*1.05, 0.008,  5.9, 0x9c9688, 0.85);
+    m.addBox(2.2, 0.015, 0.45, -6.2, 0.008, i*1.05, 0x9c9688, 0.85);
+    m.addBox(2.2, 0.015, 0.45,  6.2, 0.008, i*1.05, 0x9c9688, 0.85);
+  }
+  for (let x=-22; x<=22; x+=3.8) if (Math.abs(x)>7.8) m.addBox(1.8, 0.015, 0.18, x, 0.008, 0, 0xa88948, 0.85);
+  for (let z=-18; z<=18; z+=3.8) if (Math.abs(z)>7.5) m.addBox(0.18, 0.015, 1.8, 0, 0.008, z, 0xa88948, 0.85);
+  m.addLoft([{y:0.0,rx:0.55,rz:0.55},{y:0.03,rx:0.52,rz:0.52}], 12, 0x2f3336, 0.5, 0, false, true, p=>[p[0]+2.2,p[1],p[2]-1.8]);
+
+  // --- B. THIRD PEOPLE'S HOSPITAL · EMERGENCY WING (North-West: x=-12.5, z=-11) ---
+  {
+    const bx=-12.5, bz=-11.2, bw=11.6, bd=7.6, bh=6.4;
+    addCollider(bx, bz, bw+0.4, bd+0.4);
+    // Plinth + Main concrete facade + Floor ledges + Roof parapet
+    m.addBox(bw+0.4, 0.55, bd+0.4, bx, 0.42, bz, 0x4c4944, 0.88, 0, 0.65);
+    m.addBox(bw, bh, bd, bx, 0.5 + bh*0.5, bz, 0x6e685f, 0.84, 0, 0.72);
+    m.addBox(bw+0.3, 0.22, bd+0.3, bx, 2.7, bz, 0x57524b, 0.82);
+    m.addBox(bw+0.3, 0.22, bd+0.3, bx, 4.8, bz, 0x57524b, 0.82);
+    m.addBox(bw+0.38, 0.32, bd+0.38, bx, 0.5+bh-0.35, bz, 0xb4553c, 0.72); // Rust-red hospital band
+    // Roof recessed floor & parapet walls
+    m.addBox(bw+0.35, 0.45, 0.32, bx, 0.5+bh+0.2, bz+bd*0.5, 0x57524b, 0.85);
+    m.addBox(bw+0.35, 0.45, 0.32, bx, 0.5+bh+0.2, bz-bd*0.5, 0x57524b, 0.85);
+    m.addBox(0.32, 0.45, bd+0.35, bx+bw*0.5, 0.5+bh+0.2, bz, 0x57524b, 0.85);
+    m.addBox(0.32, 0.45, bd+0.35, bx-bw*0.5, 0.5+bh+0.2, bz, 0x57524b, 0.85);
+
+    // Vertical structural pilasters on front (+Z) & east (+X) facades
+    for (let i=-2; i<=2; i++) m.addBox(0.38, bh, 0.28, bx + i*2.6, 0.5+bh*0.5, bz+bd*0.5+0.08, 0x5e5951, 0.84);
+
+    // 16 Recessed Framed Windows (with sills, mullions, dark glass, some lit/boarded!)
+    for (let floor=0; floor<2; floor++) {
+      const wy = 3.75 + floor*2.05;
+      for (let c=-2; c<=1; c++) {
+        const wx = bx + c*2.6 + 1.3;
+        const isLit = (floor===0 && c===0);
+        m.addBox(1.55, 1.25, 0.16, wx, wy, bz+bd*0.5+0.02, 0x2c3033, 0.7); // Outer frame
+        m.addBox(1.32, 1.04, 0.18, wx, wy, bz+bd*0.5+0.03, isLit ? 0xdfa45b : 0x182229, 0.2, isLit ? 1.5 : 0); // Glass
+        m.addBox(0.08, 1.06, 0.21, wx, wy, bz+bd*0.5+0.04, 0x45484a, 0.7); // Mullion
+        m.addBox(1.72, 0.14, 0.32, wx, wy-0.64, bz+bd*0.5+0.1, 0x524e47, 0.85); // Sill
+      }
+    }
+    // Ground floor emergency entrance double doors + cantilevered canopy + support pillars + boarded windows
+    const ex = bx + 1.3, ez = bz + bd*0.5;
+    m.addBox(2.4, 2.05, 0.2, ex, 1.55, ez+0.04, 0x1e262b, 0.25);
+    m.addBox(4.2, 0.26, 2.4, ex, 2.65, ez+1.15, 0x4a4640, 0.8);
+    m.addBox(4.3, 0.10, 2.46, ex, 2.78, ez+1.15, 0xb4553c, 0.7);
+    m.addBox(0.24, 2.5, 0.24, ex-1.85, 1.4, ez+2.15, 0x59554e, 0.8);
+    m.addBox(0.24, 2.5, 0.24, ex+1.85, 1.4, ez+2.15, 0x59554e, 0.8);
+    // Boarded ground floor windows
+    for (const wx of [bx-3.9, bx-1.3]) {
+      m.addBox(1.5, 1.2, 0.16, wx, 1.65, ez+0.02, 0x161c20, 0.3);
+      m.addBox(1.65, 0.18, 0.08, wx, 1.75, ez+0.12, 0x78593a, 0.88, 0, 0.9, 1, xfRotZ(0.12));
+      m.addBox(1.65, 0.18, 0.08, wx, 1.48, ez+0.12, 0x6e5033, 0.88);
+    }
+
+    // Rooftop Water Tower + Twin HVAC Fan Boxes + Standing Glowing 3D Red Cross Sign!
+    const ry = 0.5 + bh;
+    m.addLoft([{y:ry+0.6,rx:1.05,rz:1.05,ao:0.75},{y:ry+2.2,rx:1.05,rz:1.05},{y:ry+2.55,rx:0.1,rz:0.1}], 10, 0x5a6164, 0.55, 0, true, true, p=>[p[0]+bx-3.4,p[1],p[2]+bz-1.2]);
+    for (const lx of [-0.7,0.7]) for (const lz of [-0.7,0.7]) m.addBox(0.14, 0.7, 0.14, bx-3.4+lx, ry+0.35, bz-1.2+lz, 0x34383a, 0.6);
+    m.addBox(1.8, 1.05, 1.4, bx+2.8, ry+0.52, bz-1.4, 0x697072, 0.6);
+    m.addLoft([{y:ry+1.05,rx:0.52,rz:0.52},{y:ry+1.14,rx:0.50,rz:0.50}], 10, 0x222628, 0.5, 0, false, true, p=>[p[0]+bx+2.8,p[1],p[2]+bz-1.4]);
+    // Standing 3D Red Cross Sign facing street!
+    m.addBox(2.2, 2.2, 0.28, ex, ry+1.25, ez-0.2, 0x303336, 0.6);
+    m.addBox(1.55, 0.48, 0.36, ex, ry+1.25, ez-0.18, 0xd94e34, 0.2, 2.2);
+    m.addBox(0.48, 1.55, 0.36, ex, ry+1.25, ez-0.18, 0xd94e34, 0.2, 2.2);
+  }
+
+  // --- C. ABANDONED CONVENIENCE STORE (North-East: x=11.5, z=-10.2) ---
+  {
+    const bx=11.5, bz=-10.2, bw=8.8, bd=6.6, bh=4.0;
+    addCollider(bx, bz, bw+0.4, bd+0.4);
+    m.addBox(bw, bh, bd, bx, 0.16+bh*0.5, bz, 0x565b52, 0.86, 0, 0.7);
+    m.addBox(bw+0.3, 0.36, bd+0.3, bx, 0.16+bh+0.12, bz, 0x3d423b, 0.82);
+    // Storefront glass + interior shelves + striped sloped awning!
+    const sz = bz + bd*0.5;
+    m.addBox(6.4, 2.1, 0.18, bx-0.4, 1.4, sz+0.02, 0x1a262b, 0.18);
+    m.addBox(5.2, 1.4, 0.35, bx-0.4, 1.05, sz-0.6, 0x3e3a33, 0.85); // Interior shelf silhouette
+    // Sloped Striped Awning (8 alternating rust & wheat panels)
+    for (let i=0; i<8; i++) {
+      const col = (i%2===0) ? 0xb4553c : 0xc9b48b;
+      const axf = xfRotX(0.32, bx - 3.15 + i*0.82, 2.68, sz+0.68);
+      m.addBox(0.80, 0.08, 1.45, 0, 0, 0, col, 0.85, 0, 0.85, 1, axf);
+    }
+    // Rooftop Signboard + Side Dumpster + Soda Vending Machine
+    m.addBox(5.4, 1.05, 0.22, bx-0.3, 0.16+bh+0.82, sz-0.3, 0xdfa45b, 0.5, 0.45);
+    m.addBox(5.7, 1.22, 0.16, bx-0.3, 0.16+bh+0.82, sz-0.34, 0x2c3134, 0.6);
+    m.addBox(1.15, 1.95, 0.85, bx+3.4, 1.14, sz+0.55, 0x2d4c54, 0.45); // Vending machine
+    m.addBox(0.85, 1.05, 0.06, bx+3.4, 1.32, sz+0.98, 0x5ec7d6, 0.2, 0.9);
+    m.addBox(1.8, 1.15, 1.3, bx-bw*0.5-1.1, 0.74, bz+0.8, 0x3b4f3f, 0.78); // Alley dumpster
+    addCollider(bx-bw*0.5-1.1, bz+0.8, 1.9, 1.4);
+  }
+
+  // --- D. RUINED APARTMENT WITH BALCONIES & RUBBLE (South-West: x=-13.2, z=11.5) ---
+  {
+    const bx=-13.2, bz=11.5, bw=9.6, bd=7.2, bh=7.4;
+    addCollider(bx, bz, bw+0.5, bd+0.5);
+    m.addBox(bw, bh, bd, bx, 0.16+bh*0.5, bz, 0x59524a, 0.88, 0, 0.68);
+    // Stepped collapsed upper corner + exposed floor slabs + balconies
+    for (let f=1; f<=3; f++) {
+      const fy = f * 2.15;
+      for (const ox of [-2.4, 1.8]) {
+        const nz = bz - bd*0.5;
+        m.addBox(2.2, 0.18, 1.1, bx+ox, fy, nz-0.55, 0x47423c, 0.86); // Balcony slab
+        m.addBox(2.2, 0.75, 0.10, bx+ox, fy+0.45, nz-1.05, 0x2d3032, 0.6); // Iron railing
+        m.addBox(1.3, 1.35, 0.16, bx+ox, fy+0.85, nz-0.02, 0x181d20, 0.28); // Balcony door
+      }
+    }
+    // Fallen concrete rubble mound at North-East corner
+    for (let i=0; i<9; i++) {
+      const rx = bx + bw*0.5 - 0.4 + (i%3)*0.65, rz = bz - bd*0.5 - 0.3 - Math.floor(i/3)*0.55;
+      m.addLoft([{y:0.15,rx:0.55,rz:0.48,ao:0.65},{y:0.65+(i%2)*0.3,rx:0.22,rz:0.2}], 6, i%2?0x5c554d:0x4a453e, 0.92, 0, false, true, p=>[p[0]+rx,p[1],p[2]+rz]);
+    }
+  }
+
+  // --- E. ORDER WATCH CHECKPOINT & SANDBAG BUNKER (South-East: x=12.2, z=10.5) ---
+  {
+    const bx=12.2, bz=10.5;
+    addCollider(bx, bz, 5.6, 5.0);
+    m.addBox(4.8, 3.1, 4.2, bx, 1.7, bz, 0x4b5349, 0.84, 0, 0.72);
+    m.addBox(4.92, 0.75, 4.32, bx, 2.35, bz, 0x1b2426, 0.22); // Wrap-around observation slit
+    const rxf = xfRotX(-0.08, bx, 3.35, bz);
+    m.addBox(5.6, 0.22, 5.0, 0, 0, 0, 0x373d36, 0.72, 0, 0.85, 1, rxf);
+    // Stacked plump sculpted sandbags in 3 courses!
+    for (let row=0; row<3; row++) {
+      for (let i=0; i<6; i++) {
+        m.addBox(0.76, 0.28, 0.44, bx-2.0 + i*0.78 + (row%2)*0.2, 0.30 + row*0.27, bz-2.8, 0x9e8c6c, 0.92, 0, 0.7, 0.85);
+      }
+    }
+    // Radio Antenna Mast & Steel Oil Drums
+    m.addLoft([{y:3.4,rx:0.07,rz:0.07},{y:7.6,rx:0.02,rz:0.02}], 6, 0x7c8284, 0.45, 0, false, true, p=>[p[0]+bx+1.6,p[1],p[2]+bz+1.2]);
+    m.addLoft([{y:0.16,rx:0.34,rz:0.34,ao:0.7},{y:1.08,rx:0.34,rz:0.34}], 12, 0x8c4635, 0.55, 0, false, true, p=>[p[0]+bx-3.1,p[1],p[2]+bz-1.5]);
+    m.addLoft([{y:0.16,rx:0.34,rz:0.34,ao:0.7},{y:1.08,rx:0.34,rz:0.34}], 12, 0x4b5945, 0.55, 0, false, true, p=>[p[0]+bx-3.1,p[1],p[2]+bz-0.7]);
+  }
+
+  // --- F. SCULPTED VEHICLES (Ambulance & Military Off-Road Jeep) ---
+  // 1) Abandoned Ambulance (x=-3.5, z=-2.5)
+  {
+    const vx=-3.5, vz=-2.5, vyaw=0.14;
+    addCollider(vx, vz, 4.5, 2.2);
+    const vxf = xfRotY(vyaw, vx, 0, vz);
+    // Undercarriage + Rear Medical Module + Sloped Front Cab & Hood + Windshield
+    m.addBox(4.3, 0.24, 1.92, 0, 0.42, 0, 0x26292b, 0.8, 0, 0.5, 1, vxf);
+    m.addBox(2.75, 1.52, 1.98, -0.72, 1.28, 0, 0xd8d3c8, 0.42, 0, 0.8, 0.96, vxf); // Rear box
+    m.addBox(2.78, 0.26, 2.01, -0.72, 1.12, 0, 0xb4553c, 0.45, 0, 0.9, 1, vxf); // Red stripe
+    // Side Red Crosses on ambulance
+    m.addBox(0.46, 0.15, 2.03, -0.72, 1.58, 0, 0xb4553c, 0.4, 0, 1, 1, vxf);
+    m.addBox(0.15, 0.46, 2.03, -0.72, 1.58, 0, 0xb4553c, 0.4, 0, 1, 1, vxf);
+    // Front Cab + Sloped Windshield + Hood + Bumper + Headlights + Siren Lightbar
+    m.addBox(1.15, 1.18, 1.84, 1.12, 1.10, 0, 0xd8d3c8, 0.42, 0, 0.85, 0.86, vxf);
+    m.addBox(0.82, 0.62, 1.82, 1.82, 0.82, 0, 0xd0cbc0, 0.42, 0, 0.85, 0.92, vxf); // Hood
+    m.addBox(0.14, 0.52, 1.64, 1.52, 1.32, 0, 0x1a262e, 0.15, 0, 1, 1, p => vxf(xfRotZ(-0.38, 0,0,0)(p))); // Sloped windshield
+    m.addBox(0.22, 0.24, 1.98, 2.22, 0.52, 0, 0x2f3336, 0.5, 0, 0.7, 1, vxf); // Front bumper
+    m.addBox(0.08, 0.16, 0.28, 2.24, 0.80,  0.65, 0xffe0a3, 0.2, 1.2, 1, 1, vxf);
+    m.addBox(0.08, 0.16, 0.28, 2.24, 0.80, -0.65, 0xffe0a3, 0.2, 1.2, 1, 1, vxf);
+    m.addBox(0.32, 0.16, 0.95, 0.95, 2.12, 0, 0xd94e34, 0.2, 1.6, 1, 1, vxf); // Roof lightbar
+    // 4 Round 14-sided Tires with Alloy Rims (wheels run along local Z -> rotate 90deg!)
+    const wxf = (wx, wz) => p => vxf(xfRotY(Math.PI*0.5, wx, 0.38, wz)(p));
+    for (const wx of [-1.28, 1.38]) for (const wz of [-0.96, 0.96]) {
+      m.addWheelX(0.38, 0.28, 0, 0, 0, 14, 0x1b1d1f, 0x9aa09e, wxf(wx, wz));
+    }
+  }
+
+  // 2) Abandoned Military Jeep (x=5.8, z=4.5)
+  {
+    const vx=5.8, vz=4.5, vyaw=-0.42;
+    addCollider(vx, vz, 3.8, 2.1);
+    const vxf = xfRotY(vyaw, vx, 0, vz);
+    m.addBox(3.5, 0.58, 1.76, 0, 0.66, 0, 0x525c46, 0.65, 0, 0.72, 0.96, vxf);
+    m.addBox(1.85, 0.74, 1.68, -0.55, 1.30, 0, 0x6e6752, 0.88, 0, 0.9, 0.9, vxf); // Canvas canopy
+    m.addBox(0.10, 0.54, 1.56, 0.58, 1.22, 0, 0x1c2830, 0.18, 0, 1, 1, vxf); // Windshield
+    m.addBox(0.20, 0.26, 1.86, 1.82, 0.54, 0, 0x2a2e2c, 0.55, 0, 0.7, 1, vxf); // Bullbar
+    const wxf = (wx, wz) => p => vxf(xfRotY(Math.PI*0.5, wx, 0.40, wz)(p));
+    for (const wx of [-1.12, 1.15]) for (const wz of [-0.90, 0.90]) {
+      m.addWheelX(0.40, 0.30, 0, 0, 0, 14, 0x1a1c1e, 0x5f635b, wxf(wx, wz));
+    }
+    // Rear spare tire
+    m.addWheelX(0.36, 0.24, -1.86, 0.92, 0, 12, 0x1a1c1e, 0x5f635b, vxf);
+  }
+
+  // --- G. CONCRETE JERSEY BARRIERS, STREETLAMPS & GNARLED DEAD TREES ---
+  const barriers = [
+    { x:-1.2, z:5.4, yaw:0.08 }, { x:1.8, z:5.7, yaw:-0.06 },
+    { x:-5.6, z:2.8, yaw:1.52 }, { x:8.4, z:-2.4, yaw:0.1 }
+  ];
+  for (const br of barriers) {
+    addCollider(br.x, br.z, 2.5, 0.8);
+    const bxf = xfRotY(br.yaw, br.x, 0, br.z);
+    // Authentic tapered Jersey barrier profile
+    m.addBox(2.4, 0.24, 0.68, 0, 0.12, 0, 0x6b6860, 0.9, 0, 0.65, 0.85, bxf);
+    m.addBox(2.38, 0.62, 0.42, 0, 0.55, 0, 0x7c786e, 0.88, 0, 0.85, 0.52, bxf);
+    m.addBox(0.45, 0.58, 0.44, -0.7, 0.55, 0, 0xdfa45b, 0.85, 0, 0.85, 0.52, bxf); // Hazard stripe
+  }
+
+  const lamps = [
+    { x:-5.4, z:-5.0, yaw:0.78, lit:true }, { x:5.4, z:-5.0, yaw:2.35, lit:false },
+    { x:-5.4, z: 5.0, yaw:-0.78, lit:false }, { x:5.4, z: 5.0, yaw:-2.35, lit:true }
+  ];
+  for (const l of lamps) {
+    const lxf = xfRotY(l.yaw, l.x, 0, l.z);
+    m.addLoft([{y:0.16,rx:0.16,rz:0.16,ao:0.7},{y:0.55,rx:0.11,rz:0.11},{y:4.5,rx:0.06,rz:0.06}], 8, 0x3b4044, 0.5, 0, false, true, lxf);
+    m.addBox(1.25, 0.09, 0.10, 0.58, 4.46, 0, 0x3b4044, 0.5, 0, 1, 1, lxf);
+    m.addBox(0.42, 0.12, 0.24, 1.15, 4.44, 0, 0x4b5156, 0.45, 0, 1, 0.8, lxf);
+    if (l.lit) m.addBox(0.32, 0.06, 0.18, 1.15, 4.36, 0, 0xffcf87, 0.15, 2.5, 1, 1, lxf);
+  }
+
+  // Organic Gnarled Multi-Branch 3D Dead Trees (Lofted twisted trunks & forked branches!)
+  function addDeadTree(tx, tz, s, seed) {
+    addCollider(tx, tz, 0.9, 0.9);
+    m.addLoft([
+      { y:0.14, rx:0.28*s, rz:0.26*s, ao:0.62 },
+      { y:0.9*s, rx:0.18*s, rz:0.17*s, ox:0.08*s, oz:-0.05*s, ao:0.88 },
+      { y:1.9*s, rx:0.13*s, rz:0.12*s, ox:-0.04*s, oz:0.06*s, ao:0.96 },
+      { y:2.7*s, rx:0.07*s, rz:0.07*s, ox:0.05*s, ao:1.0 }
+    ], 7, 0x463b31, 0.92);
+    // 4 Tapered Forked Branches
+    const branches = [
+      [1.8*s, 0.62, 0.4, 1.5*s], [2.1*s, -0.58, 2.1, 1.4*s],
+      [2.4*s, 0.52, 3.8, 1.2*s], [2.5*s, -0.48, 5.1, 1.1*s]
+    ];
+    for (const [by, tilt, yaw, len] of branches) {
+      const bxf = p => {
+        const q = xfRotZ(tilt)(p);
+        return xfRotY(yaw + seed, tx, by, tz)(q);
+      };
+      m.addLoft([{y:0,rx:0.075*s,rz:0.075*s},{y:len*0.6,rx:0.04*s,rz:0.04*s,ox:0.08},{y:len,rx:0.012*s,rz:0.012*s,ox:0.14}], 6, 0x4c4036, 0.92, 0, false, true, bxf);
+    }
+  }
+  // Place dead trees by offsetting into world space via temporary wrapper
+  for (const [tx, tz, s, sd] of [[-20,-6,1.1,0.4],[-20,6,0.95,1.7],[20,-5.5,1.15,2.5],[19.5,6.5,1.0,0.9],[-6,-17.5,1.05,3.1],[6.5,17.5,1.1,4.2]]) {
+    const startIdx = m.data.length;
+    addDeadTree(0, 0, s, sd);
+    for (let i = startIdx; i < m.data.length; i += 12) {
+      m.data[i] += tx; m.data[i+2] += tz;
+    }
+    colliders[colliders.length-1].x = tx; colliders[colliders.length-1].z = tz;
+  }
+
+  // --- H. STONE-RING CAMPFIRE BASE & MULTI-FACETED CYAN GLINTSTONE RIFT ---
+  // Campfire stone ring + crossed logs at (-1.2, 1.8)
+  {
+    const fx=-1.2, fz=1.8;
+    for (let i=0; i<10; i++) {
+      const a = (i/10)*Math.PI*2;
+      m.addLoft([{y:0.0,rx:0.16,rz:0.14,ao:0.6},{y:0.18,rx:0.10,rz:0.09}], 6, 0x5c5a55, 0.9, 0, false, true, p=>[p[0]+fx+Math.cos(a)*0.58, p[1], p[2]+fz+Math.sin(a)*0.58]);
+    }
+    for (let i=0; i<3; i++) {
+      const lxf = p => xfRotY(i*1.05, fx, 0.14, fz)(xfRotZ(1.32)(p));
+      m.addLoft([{y:-0.45,rx:0.07,rz:0.07},{y:0.45,rx:0.055,rz:0.055}], 7, 0x422f21, 0.92, 0, true, true, lxf);
+    }
+  }
+  // Cyan Glintstone Crystal Cluster at (15.5, 1.5)
+  {
+    const rx=15.5, rz=1.5;
+    addCollider(rx, rz, 2.2, 2.2);
+    m.addLoft([{y:0.0,rx:1.5,rz:1.4,ao:0.65},{y:0.35,rx:1.05,rz:0.95}], 9, 0x262d30, 0.9, 0, false, true, p=>[p[0]+rx,p[1],p[2]+rz]);
+    const spires = [
+      [0,0,0,0, 0.34, 2.45], [0.55,0.2,0.28,-0.22, 0.24, 1.75], [-0.52,0.3,-0.32,0.18, 0.26, 1.85],
+      [0.25,-0.55,0.15,0.34, 0.22, 1.55], [-0.4,-0.45,-0.25,-0.28, 0.20, 1.35], [0.78,-0.25,0.42,0.1, 0.17, 1.15]
+    ];
+    for (const [ox, oz, tx, tz, rad, h] of spires) {
+      const cxf = p => {
+        const q = xfRotZ(-tx)(xfRotX(tz)(p));
+        return [q[0]+rx+ox, q[1]+0.15, q[2]+rz+oz];
+      };
+      // Hexagonal crystal shaft + sharp pyramid tip!
+      m.addLoft([
+        { y:0, rx:rad*1.05, rz:rad*1.05, ao:0.8 },
+        { y:h*0.72, rx:rad*0.88, rz:rad*0.88, ao:1.0 },
+        { y:h, rx:0.008, rz:0.008, ao:1.0 }
+      ], 6, 0x5ec7d6, 0.14, 1.85, false, false, cxf);
+    }
+  }
+
+  return m.upload();
+})();
+
+// Dynamic Prop Meshes (Detailed Crates & Flickering 3D Campfire Flame)
+const crateClosedMesh = (() => {
+  const m = new MeshBuilder();
+  m.addBox(0.92, 0.56, 0.68, 0, 0.28, 0, 0x7d5c38, 0.84, 0, 0.7);
+  m.addBox(0.98, 0.12, 0.74, 0, 0.58, 0, 0x5c4328, 0.8); // Lid
+  m.addBox(0.10, 0.60, 0.75, -0.32, 0.30, 0, 0x383d40, 0.45); // Iron straps
+  m.addBox(0.10, 0.60, 0.75,  0.32, 0.30, 0, 0x383d40, 0.45);
+  m.addBox(0.16, 0.12, 0.06, 0, 0.54, 0.36, 0xdfa45b, 0.3, 1.4); // Glowing latch
+  return m.upload();
+})();
+const crateOpenMesh = (() => {
+  const m = new MeshBuilder();
+  m.addBox(0.92, 0.52, 0.68, 0, 0.26, 0, 0x423a32, 0.9, 0, 0.65);
+  return m.upload();
+})();
+const flameMesh = (() => {
+  const m = new MeshBuilder();
+  m.addLoft([{y:0,rx:0.28,rz:0.28},{y:0.45,rx:0.16,rz:0.16,ox:0.03},{y:0.85,rx:0.01,rz:0.01}], 6, 0xffa84b, 0.2, 2.8, false, false);
+  m.addLoft([{y:0.05,rx:0.16,rz:0.16},{y:0.55,rx:0.01,rz:0.01}], 5, 0xfff0a8, 0.1, 3.2, false, false);
+  return m.upload();
+})();
+
+function collideWorld(nx, nz, r) {
+  if (nx < BLOCK.minX+r || nx > BLOCK.maxX-r || nz < BLOCK.minZ+r || nz > BLOCK.maxZ-r) return true;
+  for (const c of colliders) {
+    if (nx+r > c.x - c.hw && nx-r < c.x + c.hw && nz+r > c.z - c.hd && nz-r < c.z + c.hd) return true;
+  }
+  return false;
+}
+
+// ============================================================================
+// 6. GAMEPLAY, SKELETAL ANIMATION HIERARCHY & CAMERA
+// ============================================================================
+const player = {
+  x:-1.8, z:0.0, rotY:0, anim:'idle', stance:'walk',
+  hp:100, hunger:74, thirst:68, echo:12,
+  lamp:true, swingT:0, swingCd:0, invuln:0, kills:0, searchedCount:0, hasNightPupil:false
+};
+
+const hollows = [
+  {x:7.2,z:-1.8},{x:11.2,z:3.2},{x:3.8,z:-10.8},
+  {x:-8.8,z:3.2},{x:-4.2,z:12.2},{x:13.8,z:-2.8},{x:1.4,z:11.0}
+].map((p,i) => ({ x:p.x, z:p.z, rotY:i, anim:'idle', swingT:0, hp:50, speed:i%2?3.0:2.35, atkCd:0, phase:i*1.9, variant:i%2 }));
+
+let camYaw = Math.PI * 0.25, targetYaw = camYaw;
+let camDist = 14.5, targetDist = 14.5; // Press V or scroll down to 4.2m close-up model inspection!
+let camPitch = 0.62, targetPitch = 0.62;
+
+let searching = null;
+const rings = [], keys = {};
+let paused = false, gameMinutes = 17*60 + 25, radio18 = false, stepTimer = 0;
+
+function addFeed(msg, cls='') {
+  const f=document.getElementById('feed'), d=document.createElement('div');
+  d.className='feed-msg '+cls; d.textContent=msg; f.prepend(d);
+  while(f.children.length>4) f.lastChild.remove();
+}
+function gainEcho(v) {
+  player.echo = Math.min(100, player.echo + v);
+  if (player.echo >= 30 && !player.hasNightPupil) {
+    player.hasNightPupil = true;
+    document.getElementById('mut-tag').classList.add('show');
+    addFeed('🧬 突变觉醒【夜瞳】：黑夜迷雾散开，夜视照明大幅增强！', 'cyan');
+  }
+}
+
+// Backpack & Search UI functions
+function getBagWeight() { return backpack.reduce((s,e)=>s+(ITEM_DB[e.id].weight*e.qty), 0); }
 function addItemToBag(id, qty=1) {
   const def = ITEM_DB[id];
-  if (getBagWeight() + def.weight * qty > MAX_WEIGHT + 0.001) {
-    addFeed('你的背包已经塞不下了。生存，就是不断地选择放弃什么。', 'rust');
-    return false;
+  if (getBagWeight() + def.weight*qty > MAX_WEIGHT + 0.001) {
+    addFeed('你的背包已经塞不下了。生存，就是不断地选择放弃什么。', 'rust'); return false;
   }
-  const ex = backpack.find(e => e.id === id);
-  if (ex) ex.qty += qty;
-  else backpack.push({ id, qty });
-  renderHotbar();
-  return true;
+  const ex = backpack.find(e=>e.id===id);
+  if (ex) ex.qty += qty; else backpack.push({ id, qty });
+  renderHotbar(); return true;
 }
 function useItemById(id) {
-  const entry = backpack.find(e => e.id === id);
+  const entry = backpack.find(e=>e.id===id);
   if (!entry || entry.qty <= 0) return;
   const def = ITEM_DB[id];
   if (id === 'handcrank_radio') { closeModal('bag-modal'); openRadio(); return; }
   if (id === 'log_011') { addFeed(`📜 ${def.desc}`, 'amber'); return; }
-  if (id === 'expired_spam') { player.hunger = Math.min(100, player.hunger + 35); addFeed('吃下过期午餐肉罐头（饱食 +35）。', 'amber'); }
-  else if (id === 'water_bottle') { player.thirst = Math.min(100, player.thirst + 40); addFeed('喝下净水（水分 +40）。', 'amber'); }
-  else if (id === 'med_bandage') { player.hp = Math.min(100, player.hp + 30); addFeed('包扎伤口（生命 +30）。', 'amber'); }
-  else if (id === 'glintstone_shard') { player.hp = Math.min(100, player.hp + 15); gainEcho(18); addFeed('吸收辉石微光（生命 +15，回响值 +18）。', 'cyan'); }
+  if (id === 'expired_spam') { player.hunger = Math.min(100, player.hunger+35); addFeed('吃下过期午餐肉罐头（饱食 +35）。', 'amber'); }
+  else if (id === 'water_bottle') { player.thirst = Math.min(100, player.thirst+40); addFeed('喝下净水（水分 +40）。', 'amber'); }
+  else if (id === 'med_bandage') { player.hp = Math.min(100, player.hp+30); addFeed('包扎伤口（生命 +30）。', 'amber'); }
+  else if (id === 'glintstone_shard') { player.hp = Math.min(100, player.hp+15); gainEcho(18); addFeed('吸收辉石微光（生命 +15，回响值 +18）。', 'cyan'); }
   else return;
   entry.qty--;
-  if (entry.qty <= 0) {
-    const idx = backpack.indexOf(entry);
-    backpack.splice(idx, 1);
-    selectedBagId = backpack[0] ? backpack[0].id : null;
-  }
-  renderHotbar();
-  renderBackpack();
+  if (entry.qty <= 0) { backpack.splice(backpack.indexOf(entry), 1); selectedBagId = backpack[0]?.id || null; }
+  renderHotbar(); renderBackpack();
 }
 function dropItemById(id) {
   const def = ITEM_DB[id];
   if (def.undroppable) { addFeed('你没法丢弃这张全家福照片。', 'rust'); return; }
-  const idx = backpack.findIndex(e => e.id === id);
+  const idx = backpack.findIndex(e=>e.id===id);
   if (idx >= 0) {
     backpack[idx].qty--;
     if (backpack[idx].qty <= 0) backpack.splice(idx, 1);
-    selectedBagId = backpack[0] ? backpack[0].id : null;
+    selectedBagId = backpack[0]?.id || null;
     addFeed(`丢弃了 1 个【${def.name}】。`);
-    renderHotbar();
-    renderBackpack();
+    renderHotbar(); renderBackpack();
   }
 }
-
 function renderHotbar() {
-  const hb = document.getElementById('hotbar');
-  hb.innerHTML = '';
-  const quick = ['expired_spam','water_bottle','med_bandage','handcrank_radio','glintstone_shard'];
-  quick.forEach((id, i) => {
-    const def = ITEM_DB[id];
-    const entry = backpack.find(e => e.id === id);
-    const cnt = entry ? entry.qty : 0;
-    const d = document.createElement('div');
-    d.className = 'slot';
+  const hb = document.getElementById('hotbar'); hb.innerHTML = '';
+  ['expired_spam','water_bottle','med_bandage','handcrank_radio','glintstone_shard'].forEach((id, i) => {
+    const def = ITEM_DB[id], cnt = backpack.find(e=>e.id===id)?.qty || 0;
+    const d = document.createElement('div'); d.className = 'slot';
     d.onclick = () => useItemById(id);
     d.innerHTML = `<span class="key">${i+1}</span><span class="ico" style="opacity:${cnt>0?1:.35}">${def.icon}</span><span class="lbl">${def.name.slice(0,4)}</span>${cnt>0?`<span class="cnt">${cnt}</span>`:''}`;
     hb.appendChild(d);
   });
-  const w = getBagWeight();
-  document.getElementById('weight-txt').textContent = `${w.toFixed(1)}/${MAX_WEIGHT.toFixed(1)}kg`;
+  document.getElementById('weight-txt').textContent = `${getBagWeight().toFixed(1)}/${MAX_WEIGHT.toFixed(1)}kg`;
 }
-
 function renderBackpack() {
   const w = getBagWeight();
   document.getElementById('bag-cap-txt').textContent = `${w.toFixed(1)} / ${MAX_WEIGHT.toFixed(1)} kg`;
   document.getElementById('bag-cap-fill').style.width = `${Math.min(100, w/MAX_WEIGHT*100)}%`;
-
-  const list = document.getElementById('bag-list');
-  list.innerHTML = '';
+  const list = document.getElementById('bag-list'); list.innerHTML = '';
   backpack.forEach(entry => {
     const def = ITEM_DB[entry.id];
     const card = document.createElement('div');
-    card.className = 'item-card' + (entry.id === selectedBagId ? ' sel' : '');
+    card.className = 'item-card' + (entry.id===selectedBagId ? ' sel' : '');
     card.onclick = () => { selectedBagId = entry.id; renderBackpack(); };
     card.innerHTML = `<div class="item-ico">${def.icon}</div><div class="item-info"><div class="item-name">${def.name} ×${entry.qty}</div><div class="item-meta">${def.cat} · ${(def.weight*entry.qty).toFixed(1)}kg</div></div>`;
     list.appendChild(card);
   });
-
   const box = document.getElementById('bag-detail');
-  if (!selectedBagId || !backpack.some(e => e.id === selectedBagId)) {
-    box.innerHTML = `<div class="detail-title">背包空空如也</div><div class="detail-cat">—</div><div class="detail-desc">按 E 去搜索街区里的 3D 物资箱与救护车。</div>`;
-    return;
+  if (!selectedBagId || !backpack.some(e=>e.id===selectedBagId)) {
+    box.innerHTML = `<div class="detail-title">背包为空</div><div class="detail-desc">靠近物资箱按 E 搜索。</div>`; return;
   }
   const def = ITEM_DB[selectedBagId];
-  box.innerHTML = `
-    <div class="detail-title">${def.icon} ${def.name}</div>
-    <div class="detail-cat">${def.cat} · 单重 ${def.weight} kg</div>
-    <div class="detail-desc">${def.desc}</div>
-    <div class="detail-actions">
-      <button class="act-btn" ${def.usable?'':'disabled'} onclick="useItemById('${def.id}')">使用</button>
-      <button class="act-btn danger" ${def.undroppable?'disabled':''} onclick="dropItemById('${def.id}')">丢弃</button>
-    </div>`;
+  box.innerHTML = `<div class="detail-title">${def.icon} ${def.name}</div><div class="detail-cat">${def.cat} · 单重 ${def.weight} kg</div><div class="detail-desc">${def.desc}</div><div class="detail-actions"><button class="act-btn" ${def.usable?'':'disabled'} onclick="useItemById('${def.id}')">使用</button><button class="act-btn danger" ${def.undroppable?'disabled':''} onclick="dropItemById('${def.id}')">丢弃</button></div>`;
 }
-
-function openBackpack() {
-  paused = true;
-  document.getElementById('obj-bag').classList.add('done');
-  renderBackpack();
-  document.getElementById('bag-modal').classList.add('open');
-}
-
-function openLootModal(container) {
-  activeContainer = container;
-  paused = true;
-  document.getElementById('loot-title').textContent = `🔎 搜索完成 · ${container.name}`;
-  renderLootList();
-  document.getElementById('loot-modal').classList.add('open');
-}
+function openBackpack() { paused = true; document.getElementById('obj-bag').classList.add('done'); renderBackpack(); document.getElementById('bag-modal').classList.add('open'); }
+function openLootModal(c) { activeContainer = c; paused = true; document.getElementById('loot-title').textContent = `🔎 搜索完成 · ${c.name}`; renderLootList(); document.getElementById('loot-modal').classList.add('open'); }
 function renderLootList() {
   const box = document.getElementById('loot-list');
-  if (!activeContainer || activeContainer.items.length === 0) {
-    box.innerHTML = `<div style="padding:14px;color:var(--muted);font-size:12px;text-align:center">这里已经被搜刮空了。</div>`;
-    return;
-  }
+  if (!activeContainer || activeContainer.items.length === 0) { box.innerHTML = `<div style="padding:14px;color:var(--muted);font-size:12px;text-align:center">这里已经被搜刮空了。</div>`; return; }
   box.innerHTML = activeContainer.items.map((it, idx) => {
     const def = ITEM_DB[it.id];
-    return `<div class="loot-row">
-      <div class="loot-left"><span style="font-size:20px">${def.icon}</span><div><div style="font-size:13px;font-weight:600">${def.name} ×${it.qty}</div><div style="font-size:11px;color:var(--muted)">${def.cat} · ${(def.weight*it.qty).toFixed(1)}kg</div></div></div>
-      <button class="take-btn" onclick="takeLootItem(${idx})">拿取</button>
-    </div>`;
+    return `<div class="loot-row"><div class="loot-left"><span style="font-size:20px">${def.icon}</span><div><div style="font-size:13px;font-weight:600">${def.name} ×${it.qty}</div><div style="font-size:11px;color:var(--muted)">${def.cat} · ${(def.weight*it.qty).toFixed(1)}kg</div></div></div><button class="take-btn" onclick="takeLootItem(${idx})">拿取</button></div>`;
   }).join('');
 }
 function takeLootItem(idx) {
@@ -480,502 +1405,415 @@ function takeLootItem(idx) {
 }
 function takeAllLoot() {
   if (!activeContainer) return;
-  for (let i = activeContainer.items.length - 1; i >= 0; i--) {
+  for (let i=activeContainer.items.length-1; i>=0; i--) {
     const it = activeContainer.items[i];
     if (addItemToBag(it.id, it.qty)) activeContainer.items.splice(i, 1);
   }
-  if (activeContainer.items.length === 0) {
-    activeContainer.done = true;
-    addFeed(`已清空【${activeContainer.name}】中的所有物资。`, 'amber');
-    closeModal('loot-modal');
-  } else {
-    renderLootList();
-  }
+  if (activeContainer.items.length === 0) { activeContainer.done = true; addFeed(`已拿取【${activeContainer.name}】全部物资。`, 'amber'); closeModal('loot-modal'); }
+  else renderLootList();
 }
-
-// --- 3D Camera & Math ---
-let camYaw = Math.PI * 0.25, targetYaw = camYaw, camPitch = 0.62, camScale = 44, targetScale = 44;
-let camTarget = [0, 0.85, 0];
-const SUN = norm3([0.55, 0.88, 0.42]);
-function norm3(v){ const l=Math.hypot(v[0],v[1],v[2])||1; return [v[0]/l,v[1]/l,v[2]/l]; }
-function dot3(a,b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
-function cross3(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
-function sub3(a,b){ return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
-function add3(a,b){ return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
-function rotX(v,a){ const c=Math.cos(a),s=Math.sin(a); return [v[0], v[1]*c-v[2]*s, v[1]*s+v[2]*c]; }
-function rotY(v,a){ const c=Math.cos(a),s=Math.sin(a); return [v[0]*c+v[2]*s, v[1], -v[0]*s+v[2]*c]; }
-function rotZ(v,a){ const c=Math.cos(a),s=Math.sin(a); return [v[0]*c-v[1]*s, v[0]*s+v[1]*c, v[2]]; }
-function shadeHex(hex, f){
-  const r=Math.min(255,Math.max(0,Math.round(((hex>>16)&255)*f)));
-  const g=Math.min(255,Math.max(0,Math.round(((hex>>8)&255)*f)));
-  const b=Math.min(255,Math.max(0,Math.round((hex&255)*f)));
-  return `rgb(${r},${g},${b})`;
+function openRadio() { paused = true; document.getElementById('radio-modal').classList.add('open'); document.getElementById('radio-btn').classList.remove('live'); }
+function openMap() { paused = true; document.getElementById('map-modal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); paused = false; }
+function rotateCam() { targetYaw += Math.PI * 0.5; }
+function cycleHero() {
+  heroIdx = (heroIdx + 1) % HERO_PRESETS.length;
+  document.getElementById('hero-label').textContent = HERO_PRESETS[heroIdx].name;
+  addFeed(`🧑 已切换 3D 精雕角色模型：${HERO_PRESETS[heroIdx].name}`, 'cyan');
 }
-function project(p){
-  const dx=p[0]-camTarget[0], dy=p[1]-camTarget[1], dz=p[2]-camTarget[2];
-  const cy=Math.cos(-camYaw), sy=Math.sin(-camYaw);
-  const rx=dx*cy+dz*sy, rz=-dx*sy+dz*cy;
-  const cp=Math.cos(camPitch), sp=Math.sin(camPitch);
-  const ry=dy*cp-rz*sp, depth=dy*sp+rz*cp;
-  const persp=1/Math.max(0.35, 1-depth*0.011);
-  return { x:W*0.5+rx*camScale*persp, y:H*0.5-ry*camScale*persp, z:depth, persp };
+function inspectHero() {
+  if (targetDist > 8) { targetDist = 5.0; targetPitch = 0.34; addFeed('🔍 已切入近景模型检视视角（按 Q 旋转欣赏细节，再按 V 返回俯视）。', 'cyan'); }
+  else { targetDist = 14.5; targetPitch = 0.62; }
 }
-const BOX_V=[[-.5,-.5,-.5],[.5,-.5,-.5],[.5,.5,-.5],[-.5,.5,-.5],[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]];
-const BOX_F=[[4,5,6,7],[1,0,3,2],[3,7,6,2],[0,1,5,4],[5,1,2,6],[0,4,7,3]];
-function pushBox(polys, size, offset, xform, hex, em=0){
-  const wv=BOX_V.map(v=>xform([v[0]*size[0]+offset[0], v[1]*size[1]+offset[1], v[2]*size[2]+offset[2]]));
-  const pv=wv.map(project);
-  for(const f of BOX_F){
-    const p0=pv[f[0]],p1=pv[f[1]],p2=pv[f[2]],p3=pv[f[3]];
-    if((p1.x-p0.x)*(p2.y-p0.y)-(p1.y-p0.y)*(p2.x-p0.x)>0) continue;
-    const n=norm3(cross3(sub3(wv[f[1]],wv[f[0]]), sub3(wv[f[2]],wv[f[0]])));
-    const lit=em>0?(0.95+em*0.25):(0.44+Math.max(0,dot3(n,SUN))*0.68);
-    polys.push({ pts:[p0,p1,p2,p3], z:(p0.z+p1.z+p2.z+p3.z)*0.25, fill:shadeHex(hex,lit) });
-  }
-}
-function drawGroundQuad(pts3, fill, stroke=null){
-  const p=pts3.map(project);
-  ctx.fillStyle=fill; ctx.beginPath(); ctx.moveTo(p[0].x,p[0].y);
-  for(let i=1;i<p.length;i++) ctx.lineTo(p[i].x,p[i].y);
-  ctx.closePath(); ctx.fill();
-  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=1; ctx.stroke(); }
-}
+function cancelSearch() { if (searching) { searching = null; document.getElementById('search-hud').classList.remove('show'); } }
+function emitNoise(x, z, maxR, color='rgba(223,164,91,0.6)') { rings.push({ x, z, r:0.4, maxR, color }); }
 
-// --- 3D Street Block ---
-const BLOCK = { minX:-24, maxX:24, minZ:-20, maxZ:20 };
-const buildings = [
-  { x:-12, z:-10, w:11, d:7.5, h:5.4, wall:0x666057, roof:0x4b4741, trim:0xb4553c, kind:'hospital' },
-  { x:11, z:-9, w:8.5, d:6.5, h:3.8, wall:0x52574f, roof:0x3c403a, trim:0xdfa45b, kind:'shop' },
-  { x:-13, z:11, w:9.5, d:7.0, h:6.2, wall:0x554f48, roof:0x3b3732, trim:0x7c7469, kind:'ruin' },
-  { x:12, z:10, w:5.5, d:5.0, h:3.2, wall:0x4c524a, roof:0x353a34, trim:0x8a9a6b, kind:'guard' }
-];
-const vehicles = [
-  { x:-3.5, z:-2.8, w:4.2, d:2.0, body:0xc9c3b6, stripe:0xb4553c, rot:0.15, kind:'ambulance' },
-  { x:5.8, z:4.5, w:3.6, d:1.9, body:0x555e49, stripe:0x3a4032, rot:-0.35, kind:'jeep' }
-];
-const barriers = [
-  { x:-1.2, z:5.2, w:2.6, d:0.7 }, { x:1.8, z:5.6, w:2.6, d:0.7 },
-  { x:-5.5, z:3.2, w:0.7, d:2.4 }, { x:8.5, z:-2.5, w:2.4, d:0.7 }
-];
-const streetLamps = [
-  { x:-5.8, z:-5.2, lit:true }, { x:5.8, z:-5.2, lit:false },
-  { x:-5.8, z:5.2, lit:false }, { x:6.2, z:6.2, lit:true }
-];
-const deadTrees = [
-  { x:-20, z:-3, s:1.1 }, { x:-19, z:4, s:0.9 }, { x:19, z:-4, s:1.2 },
-  { x:19, z:6, s:0.95 }, { x:-4, z:-16, s:1.0 }, { x:4, z:16, s:1.15 }
-];
-
-// Searchable 3D Containers with real item lists!
-const interactables = [
-  { id:'crate1', x:-6.0, z:-6.8, type:'loot', searched:false, done:false, name:'医院急救箱', items:[{id:'med_bandage',qty:2},{id:'log_011',qty:1}] },
-  { id:'crate2', x:10.5, z:-4.8, type:'loot', searched:false, done:false, name:'便利店补给箱', items:[{id:'expired_spam',qty:2},{id:'water_bottle',qty:2}] },
-  { id:'crate3', x:-3.5, z:-0.8, type:'loot', searched:false, done:false, name:'救护车后备箱', items:[{id:'med_bandage',qty:1},{id:'expired_spam',qty:1}] },
-  { id:'campfire', x:-1.5, z:1.8, type:'fire', done:false, name:'街口据点篝火' },
-  { id:'rift', x:16.5, z:1.5, type:'rift', searched:false, done:false, name:'东侧碧瞳小裂隙', items:[{id:'glintstone_shard',qty:2}] }
-];
-
-function collideWorld(nx, nz, r){
-  if(nx<BLOCK.minX+r||nx>BLOCK.maxX-r||nz<BLOCK.minZ+r||nz>BLOCK.maxZ-r) return true;
-  for(const b of buildings) if(nx+r>b.x-b.w/2&&nx-r<b.x+b.w/2&&nz+r>b.z-b.d/2&&nz-r<b.z+b.d/2) return true;
-  for(const v of vehicles) if(nx+r>v.x-v.w/2&&nx-r<v.x+v.w/2&&nz+r>v.z-v.d/2&&nz-r<v.z+v.d/2) return true;
-  for(const br of barriers) if(nx+r>br.x-br.w/2&&nx-r<br.x+br.w/2&&nz+r>br.z-br.d/2&&nz-r<br.z+br.d/2) return true;
-  return false;
-}
-
-// --- 14-Joint 3D Humanoid ---
-function renderHumanoid3D(polys, entity, t, isHollow=false){
-  const { x, z, rotY:yaw, anim, swingT } = entity;
-  const pal = isHollow
-    ? { jacket:0x4b514f, pants:0x363938, boots:0x242626, skin:0x869a98, hair:0x2c3032 }
-    : { jacket:0x324554, pants:0x525c44, boots:0x543f2e, skin:0xdcb89e, hair:0x1f2328 };
-  let hipY=0.92, hipYaw=0, spineX=0.04, spineY=0, headY=0;
-  let lThighX=0, lShinX=0.06, rThighX=0, rShinX=0.06;
-  let lArmX=0.1, lArmZ=0.12, lForeX=-0.35, rArmX=-0.1, rArmZ=-0.12, rForeX=-0.4;
-
-  if(anim==='search'){
-    hipY=0.62; spineX=0.55; lThighX=-0.65; lShinX=1.1; rThighX=-0.55; rShinX=1.0;
-    lArmX=-0.9+Math.sin(t*10)*0.25; rArmX=-0.9-Math.sin(t*10)*0.25;
-  } else if(anim==='idle'){
-    hipY=0.92+Math.sin(t*2.4)*0.02; spineX=isHollow?0.28:0.04; headY=Math.sin(t)*0.22;
-    if(isHollow){ lArmX=-0.85; rArmX=-0.92; }
-  } else {
-    const freq=anim==='run'?12.0:(anim==='sneak'?5.6:8.2);
-    const amp=anim==='run'?0.85:(anim==='sneak'?0.42:0.62);
-    const s=Math.sin(t*freq), c=Math.cos(t*freq);
-    hipY=(anim==='sneak'?0.72:0.92)+Math.abs(c)*(anim==='run'?0.085:0.05);
-    hipYaw=s*0.09; spineX=anim==='run'?0.34:(anim==='sneak'?0.42:(isHollow?0.36:0.10)); spineY=-s*0.14;
-    lThighX=s*amp; lShinX=(anim==='sneak'?0.7:0.1)+Math.max(0,-c)*amp*1.2;
-    rThighX=-s*amp; rShinX=(anim==='sneak'?0.7:0.1)+Math.max(0,c)*amp*1.2;
-    if(isHollow){ lArmX=-1.15+s*0.28; rArmX=-1.15-s*0.28; }
-    else { lArmX=-s*amp*0.65-0.25; lForeX=-0.65; rArmX=s*amp*0.9; rForeX=anim==='run'?-1.15:-0.45; }
-  }
-  if(swingT>0){ const p=1-swingT/0.32; spineY=-0.75+p*1.6; rArmX=-1.9+p*2.5; rArmZ=-0.4-Math.sin(p*Math.PI)*0.45; rForeX=-0.25; }
-
-  const wRoot=p=>add3(rotY(p,yaw),[x,0,z]);
-  const xHip=p=>wRoot(add3(rotY(p,hipYaw),[0,hipY,0]));
-  const xSpine=p=>xHip(add3(rotY(rotX(p,spineX),spineY),[0,0.12,0]));
-  const xHead=p=>xSpine(add3(rotY(p,headY),[0,0.56,0]));
-
-  const sp=project([x,0.02,z]);
-  polys.push({ shadow:true, x:sp.x, y:sp.y, rx:0.42*camScale*sp.persp, ry:0.22*camScale*sp.persp, z:sp.z-2 });
-  pushBox(polys,[0.40,0.22,0.24],[0,0,0],xHip,pal.pants);
-  pushBox(polys,[0.46,0.54,0.26],[0,0.27,0],xSpine,pal.jacket);
-  if(!isHollow){
-    pushBox(polys,[0.34,0.42,0.18],[0,0.28,-0.20],xSpine,0x4c4a3c);
-    pushBox(polys,[0.09,0.12,0.03],[-0.12,0.36,0.14],xSpine,0xe6e2da);
-    pushBox(polys,[0.07,0.12,0.10],[0.16,0.54,0.03],xSpine,0x9aa09e);
-    pushBox(polys,[0.07,0.12,0.10],[-0.16,0.54,0.03],xSpine,0x9aa09e);
-  }
-  pushBox(polys,[0.28,0.30,0.28],[0,0.16,0],xHead,pal.skin);
-  pushBox(polys,[0.31,0.16,0.31],[0,0.27,-0.02],xHead,pal.hair);
-  if(isHollow||player.hasNightPupil){
-    pushBox(polys,[0.05,0.03,0.04],[0.06,0.17,0.14],xHead,0x5ec7d6,1.5);
-    pushBox(polys,[0.05,0.03,0.04],[-0.06,0.17,0.14],xHead,0x5ec7d6,1.5);
-  }
-  const leg=(side,tx,sx)=>{
-    const xT=p=>xHip(add3(rotX(p,tx),[side*0.12,-0.08,0]));
-    const xS=p=>xT(add3(rotX(p,sx),[0,-0.42,0]));
-    pushBox(polys,[0.16,0.44,0.16],[0,-0.21,0],xT,pal.pants);
-    pushBox(polys,[0.14,0.40,0.14],[0,-0.19,0],xS,pal.boots);
-    pushBox(polys,[0.15,0.10,0.24],[0,-0.39,0.05],xS,pal.boots);
-  };
-  leg(1,lThighX,lShinX); leg(-1,rThighX,rShinX);
-  const arm=(side,ax,az,fx,prop)=>{
-    const xU=p=>xSpine(add3(rotZ(rotX(p,ax),az),[side*0.30,0.48,0]));
-    const xF=p=>xU(add3(rotX(p,fx),[0,-0.29,0]));
-    pushBox(polys,[0.13,0.30,0.13],[0,-0.14,0],xU,pal.jacket);
-    pushBox(polys,[0.11,0.28,0.11],[0,-0.13,0],xF,pal.skin);
-    if(prop==='lantern'&&player.lamp) pushBox(polys,[0.13,0.20,0.13],[0,-0.32,0.08],xF,0xdfa45b,1.8);
-    if(prop==='bat'){
-      const xB=p=>xF(add3(rotX(p,1.25),[0,-0.26,0.08]));
-      pushBox(polys,[0.07,0.92,0.07],[0,0.36,0],xB,0x855e3c);
-      pushBox(polys,[0.12,0.14,0.12],[0,0.72,0],xB,0xb4553c);
-    }
-  };
-  arm(1,lArmX,lArmZ,lForeX,isHollow?null:'lantern');
-  arm(-1,rArmX,rArmZ,rForeX,isHollow?null:'bat');
-}
-
-// --- Player, Hollows & Timed Search State ---
-const player = {
-  x:-2.0, z:0.2, rotY:0, anim:'idle', stance:'walk',
-  hp:100, hunger:74, thirst:68, echo:12,
-  lamp:true, swingT:0, swingCd:0, invuln:0,
-  kills:0, searchedCount:0, hasNightPupil:false
-};
-const hollows = [
-  {x:7.5,z:-2.0},{x:11.5,z:3.5},{x:4.0,z:-11.0},
-  {x:-9.5,z:3.5},{x:-4.5,z:12.5},{x:14.0,z:-3.0},{x:1.5,z:11.0}
-].map((p,i)=>({ x:p.x,z:p.z,rotY:i,anim:'idle',swingT:0,hp:50,speed:i%2?3.1:2.4,atkCd:0,phase:i*1.9 }));
-
-let searching = null; // { target, elapsed, duration }
-const rings = [], keys = {};
-let paused = false, gameMinutes = 17*60 + 25, radio18 = false, stepTimer = 0;
-
-function addFeed(msg, cls=''){
-  const f=document.getElementById('feed'), d=document.createElement('div');
-  d.className='feed-msg '+cls; d.textContent=msg; f.prepend(d);
-  while(f.children.length>4) f.lastChild.remove();
-}
-function gainEcho(v){
-  player.echo=Math.min(100,player.echo+v);
-  if(player.echo>=30&&!player.hasNightPupil){
-    player.hasNightPupil=true;
-    document.getElementById('mut-tag').classList.add('show');
-    addFeed('🧬 突变觉醒【夜瞳】：黑夜视野扩大，双眼浮现青蓝微光！','cyan');
-  }
-}
-function openRadio(){ paused=true; document.getElementById('radio-modal').classList.add('open'); document.getElementById('radio-btn').classList.remove('live'); }
-function openMap(){ paused=true; document.getElementById('map-modal').classList.add('open'); }
-function closeModal(id){ document.getElementById(id).classList.remove('open'); paused=false; }
-function rotateCam(){ targetYaw += Math.PI*0.5; }
-function cycleZoom(){ targetScale = targetScale>56?32:(targetScale<38?66:44); }
-function emitNoise(x,z,maxR,color='rgba(223,164,91,0.55)'){ rings.push({x,z,r:0.4,maxR,color}); }
-function cancelSearch(){
-  if(searching){ searching=null; document.getElementById('search-hud').classList.remove('show'); }
-}
-
-function doAttack(){
-  if(player.swingCd>0||paused) return;
+function doAttack() {
+  if (player.swingCd > 0 || paused) return;
   cancelSearch();
-  player.swingT=0.32; player.swingCd=0.48;
-  emitNoise(player.x,player.z,7.5,'rgba(180,85,60,0.75)');
-  for(const h of hollows){
-    if(h.hp<=0) continue;
-    const dx=h.x-player.x, dz=h.z-player.z, dist=Math.hypot(dx,dz);
-    if(dist<3.2){
-      h.hp-=26;
-      const nx=h.x+(dx/(dist||1))*1.1, nz=h.z+(dz/(dist||1))*1.1;
-      if(!collideWorld(nx,nz,0.45)){ h.x=nx; h.z=nz; }
-      if(h.hp<=0){ player.kills++; addFeed('击倒了一具 3D 空壳！','rust'); }
+  player.swingT = 0.34; player.swingCd = 0.48;
+  emitNoise(player.x, player.z, 7.5, 'rgba(180,85,60,0.75)');
+  for (const h of hollows) {
+    if (h.hp <= 0) continue;
+    const dx = h.x - player.x, dz = h.z - player.z, dist = Math.hypot(dx, dz);
+    if (dist < 3.1) {
+      h.hp -= 26;
+      const nx = h.x + (dx/(dist||1))*1.1, nz = h.z + (dz/(dist||1))*1.1;
+      if (!collideWorld(nx, nz, 0.45)) { h.x = nx; h.z = nz; }
+      if (h.hp <= 0) { player.kills++; addFeed('击倒了一具空壳！', 'rust'); }
     }
   }
 }
 
-function tryInteract(){
-  if(paused) return;
-  for(const it of interactables){
-    if(Math.hypot(it.x-player.x, it.z-player.z) < 2.8){
-      if(it.type==='fire'){
-        it.done=true;
-        document.getElementById('obj-fire').classList.add('done');
-        addFeed('🔥 点燃了街口 3D 篝火！暖橙色火光照亮了十字路口。','amber');
-        return;
+function tryInteract() {
+  if (paused) return;
+  for (const it of interactables) {
+    if (Math.hypot(it.x - player.x, it.z - player.z) < 2.8) {
+      if (it.type === 'fire') {
+        it.done = true; document.getElementById('obj-fire').classList.add('done');
+        addFeed('🔥 点燃了街口石圈篝火！实时暖橙点光源与阴影已激活。', 'amber'); return;
       }
-      if(it.searched){
-        openLootModal(it);
-        return;
-      }
-      // Start real timed 3D crouching search!
-      searching = { target: it, elapsed: 0, duration: 1.4 };
+      if (it.searched) { openLootModal(it); return; }
+      searching = { target:it, elapsed:0, duration:1.3 };
       document.getElementById('search-title').textContent = `🔎 正在搜索【${it.name}】...`;
       document.getElementById('search-hud').classList.add('show');
-      emitNoise(it.x, it.z, 6.2);
-      return;
+      emitNoise(it.x, it.z, 6.0); return;
     }
   }
-  addFeed('附近没有可搜索的 3D 物资点（请靠近急救箱、救护车、便利店或裂隙）。');
+  addFeed('附近没有可搜索的物资点（请靠近急救箱、救护车、便利店或裂隙）。');
 }
 
 window.addEventListener('keydown', e => {
-  if(e.code==='Tab'){ e.preventDefault(); if(!paused) openBackpack(); else closeModal('bag-modal'); return; }
-  keys[e.code]=true;
-  if(e.code==='Escape'){ ['bag-modal','loot-modal','radio-modal','map-modal'].forEach(closeModal); return; }
-  if(e.code==='KeyB'||e.code==='KeyI'){ if(!paused) openBackpack(); else closeModal('bag-modal'); return; }
-  if(paused) return;
-  if(e.code==='KeyE') tryInteract();
-  if(e.code==='KeyC') player.stance=player.stance==='sneak'?'walk':'sneak';
-  if(e.code==='KeyF') player.lamp=!player.lamp;
-  if(e.code==='KeyQ') rotateCam();
-  if(e.code==='KeyZ') cycleZoom();
-  if(e.code==='KeyR') openRadio();
-  if(e.code==='KeyM') openMap();
-  if(e.code==='Space') doAttack();
-  if(e.key>='1'&&e.key<='5'){
-    const quick=['expired_spam','water_bottle','med_bandage','handcrank_radio','glintstone_shard'];
-    useItemById(quick[Number(e.key)-1]);
-  }
+  if (e.code === 'Tab') { e.preventDefault(); if (!paused) openBackpack(); else closeModal('bag-modal'); return; }
+  keys[e.code] = true;
+  if (e.code === 'Escape') { ['bag-modal','loot-modal','radio-modal','map-modal'].forEach(closeModal); return; }
+  if (e.code === 'KeyB' || e.code === 'KeyI') { if (!paused) openBackpack(); else closeModal('bag-modal'); return; }
+  if (paused) return;
+  if (e.code === 'KeyE') tryInteract();
+  if (e.code === 'KeyC') player.stance = player.stance === 'sneak' ? 'walk' : 'sneak';
+  if (e.code === 'KeyF') player.lamp = !player.lamp;
+  if (e.code === 'KeyQ') rotateCam();
+  if (e.code === 'KeyH') cycleHero();
+  if (e.code === 'KeyV' || e.code === 'KeyZ') inspectHero();
+  if (e.code === 'KeyR') openRadio();
+  if (e.code === 'KeyM') openMap();
+  if (e.code === 'Space') doAttack();
+  if (e.key >= '1' && e.key <= '5') useItemById(['expired_spam','water_bottle','med_bandage','handcrank_radio','glintstone_shard'][Number(e.key)-1]);
 });
-window.addEventListener('keyup', e => { keys[e.code]=false; });
-canvas.addEventListener('mousedown', e => { if(e.button===0 && !paused) doAttack(); });
-canvas.addEventListener('wheel', e => { targetScale=Math.max(26,Math.min(76,targetScale*(e.deltaY>0?0.9:1.1))); }, {passive:true});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+glCanvas.addEventListener('mousedown', e => { if (e.button === 0 && !paused) doAttack(); });
+glCanvas.addEventListener('wheel', e => {
+  targetDist = Math.max(4.0, Math.min(26.0, targetDist * (e.deltaY > 0 ? 1.09 : 0.91)));
+  targetPitch = targetDist < 7.5 ? 0.36 : 0.62;
+}, { passive:true });
+
+// Compute hierarchical bone matrices for a 14-joint humanoid!
+function getCharacterDrawCalls(rig, entity, t, isHollow) {
+  const { x, z, rotY:yaw, anim, swingT } = entity;
+  let hipY=0.90, hipYaw=0, spineX=0.04, spineY=0, headY=0;
+  let lThighX=0, lShinX=0.06, rThighX=0, rShinX=0.06;
+  let lArmX=0.08, lArmZ=0.10, lForeX=-0.35, rArmX=-0.08, rArmZ=-0.10, rForeX=-0.40;
+
+  if (anim === 'search') {
+    hipY=0.60; spineX=0.56; lThighX=-0.68; lShinX=1.15; rThighX=-0.56; rShinX=1.05;
+    lArmX=-0.9+Math.sin(t*10)*0.25; rArmX=-0.9-Math.sin(t*10)*0.25;
+  } else if (anim === 'idle') {
+    hipY = 0.90 + Math.sin(t*2.4)*0.018;
+    spineX = isHollow ? 0.28 : 0.04;
+    headY = Math.sin(t*1.05)*0.20;
+    if (isHollow) { lArmX=-0.85; rArmX=-0.92; }
+  } else {
+    const freq = anim==='run' ? 12.0 : (anim==='sneak' ? 5.6 : 8.2);
+    const amp = anim==='run' ? 0.82 : (anim==='sneak' ? 0.42 : 0.60);
+    const s = Math.sin(t*freq), c = Math.cos(t*freq);
+    hipY = (anim==='sneak' ? 0.70 : 0.90) + Math.abs(c)*(anim==='run' ? 0.08 : 0.045);
+    hipYaw = s*0.09;
+    spineX = anim==='run' ? 0.32 : (anim==='sneak' ? 0.40 : (isHollow ? 0.35 : 0.09));
+    spineY = -s*0.14;
+    lThighX = s*amp; lShinX = (anim==='sneak'?0.68:0.10) + Math.max(0,-c)*amp*1.18;
+    rThighX = -s*amp; rShinX = (anim==='sneak'?0.68:0.10) + Math.max(0,c)*amp*1.18;
+    if (isHollow) { lArmX=-1.12+s*0.26; rArmX=-1.12-s*0.26; }
+    else { lArmX=-s*amp*0.6-0.25; lForeX=-0.62; rArmX=s*amp*0.88; rForeX=anim==='run'?-1.1:-0.45; }
+  }
+  if (swingT > 0) {
+    const p = 1 - swingT/0.34;
+    spineY = -0.75 + p*1.6;
+    rArmX = -1.9 + p*2.5;
+    rArmZ = -0.4 - Math.sin(p*Math.PI)*0.45;
+    rForeX = -0.22;
+  }
+
+  let mRoot = M4.rotY(M4.translate(M4.ident(), x, 0, z), yaw);
+  let mHip = M4.rotY(M4.translate(mRoot, 0, hipY, 0), hipYaw);
+  let mSpine = M4.rotY(M4.rotX(M4.translate(mHip, 0, 0.11, 0), spineX), spineY);
+  let mHead = M4.rotY(M4.translate(mSpine, 0, 0.54, 0), headY);
+
+  let mLThigh = M4.rotX(M4.translate(mHip,  0.115, -0.06, 0), lThighX);
+  let mLShin  = M4.rotX(M4.translate(mLThigh, 0, -0.42, 0), lShinX);
+  let mRThigh = M4.rotX(M4.translate(mHip, -0.115, -0.06, 0), rThighX);
+  let mRShin  = M4.rotX(M4.translate(mRThigh, 0, -0.42, 0), rShinX);
+
+  let mLArm = M4.rotZ(M4.rotX(M4.translate(mSpine,  0.28, 0.47, 0), lArmX), lArmZ);
+  let mLFore = M4.rotX(M4.translate(mLArm, 0, -0.28, 0), lForeX);
+  let mRArm = M4.rotZ(M4.rotX(M4.translate(mSpine, -0.28, 0.47, 0), rArmX), rArmZ);
+  let mRFore = M4.rotX(M4.translate(mRArm, 0, -0.28, 0), rForeX);
+
+  const lanternWorld = (!isHollow && player.lamp) ? M4.transformPt(mLFore, [0, -0.42, 0.08]) : null;
+
+  return {
+    lanternWorld,
+    calls: [
+      [rig.hips, mHip], [rig.spine, mSpine], [rig.head, mHead],
+      [rig.thigh, mLThigh], [rig.shin, mLShin],
+      [rig.thigh, mRThigh], [rig.shin, mRShin],
+      [rig.upperArm, mLArm], [!isHollow && player.lamp ? rig.foreArmLantern : rig.foreArmBare, mLFore],
+      [rig.upperArm, mRArm], [rig.foreArmRight, mRFore]
+    ]
+  };
+}
+
+// ============================================================================
+// 7. MAIN SIMULATION & TWO-PASS WEBGL2 RENDER LOOP
+// ============================================================================
+const uShadowLVP = gl.getUniformLocation(shadowProg, 'uLightVP');
+const uShadowMod = gl.getUniformLocation(shadowProg, 'uModel');
+
+const U = {};
+['uVP','uModel','uLightVP','uShadowMap','uCamPos','uSunDir','uSunCol','uSkyCol','uGndCol','uFogCol','uFogDensity','uPtPos','uPtCol'].forEach(n => {
+  U[n] = gl.getUniformLocation(mainProg, n);
+});
 
 let last = performance.now();
-function loop(now){
+function loop(now) {
   requestAnimationFrame(loop);
-  const dt = Math.min(0.05, (now-last)/1000); last = now;
-  const t = now*0.001;
-  camYaw += (targetYaw-camYaw)*Math.min(1,dt*8);
-  camScale += (targetScale-camScale)*Math.min(1,dt*8);
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  const t = now * 0.001;
 
-  if(!paused){
-    gameMinutes += dt*1.5;
-    if(gameMinutes>=1440) gameMinutes-=1440;
-    const hh=Math.floor(gameMinutes/60), mm=Math.floor(gameMinutes%60);
-    document.getElementById('clock-txt').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
-    const isNight=hh>=19||hh<6;
-    document.getElementById('phase-txt').textContent=isNight?'深夜 · 低温高危':'黄昏将至';
-    if(!radio18&&hh>=18){
-      radio18=true;
+  camYaw += (targetYaw - camYaw) * Math.min(1, dt*8);
+  camDist += (targetDist - camDist) * Math.min(1, dt*8);
+  camPitch += (targetPitch - camPitch) * Math.min(1, dt*8);
+
+  if (!paused) {
+    gameMinutes += dt * 1.5;
+    if (gameMinutes >= 1440) gameMinutes -= 1440;
+    const hh = Math.floor(gameMinutes/60), mm = Math.floor(gameMinutes%60);
+    document.getElementById('clock-txt').textContent = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+    const isNight = hh >= 19 || hh < 6;
+    document.getElementById('phase-txt').textContent = isNight ? '深夜 · 低温高危' : '黄昏将至';
+    if (!radio18 && hh >= 18) {
+      radio18 = true;
       document.getElementById('radio-btn').classList.add('live');
-      document.getElementById('radio-label').textContent='FM 87.6 灯塔 · 正在播报！(按 R)';
-      addFeed('📻 18:00 到了！FM 87.6 林夏正在播报，按 R 收听。','amber');
+      document.getElementById('radio-label').textContent = 'FM 87.6 灯塔 · 正在播报！(按 R)';
+      addFeed('📻 18:00 到了！FM 87.6 林夏正在播报，按 R 收听。', 'amber');
     }
 
     let ix=0, iz=0;
-    if(keys['KeyW']||keys['ArrowUp']) iz-=1;
-    if(keys['KeyS']||keys['ArrowDown']) iz+=1;
-    if(keys['KeyA']||keys['ArrowLeft']) ix-=1;
-    if(keys['KeyD']||keys['ArrowRight']) ix+=1;
-    if(keys['ShiftLeft']||keys['ShiftRight']) player.stance='run';
-    else if(player.stance==='run') player.stance='walk';
+    if (keys['KeyW']||keys['ArrowUp']) iz -= 1;
+    if (keys['KeyS']||keys['ArrowDown']) iz += 1;
+    if (keys['KeyA']||keys['ArrowLeft']) ix -= 1;
+    if (keys['KeyD']||keys['ArrowRight']) ix += 1;
+    if (keys['ShiftLeft']||keys['ShiftRight']) player.stance = 'run';
+    else if (player.stance === 'run') player.stance = 'walk';
 
-    if(ix||iz){
+    if (ix || iz) {
       cancelSearch();
-      const l=Math.hypot(ix,iz); ix/=l; iz/=l;
-      const cy=Math.cos(camYaw), sy=Math.sin(camYaw);
-      const wx=ix*cy+iz*sy, wz=-ix*sy+iz*cy;
-      const spd=player.stance==='run'?8.4:(player.stance==='sneak'?3.0:5.2);
-      const nx=player.x+wx*spd*dt, nz=player.z+wz*spd*dt;
-      if(!collideWorld(nx,player.z,0.45)) player.x=nx;
-      if(!collideWorld(player.x,nz,0.45)) player.z=nz;
-      const wantRot=Math.atan2(wx,wz);
-      let diff=wantRot-player.rotY;
-      while(diff>Math.PI) diff-=Math.PI*2; while(diff<-Math.PI) diff+=Math.PI*2;
-      player.rotY+=diff*Math.min(1,dt*12);
-      player.anim=player.stance;
-      stepTimer-=dt;
-      if(stepTimer<=0&&player.stance!=='sneak'){ stepTimer=player.stance==='run'?0.36:0.72; emitNoise(player.x,player.z,player.stance==='run'?8.5:4.2); }
-    } else if(searching){
-      player.anim='search';
+      const l = Math.hypot(ix, iz); ix /= l; iz /= l;
+      const forwardX = -Math.sin(camYaw), forwardZ = -Math.cos(camYaw);
+      const rightX = Math.cos(camYaw), rightZ = -Math.sin(camYaw);
+      const wx = rightX * ix + forwardX * (-iz);
+      const wz = rightZ * ix + forwardZ * (-iz);
+      const spd = player.stance==='run' ? 8.2 : (player.stance==='sneak' ? 3.0 : 5.2);
+      const nx = player.x + wx*spd*dt, nz = player.z + wz*spd*dt;
+      if (!collideWorld(nx, player.z, 0.45)) player.x = nx;
+      if (!collideWorld(player.x, nz, 0.45)) player.z = nz;
+
+      const wantRot = Math.atan2(wx, wz);
+      let diff = wantRot - player.rotY;
+      while (diff > Math.PI) diff -= Math.PI*2; while (diff < -Math.PI) diff += Math.PI*2;
+      player.rotY += diff * Math.min(1, dt*13);
+      player.anim = player.stance;
+      stepTimer -= dt;
+      if (stepTimer <= 0 && player.stance !== 'sneak') {
+        stepTimer = player.stance==='run' ? 0.36 : 0.72;
+        emitNoise(player.x, player.z, player.stance==='run' ? 8.5 : 4.2);
+      }
+    } else if (searching) {
+      player.anim = 'search';
       searching.elapsed += dt;
       document.getElementById('search-fill').style.width = `${Math.min(100, searching.elapsed/searching.duration*100)}%`;
-      if(searching.elapsed >= searching.duration){
+      if (searching.elapsed >= searching.duration) {
         const tgt = searching.target;
-        cancelSearch();
-        tgt.searched = true;
-        player.searchedCount++;
-        if(player.searchedCount>=3) document.getElementById('obj-loot').classList.add('done');
-        if(tgt.type==='rift') gainEcho(15);
+        cancelSearch(); tgt.searched = true; player.searchedCount++;
+        if (player.searchedCount >= 3) document.getElementById('obj-loot').classList.add('done');
+        if (tgt.type === 'rift') gainEcho(15);
         openLootModal(tgt);
       }
     } else {
-      player.anim='idle';
+      player.anim = 'idle';
     }
 
-    if(player.swingT>0) player.swingT=Math.max(0,player.swingT-dt);
-    if(player.swingCd>0) player.swingCd=Math.max(0,player.swingCd-dt);
-    if(player.invuln>0) player.invuln=Math.max(0,player.invuln-dt);
+    if (player.swingT > 0) player.swingT = Math.max(0, player.swingT - dt);
+    if (player.swingCd > 0) player.swingCd = Math.max(0, player.swingCd - dt);
+    if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
 
-    const rift=interactables.find(i=>i.id==='rift');
-    if(Math.hypot(player.x-rift.x, player.z-rift.z)<4.5) gainEcho(dt*3.2);
+    const rift = interactables.find(i=>i.id==='rift');
+    if (Math.hypot(player.x - rift.x, player.z - rift.z) < 4.5) gainEcho(dt * 3.2);
 
-    for(const h of hollows){
-      if(h.hp<=0) continue;
-      if(h.atkCd>0) h.atkCd-=dt;
-      const dx=player.x-h.x, dz=player.z-h.z, dist=Math.hypot(dx,dz);
-      const sight=player.lamp?11.5:(player.stance==='sneak'?4.2:7.5);
-      if(dist<sight) h.anim='walk'; else if(dist>16) h.anim='idle';
-      if(h.anim==='walk'&&dist>1.3){
-        const nx=h.x+(dx/dist)*h.speed*dt, nz=h.z+(dz/dist)*h.speed*dt;
-        if(!collideWorld(nx,h.z,0.45)) h.x=nx;
-        if(!collideWorld(h.x,nz,0.45)) h.z=nz;
-        h.rotY=Math.atan2(dx,dz);
+    for (const h of hollows) {
+      if (h.hp <= 0) continue;
+      if (h.atkCd > 0) h.atkCd -= dt;
+      const dx = player.x - h.x, dz = player.z - h.z, dist = Math.hypot(dx, dz);
+      const sight = player.lamp ? 11.5 : (player.stance==='sneak' ? 4.2 : 7.5);
+      if (dist < sight) h.anim = 'walk'; else if (dist > 16) h.anim = 'idle';
+      if (h.anim === 'walk' && dist > 1.3) {
+        const nx = h.x + (dx/dist)*h.speed*dt, nz = h.z + (dz/dist)*h.speed*dt;
+        if (!collideWorld(nx, h.z, 0.45)) h.x = nx;
+        if (!collideWorld(h.x, nz, 0.45)) h.z = nz;
+        h.rotY = Math.atan2(dx, dz);
       }
-      if(dist<1.45&&h.atkCd<=0&&player.invuln<=0){
-        cancelSearch();
-        h.atkCd=1.15; player.invuln=0.5;
-        player.hp=Math.max(0,player.hp-12);
-        addFeed('被 3D 空壳抓伤！（生命 -12）','rust');
+      if (dist < 1.45 && h.atkCd <= 0 && player.invuln <= 0) {
+        cancelSearch(); h.atkCd = 1.15; player.invuln = 0.5;
+        player.hp = Math.max(0, player.hp - 12);
+        addFeed('被空壳抓伤！（生命 -12）', 'rust');
       }
     }
-    for(let i=rings.length-1;i>=0;i--){ rings[i].r+=dt*10; if(rings[i].r>=rings[i].maxR) rings.splice(i,1); }
+    for (let i=rings.length-1; i>=0; i--) { rings[i].r += dt*10; if (rings[i].r >= rings[i].maxR) rings.splice(i, 1); }
 
-    const curTag=player.swingT>0?'attack':(player.anim==='search'?'sneak':player.anim);
-    ['idle','walk','run','sneak','attack'].forEach(k=>document.getElementById('tag-'+k).classList.toggle('on',k===curTag));
-    document.getElementById('anim-txt').textContent=(player.anim==='search'?'SEARCH':curTag.toUpperCase());
-    document.getElementById('lamp-txt').textContent=player.lamp?'开':'关';
-    document.getElementById('kill-txt').textContent=player.kills;
-    document.getElementById('bar-hp').style.width=player.hp+'%'; document.getElementById('val-hp').textContent=Math.round(player.hp);
-    document.getElementById('bar-hunger').style.width=player.hunger+'%'; document.getElementById('val-hunger').textContent=Math.round(player.hunger);
-    document.getElementById('bar-thirst').style.width=player.thirst+'%'; document.getElementById('val-thirst').textContent=Math.round(player.thirst);
-    document.getElementById('bar-echo').style.width=player.echo+'%'; document.getElementById('val-echo').textContent=Math.round(player.echo);
+    const curTag = player.swingT > 0 ? 'attack' : (player.anim==='search' ? 'sneak' : player.anim);
+    ['idle','walk','run','sneak','attack'].forEach(k => document.getElementById('tag-'+k).classList.toggle('on', k===curTag));
+    document.getElementById('anim-txt').textContent = player.anim==='search' ? 'SEARCH' : curTag.toUpperCase();
+    document.getElementById('lamp-txt').textContent = player.lamp ? '开' : '关';
+    document.getElementById('kill-txt').textContent = player.kills;
+    document.getElementById('bar-hp').style.width = player.hp+'%'; document.getElementById('val-hp').textContent = Math.round(player.hp);
+    document.getElementById('bar-hunger').style.width = player.hunger+'%'; document.getElementById('val-hunger').textContent = Math.round(player.hunger);
+    document.getElementById('bar-thirst').style.width = player.thirst+'%'; document.getElementById('val-thirst').textContent = Math.round(player.thirst);
+    document.getElementById('bar-echo').style.width = player.echo+'%'; document.getElementById('val-echo').textContent = Math.round(player.echo);
   }
 
-  camTarget=[player.x, 0.85, player.z];
-  ctx.fillStyle='#0e1012'; ctx.fillRect(0,0,W,H);
-
-  drawGroundQuad([[-25,0,-21],[25,0,-21],[25,0,21],[-25,0,21]],'#2b2d2a');
-  drawGroundQuad([[-23,0,-19],[-5.2,0,-19],[-5.2,0,-4.6],[-23,0,-4.6]],'#383a36','#252724');
-  drawGroundQuad([[5.2,0,-19],[23,0,-19],[23,0,-4.6],[5.2,0,-4.6]],'#383a36','#252724');
-  drawGroundQuad([[-23,0,4.6],[-5.2,0,4.6],[-5.2,0,19],[-23,0,19]],'#383a36','#252724');
-  drawGroundQuad([[5.2,0,4.6],[23,0,4.6],[23,0,19],[5.2,0,19]],'#383a36','#252724');
-  drawGroundQuad([[-24,0,-4.2],[24,0,-4.2],[24,0,4.2],[-24,0,4.2]],'#1f2223');
-  drawGroundQuad([[-4.6,0,-20],[4.6,0,-20],[4.6,0,20],[-4.6,0,20]],'#1f2223');
-  for(let x=-20;x<=20;x+=4.5){ if(Math.abs(x)<5) continue; drawGroundQuad([[x-1,0.01,-0.15],[x+1,0.01,-0.15],[x+1,0.01,0.15],[x-1,0.01,0.15]],'#787365'); }
-  for(let z=-17;z<=17;z+=4.5){ if(Math.abs(z)<5) continue; drawGroundQuad([[-0.15,0.01,z-1],[0.15,0.01,z-1],[0.15,0.01,z+1],[-0.15,0.01,z+1]],'#787365'); }
-
-  for(const r of rings){
-    const p=project([r.x,0.05,r.z]);
-    ctx.strokeStyle=r.color; ctx.globalAlpha=Math.max(0,1-r.r/r.maxR); ctx.lineWidth=2;
-    ctx.beginPath(); ctx.ellipse(p.x,p.y,r.r*camScale*p.persp,r.r*camScale*Math.sin(camPitch)*p.persp,0,0,Math.PI*2); ctx.stroke();
-  }
-  ctx.globalAlpha=1;
-
-  const polys=[];
-  for(const b of buildings){
-    pushBox(polys,[b.w,b.h,b.d],[b.x,b.h/2,b.z],p=>p,b.wall);
-    pushBox(polys,[b.w+0.3,0.35,b.d+0.3],[b.x,b.h+0.15,b.z],p=>p,b.roof);
-    pushBox(polys,[b.w+0.35,0.22,b.d+0.35],[b.x,b.h-0.45,b.z],p=>p,b.trim);
-    pushBox(polys,[1.4,0.9,1.2],[b.x-b.w*0.25,b.h+0.6,b.z-b.d*0.2],p=>p,0x7a7e7c);
-    if(b.kind==='hospital'){
-      pushBox(polys,[2.4,0.16,0.65],[b.x+0.8,b.h+0.42,b.z+0.6],p=>p,0xb4553c,1.2);
-      pushBox(polys,[0.65,0.16,2.4],[b.x+0.8,b.h+0.42,b.z+0.6],p=>p,0xb4553c,1.2);
-      pushBox(polys,[3.6,0.3,2.2],[b.x+1.5,2.3,b.z+b.d/2+1.0],p=>p,0x524e48);
-    }
-    if(b.kind==='shop') pushBox(polys,[6.2,0.25,1.4],[b.x,2.5,b.z+b.d/2+0.6],p=>p,0xb4553c);
-  }
-  for(const v of vehicles){
-    const xv=p=>add3(rotY(p,v.rot),[v.x,0,v.z]);
-    pushBox(polys,[v.w,0.72,v.d],[0,0.62,0],xv,v.body);
-    pushBox(polys,[v.w*0.62,0.78,v.d*0.88],[-v.w*0.08,1.32,0],xv,v.body);
-    pushBox(polys,[v.w+0.04,0.22,v.d+0.04],[0,0.62,0],xv,v.stripe);
-    if(v.kind==='ambulance') pushBox(polys,[0.35,0.18,0.8],[0.6,1.78,0],xv,0xb4553c,1.4);
-    for(const wx of [-v.w*0.32,v.w*0.32]) for(const wz of [-v.d*0.48,v.d*0.48]) pushBox(polys,[0.6,0.6,0.28],[wx,0.3,wz],xv,0x1e2022);
-  }
-  for(const br of barriers){
-    pushBox(polys,[br.w,0.88,br.d],[br.x,0.44,br.z],p=>p,0x6f6c64);
-    pushBox(polys,[br.w*0.92,0.18,br.d*0.55],[br.x,0.94,br.z],p=>p,0x858177);
-  }
-  for(const l of streetLamps){
-    pushBox(polys,[0.18,4.4,0.18],[l.x,2.2,l.z],p=>p,0x3b3f42);
-    pushBox(polys,[1.2,0.14,0.16],[l.x+(l.x<0?0.5:-0.5),4.35,l.z],p=>p,0x3b3f42);
-    if(l.lit) pushBox(polys,[0.35,0.18,0.28],[l.x+(l.x<0?1.0:-1.0),4.22,l.z],p=>p,0xdfa45b,2.0);
-  }
-  for(const tr of deadTrees){
-    pushBox(polys,[0.34*tr.s,2.8*tr.s,0.34*tr.s],[tr.x,1.4*tr.s,tr.z],p=>p,0x453a30);
-    pushBox(polys,[1.8*tr.s,0.22*tr.s,0.22*tr.s],[tr.x+0.5*tr.s,2.4*tr.s,tr.z],p=>p,0x453a30);
-    pushBox(polys,[0.22*tr.s,0.22*tr.s,1.5*tr.s],[tr.x,2.7*tr.s,tr.z-0.4*tr.s],p=>p,0x453a30);
-  }
-  for(const it of interactables){
-    if(it.type==='loot'){
-      pushBox(polys,[0.95,0.65,0.75],[it.x,0.32,it.z],p=>p,it.done?0x3b3e40:0xa37846);
-      if(!it.done) pushBox(polys,[0.98,0.12,0.78],[it.x,0.68,it.z],p=>p,0xdfa45b,1.2);
-    } else if(it.type==='fire'){
-      pushBox(polys,[1.1,0.22,0.28],[it.x,0.11,it.z],p=>p,0x523c2a);
-      pushBox(polys,[0.28,0.22,1.1],[it.x,0.11,it.z],p=>p,0x523c2a);
-      if(it.done){ const fh=0.75+Math.sin(t*14)*0.18; pushBox(polys,[0.42,fh,0.42],[it.x,0.22+fh/2,it.z],p=>p,0xdfa45b,2.2); }
-    } else if(it.type==='rift'){
-      for(let i=0;i<5;i++){ const a=i*1.25+0.2, ox=Math.cos(a)*0.85, oz=Math.sin(a)*0.85, h=1.4+(i%2)*0.9; pushBox(polys,[0.48,h,0.48],[it.x+ox,h/2,it.z+oz],p=>p,0x5ec7d6,1.6); }
+  // --- Assemble All Draw Calls for Current Frame ---
+  const drawCalls = [[worldMesh, M4.ident()]];
+  for (const it of interactables) {
+    if (it.type === 'loot') {
+      drawCalls.push([it.done ? crateOpenMesh : crateClosedMesh, M4.translate(M4.ident(), it.x, 0.16, it.z)]);
+    } else if (it.type === 'fire' && it.done) {
+      const s = 0.9 + Math.sin(t*16)*0.14;
+      drawCalls.push([flameMesh, M4.scale(M4.rotY(M4.translate(M4.ident(), it.x, 0.18, it.z), t*3), 1, s, 1)]);
     }
   }
 
-  renderHumanoid3D(polys, player, t, false);
-  for(const h of hollows) if(h.hp>0) renderHumanoid3D(polys, h, t+h.phase, true);
+  const heroData = getCharacterDrawCalls(heroRigs[heroIdx], player, t, false);
+  for (const c of heroData.calls) drawCalls.push(c);
 
-  polys.sort((a,b)=>a.z-b.z);
-  for(const poly of polys){
-    if(poly.shadow){ ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(poly.x,poly.y,poly.rx,poly.ry,0,0,Math.PI*2); ctx.fill(); continue; }
-    ctx.fillStyle=poly.fill; ctx.strokeStyle='rgba(12,14,16,0.32)'; ctx.lineWidth=0.7;
-    ctx.beginPath(); ctx.moveTo(poly.pts[0].x,poly.pts[0].y); ctx.lineTo(poly.pts[1].x,poly.pts[1].y); ctx.lineTo(poly.pts[2].x,poly.pts[2].y); ctx.lineTo(poly.pts[3].x,poly.pts[3].y); ctx.closePath();
-    ctx.fill(); ctx.stroke();
+  for (const h of hollows) {
+    if (h.hp <= 0) continue;
+    const hd = getCharacterDrawCalls(HOLLOW_RIGS[h.variant], h, t + h.phase, true);
+    for (const c of hd.calls) drawCalls.push(c);
   }
 
-  for(const it of interactables){
-    if(Math.hypot(it.x-player.x, it.z-player.z)<3.4){
-      const p=project([it.x,1.4,it.z]);
-      ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
-      ctx.fillStyle='rgba(15,17,19,0.86)'; ctx.fillRect(p.x-66,p.y-16,132,20);
-      ctx.fillStyle=it.done?'#9aa09e':'#dfa45b';
-      const txt = it.type==='fire'?(it.done?'篝火已点燃':'[E] 点燃篝火'):(it.done?`${it.name}（已空）`:(it.searched?`[E] 打开 ${it.name}`:`[E] 搜索 ${it.name}`));
-      ctx.fillText(txt, p.x, p.y-2);
+  // --- Sun & Camera Matrices ---
+  const hh = gameMinutes / 60;
+  const nightF = (hh >= 19 || hh < 5) ? 1.0 : (hh >= 17 ? (hh - 17)/2 : 0.0);
+  const sunDir = vNorm([0.52, 0.82 - nightF*0.25, 0.44]);
+  const lightView = M4.lookAt([player.x + sunDir[0]*28, sunDir[1]*28, player.z + sunDir[2]*28], [player.x, 0, player.z]);
+  const lightVP = M4.mul(M4.ortho(-22, 22, -22, 22, 2, 68), lightView);
+
+  // PASS 1: Render 2048x2048 Directional Shadow Map
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
+  gl.viewport(0, 0, SHADOW_RES, SHADOW_RES);
+  gl.enable(gl.DEPTH_TEST);
+  gl.disable(gl.CULL_FACE);
+  gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(shadowProg);
+  gl.uniformMatrix4fv(uShadowLVP, false, lightVP);
+  for (const [mesh, mat] of drawCalls) {
+    gl.bindVertexArray(mesh.vao);
+    gl.uniformMatrix4fv(uShadowMod, false, mat);
+    gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+  }
+
+  // PASS 2: Render MainLit Scene with PCF Soft Shadows + Multi-Point Lights
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+  gl.clearColor(0.06, 0.07, 0.08, 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  const lookY = camDist < 7 ? 1.05 : 0.85;
+  const eye = [
+    player.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+    lookY + Math.sin(camPitch) * camDist,
+    player.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist
+  ];
+  const vp = M4.mul(M4.persp(0.60, W / H, 0.4, 120.0), M4.lookAt(eye, [player.x, lookY, player.z]));
+
+  gl.useProgram(mainProg);
+  gl.uniformMatrix4fv(U.uVP, false, vp);
+  gl.uniformMatrix4fv(U.uLightVP, false, lightVP);
+  gl.uniform3fv(U.uCamPos, eye);
+  gl.uniform3fv(U.uSunDir, sunDir);
+
+  const boost = player.hasNightPupil ? 1.45 : 1.0;
+  gl.uniform3f(U.uSunCol, (1.28 - nightF*0.85)*boost, (1.06 - nightF*0.72)*boost, (0.86 - nightF*0.50)*boost);
+  gl.uniform3f(U.uSkyCol, (0.34 - nightF*0.16)*boost, (0.40 - nightF*0.18)*boost, (0.48 - nightF*0.18)*boost);
+  gl.uniform3f(U.uGndCol, 0.16, 0.14, 0.12);
+  gl.uniform3f(U.uFogCol, 0.05, 0.06, 0.07);
+  gl.uniform1f(U.uFogDensity, player.hasNightPupil ? 0.00028 : 0.00062);
+
+  // 6 Dynamic Point Lights: [0] Handheld Lantern, [1] Campfire, [2] Cyan Rift, [3] Streetlamp NW, [4] Streetlamp SE, [5] Hospital Red Cross
+  const ptPos = new Float32Array(24), ptCol = new Float32Array(18);
+  const setPt = (i, x, y, z, rad, r, g, b) => {
+    ptPos[i*4]=x; ptPos[i*4+1]=y; ptPos[i*4+2]=z; ptPos[i*4+3]=rad;
+    ptCol[i*3]=r; ptCol[i*3+1]=g; ptCol[i*3+2]=b;
+  };
+  if (heroData.lanternWorld) {
+    const lw = heroData.lanternWorld;
+    setPt(0, lw[0], lw[1], lw[2], player.hasNightPupil ? 13.5 : 9.5, 2.2, 1.45, 0.72);
+  }
+  const fireObj = interactables.find(i=>i.id==='campfire');
+  if (fireObj.done) {
+    const fl = 1.0 + Math.sin(t*17)*0.15;
+    setPt(1, fireObj.x, 0.85, fireObj.z, 12.0, 2.6*fl, 1.45*fl, 0.58*fl);
+  }
+  const rp = 0.88 + Math.sin(t*2.8)*0.15;
+  setPt(2, 15.5, 1.5, 1.5, 11.5, 0.45*rp, 1.85*rp, 2.25*rp); // Cyan Rift
+  setPt(3, -4.6, 4.1, -4.2, 9.5, 1.35, 0.98, 0.55);          // NW Streetlamp
+  setPt(4,  4.6, 4.1,  4.2, 9.5, 1.35, 0.98, 0.55);          // SE Streetlamp
+  setPt(5, -11.2, 8.0, -7.6, 7.5, 1.4, 0.35, 0.22);          // Hospital Red Cross glow
+
+  gl.uniform4fv(U.uPtPos, ptPos);
+  gl.uniform3fv(U.uPtCol, ptCol);
+
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+  gl.uniform1i(U.uShadowMap, 0);
+
+  for (const [mesh, mat] of drawCalls) {
+    gl.bindVertexArray(mesh.vao);
+    gl.uniformMatrix4fv(U.uModel, false, mat);
+    gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+  }
+
+  // --- Overlay 2D Canvas: Crisp 3D-Projected Sound Ripples & Interaction Prompts ---
+  uictx.clearRect(0, 0, W, H);
+  const proj2D = (wx, wy, wz) => {
+    const c0 = vp[0]*wx + vp[4]*wy + vp[8]*wz + vp[12];
+    const c1 = vp[1]*wx + vp[5]*wy + vp[9]*wz + vp[13];
+    const cw = vp[3]*wx + vp[7]*wy + vp[11]*wz + vp[15];
+    if (cw <= 0.05) return null;
+    return { x: (c0/cw * 0.5 + 0.5) * W, y: (0.5 - c1/cw * 0.5) * H, w: cw };
+  };
+
+  for (const r of rings) {
+    uictx.strokeStyle = r.color;
+    uictx.globalAlpha = Math.max(0, 1 - r.r / r.maxR);
+    uictx.lineWidth = 2;
+    uictx.beginPath();
+    for (let i=0; i<=28; i++) {
+      const a = (i/28)*Math.PI*2;
+      const p = proj2D(r.x + Math.cos(a)*r.r, 0.08, r.z + Math.sin(a)*r.r);
+      if (!p) continue;
+      if (i===0) uictx.moveTo(p.x, p.y); else uictx.lineTo(p.x, p.y);
+    }
+    uictx.stroke();
+  }
+  uictx.globalAlpha = 1;
+
+  for (const it of interactables) {
+    if (Math.hypot(it.x - player.x, it.z - player.z) < 3.4) {
+      const p = proj2D(it.x, 1.35, it.z);
+      if (!p) continue;
+      uictx.font = 'bold 11px sans-serif'; uictx.textAlign = 'center';
+      uictx.fillStyle = 'rgba(15,17,19,0.88)'; uictx.fillRect(p.x-72, p.y-16, 144, 21);
+      uictx.strokeStyle = it.done ? '#3a4044' : '#dfa45b'; uictx.lineWidth = 1; uictx.strokeRect(p.x-72, p.y-16, 144, 21);
+      uictx.fillStyle = it.done ? '#9aa09e' : '#dfa45b';
+      const txt = it.type==='fire' ? (it.done?'篝火已点燃':'[E] 点燃石圈篝火') : (it.done?`${it.name}（已空）`:(it.searched?`[E] 打开 ${it.name}`:`[E] 搜索 ${it.name}`));
+      uictx.fillText(txt, p.x, p.y - 2);
     }
   }
-
-  const hp=project([player.x,1.0,player.z]);
-  if(player.lamp){
-    const rad=player.hasNightPupil?270:195;
-    const g=ctx.createRadialGradient(hp.x,hp.y,12,hp.x,hp.y,rad);
-    g.addColorStop(0,'rgba(223,164,91,0.26)'); g.addColorStop(1,'rgba(223,164,91,0)');
-    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(hp.x,hp.y,rad,0,Math.PI*2); ctx.fill();
-  }
-  const fireObj=interactables.find(i=>i.id==='campfire');
-  if(fireObj.done){
-    const fp=project([fireObj.x,0.8,fireObj.z]);
-    const fg=ctx.createRadialGradient(fp.x,fp.y,10,fp.x,fp.y,190);
-    fg.addColorStop(0,'rgba(223,164,91,0.38)'); fg.addColorStop(1,'rgba(223,164,91,0)');
-    ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(fp.x,fp.y,190,0,Math.PI*2); ctx.fill();
-  }
-  const hh=gameMinutes/60, nightA=hh>=19||hh<6?0.54:0.24;
-  const vig=ctx.createRadialGradient(hp.x,hp.y,player.hasNightPupil?220:145,hp.x,hp.y,Math.max(W,H)*0.72);
-  vig.addColorStop(0,'rgba(10,12,15,0)'); vig.addColorStop(1,`rgba(10,12,15,${nightA})`);
-  ctx.fillStyle=vig; ctx.fillRect(0,0,W,H);
 }
 
 renderHotbar();
-addFeed('已加入【定时翻找搜索（带蹲下动作与噪音）】和【负重背包系统】！','cyan');
-addFeed('靠近物资箱按 E 搜索，按 B / Tab 或点右上角「🎒 背包」整理与使用物资。','amber');
+addFeed('✨ 已升级为 WebGL2 硬件精雕低多边形引擎 + 2048px 实时柔和阴影！', 'cyan');
+addFeed('按 V（或滚轮拉近）可近距离 360° 检视角色模型细节；按 H 切换林夏 / 陈烬 / 赵禾。', 'amber');
 requestAnimationFrame(loop);
 </script>
 </body>
