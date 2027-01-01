@@ -3,28 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>《余温》AFTERGLOW · WebGL2 八大区域 36 地标无缝 3D 全图版 v7</title>
+<title>《余温》AFTERGLOW · WebGL2 八大区域 36 地标无缝 3D 全图版 v8</title>
 <style>
-  :root{
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none}
+  html,body{width:100%;background:#0f1113;color:#e6e2da;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow:hidden}
+  #stage-root{
     --bg:#0f1113; --panel:rgba(18,21,24,0.91); --panel-solid:#171b1e; --line:#2c3338;
     --text:#e6e2da; --muted:#9aa09e; --dim:#6e7674;
     --rust:#b4553c; --amber:#dfa45b; --cyan:#5ec7d6; --olive:#8a9a6b; --wheat:#c8a862;
+    position:relative;width:100%;height:640px;min-height:600px;background:#0f1113;overflow:hidden;
   }
-  *{box-sizing:border-box;margin:0;padding:0;user-select:none}
-  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+  @media (min-height: 641px){ #stage-root{height:100vh} }
   canvas#glcanvas{display:block;width:100%;height:100%;cursor:crosshair}
-  canvas#overlay{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+  canvas#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 
-  .hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+  .hud{position:absolute;inset:0;pointer-events:none;z-index:10}
   .hud button,.hud .slot,.hud canvas#minimap{pointer-events:auto}
 
-  .top-left{position:absolute;top:12px;left:12px;width:296px;background:var(--panel);border:1px solid var(--line);padding:10px 12px;backdrop-filter:blur(6px)}
+  .top-left{position:absolute;top:12px;left:12px;width:292px;background:var(--panel);border:1px solid var(--line);padding:10px 12px;backdrop-filter:blur(6px)}
   .eyebrow{font-size:10px;letter-spacing:.18em;color:var(--cyan);text-transform:uppercase}
   .title-row{display:flex;align-items:baseline;justify-content:space-between;margin-top:2px;gap:6px}
   .title-row h1{font-size:16px;letter-spacing:.06em;white-space:nowrap}
   .title-row span{font-size:11px;color:var(--amber);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .minimap-box{margin-top:8px;border:1px solid var(--line);background:#0c0f12;position:relative}
-  canvas#minimap{display:block;width:100%;height:152px;cursor:pointer}
+  canvas#minimap{display:block;width:100%;height:148px;cursor:pointer}
   .mm-bar{display:flex;justify-content:space-between;align-items:center;padding:4px 7px;font-size:10px;color:var(--muted);border-top:1px solid var(--line);background:#121619}
   .mm-bar b{color:var(--amber)}
   .obj-box{margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.45}
@@ -39,7 +41,7 @@
   .region-banner .rb-name{font-size:17px;font-weight:700;letter-spacing:.14em;color:var(--text);margin-top:1px}
 
   .top-right{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-  .clock-card{background:var(--panel);border:1px solid var(--line);padding:8px 12px;min-width:232px;backdrop-filter:blur(6px)}
+  .clock-card{background:var(--panel);border:1px solid var(--line);padding:8px 12px;min-width:228px;backdrop-filter:blur(6px)}
   .era-line{font-size:11px;color:var(--amber);letter-spacing:.05em;display:flex;justify-content:space-between;gap:10px}
   .time-line{font-size:21px;font-weight:700;letter-spacing:.06em;margin-top:2px;display:flex;align-items:baseline;justify-content:space-between}
   .time-sub{font-size:11px;color:var(--muted);font-weight:400}
@@ -61,7 +63,7 @@
   .search-fill{height:100%;background:var(--amber);width:0%}
   .search-tip{font-size:10px;color:var(--muted);margin-top:5px}
 
-  .bottom-left{position:absolute;bottom:12px;left:12px;width:236px;background:var(--panel);border:1px solid var(--line);padding:10px 12px;backdrop-filter:blur(6px)}
+  .bottom-left{position:absolute;bottom:12px;left:12px;width:232px;background:var(--panel);border:1px solid var(--line);padding:10px 12px;backdrop-filter:blur(6px)}
   .stat-row{display:grid;grid-template-columns:50px 1fr 32px;align-items:center;gap:8px;margin-bottom:5px;font-size:11px;color:var(--muted)}
   .stat-row:last-child{margin-bottom:0}
   .bar{height:7px;background:#0c0e10;border:1px solid #262c30;overflow:hidden}
@@ -84,7 +86,7 @@
   .slot .ico{font-size:17px;line-height:1}
   .slot .lbl{font-size:9px;color:var(--muted);margin-top:2px;max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-  .bottom-right{position:absolute;bottom:12px;right:12px;width:300px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .bottom-right{position:absolute;bottom:12px;right:12px;width:296px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
   .feed{width:100%;max-height:108px;overflow:hidden;display:flex;flex-direction:column;gap:4px}
   .feed-msg{background:rgba(15,17,19,.88);border-left:2px solid var(--line);padding:5px 9px;font-size:11px;color:var(--muted);line-height:1.4}
   .feed-msg.amber{border-color:var(--amber);color:var(--text)}
@@ -93,250 +95,251 @@
   .controls-hint{background:var(--panel);border:1px solid var(--line);padding:6px 9px;font-size:10px;color:var(--dim);line-height:1.55;width:100%}
   .controls-hint kbd{background:#23282c;border:1px solid #394147;color:var(--text);padding:0 4px;border-radius:2px;font-family:monospace}
 
-  .modal-backdrop{position:fixed;inset:0;background:rgba(8,10,12,.86);display:none;align-items:center;justify-content:center;z-index:30;backdrop-filter:blur(4px)}
+  .modal-backdrop{position:absolute;inset:0;background:rgba(8,10,12,.86);display:none;align-items:center;justify-content:center;z-index:30;backdrop-filter:blur(4px)}
   .modal-backdrop.open{display:flex}
-  .modal{background:var(--panel-solid);border:1px solid var(--line);width:min(940px,95vw);max-height:90vh;overflow:auto}
-  .modal.narrow{width:min(720px,94vw)}
-  .modal-head{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line)}
-  .modal-head h2{font-size:15px;letter-spacing:.06em;color:var(--amber)}
+  .modal{background:var(--panel-solid);border:1px solid var(--line);width:min(920px,95%);max-height:90%;overflow:auto}
+  .modal.narrow{width:min(700px,94%)}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;border-bottom:1px solid var(--line)}
+  .modal-head h2{font-size:14px;letter-spacing:.06em;color:var(--amber)}
   .modal-close{background:none;border:1px solid var(--line);color:var(--muted);padding:4px 10px;cursor:pointer;font-size:12px}
   .modal-close:hover{color:var(--text);border-color:var(--text)}
-  .modal-body{padding:14px 16px}
+  .modal-body{padding:13px 15px}
 
-  /* Full Interactive World Map Modal (8 Regions / 36 Locations Teleport) */
-  .fullmap-layout{display:grid;grid-template-columns:1fr 290px;gap:14px}
-  .world-map-wrap{position:relative;border:1px solid var(--line);background:#121518;overflow:hidden;aspect-ratio:32/22}
-  .world-map-wrap img{width:100%;height:100%;object-fit:cover;display:block;opacity:.88}
+  .fullmap-layout{display:grid;grid-template-columns:1fr 280px;gap:12px}
+  .world-map-wrap{position:relative;border:1px solid var(--line);background:#16191c;overflow:hidden;aspect-ratio:32/22}
+  canvas#world-map-canvas{width:100%;height:100%;display:block}
   .wpin{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:1.5px solid #111;cursor:pointer;transition:transform .15s;z-index:2}
   .wpin:hover,.wpin.sel{transform:scale(1.55);border-color:#fff;z-index:4}
   .wpin.faction{background:#6b9e75} .wpin.story{background:#dfa45b} .wpin.loot{background:#c9b36b} .wpin.danger{background:#c94e38} .wpin.trade{background:#b87b44}
   .map-player-pin{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--cyan);border:2px solid #fff;box-shadow:0 0 0 5px rgba(94,199,214,.35);z-index:5;pointer-events:none}
-  .loc-side{display:flex;flex-direction:column;gap:8px;max-height:520px}
+  .loc-side{display:flex;flex-direction:column;gap:7px;max-height:480px}
   .reg-tabs{display:flex;flex-wrap:wrap;gap:4px}
   .rtab{background:#121619;border:1px solid var(--line);color:var(--muted);padding:3px 7px;font-size:10px;cursor:pointer}
   .rtab.on,.rtab:hover{border-color:var(--amber);color:var(--amber);background:rgba(223,164,91,.1)}
-  .loc-scroll{flex:1;overflow:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px;max-height:260px}
-  .loc-item{background:#121619;border:1px solid var(--line);padding:7px 9px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .loc-scroll{flex:1;overflow:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px;max-height:230px}
+  .loc-item{background:#121619;border:1px solid var(--line);padding:6px 8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px}
   .loc-item:hover,.loc-item.sel{border-color:var(--amber);background:rgba(223,164,91,.09)}
   .loc-item .ln{font-size:12px;font-weight:600;color:var(--text)}
   .loc-item .ls{font-size:10px;color:var(--muted)}
   .tp-mini{background:#1f2529;border:1px solid var(--cyan);color:var(--cyan);padding:3px 8px;font-size:10px;cursor:pointer;white-space:nowrap}
   .tp-mini:hover{background:var(--cyan);color:#101417}
-  .loc-card{background:#121619;border:1px solid var(--line);padding:10px 11px;font-size:11px;line-height:1.55}
-  .loc-card h3{font-size:14px;color:var(--amber);margin-bottom:2px}
-  .loc-card .lq{color:var(--muted);border-left:2px solid var(--rust);padding-left:8px;margin:6px 0;font-style:italic}
+  .loc-card{background:#121619;border:1px solid var(--line);padding:9px 10px;font-size:11px;line-height:1.5}
+  .loc-card h3{font-size:13px;color:var(--amber);margin-bottom:2px}
+  .loc-card .lq{color:var(--muted);border-left:2px solid var(--rust);padding-left:8px;margin:5px 0;font-style:italic}
 
-  .inv-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:12px;color:var(--muted)}
-  .cap-bar{width:180px;height:8px;background:#0c0e10;border:1px solid var(--line);display:inline-block;vertical-align:middle;margin-left:8px;overflow:hidden}
+  .inv-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:var(--muted)}
+  .cap-bar{width:160px;height:8px;background:#0c0e10;border:1px solid var(--line);display:inline-block;vertical-align:middle;margin-left:8px;overflow:hidden}
   .cap-fill{height:100%;background:var(--amber);transition:width .2s}
-  .inv-grid{display:grid;grid-template-columns:1fr 240px;gap:14px}
-  .inv-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;align-content:start}
-  .item-card{background:#13171a;border:1px solid var(--line);padding:9px 10px;cursor:pointer;display:flex;align-items:center;gap:9px;transition:.15s}
+  .inv-grid{display:grid;grid-template-columns:1fr 230px;gap:12px}
+  .inv-list{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;align-content:start}
+  .item-card{background:#13171a;border:1px solid var(--line);padding:8px 9px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.15s}
   .item-card:hover,.item-card.sel{border-color:var(--amber);background:rgba(223,164,91,.09)}
-  .item-ico{font-size:22px;width:28px;text-align:center;flex-shrink:0}
+  .item-ico{font-size:20px;width:26px;text-align:center;flex-shrink:0}
   .item-info{min-width:0;flex:1}
   .item-name{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .item-meta{font-size:10px;color:var(--muted);margin-top:2px}
-  .detail-box{background:#13171a;border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;min-height:220px}
-  .detail-title{font-size:15px;font-weight:700;color:var(--amber)}
+  .detail-box{background:#13171a;border:1px solid var(--line);padding:11px;display:flex;flex-direction:column;min-height:200px}
+  .detail-title{font-size:14px;font-weight:700;color:var(--amber)}
   .detail-cat{font-size:11px;color:var(--dim);margin-top:2px}
-  .detail-desc{font-size:12px;color:var(--text);line-height:1.65;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);flex:1}
-  .detail-actions{display:flex;gap:8px;margin-top:12px}
+  .detail-desc{font-size:12px;color:var(--text);line-height:1.6;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);flex:1}
+  .detail-actions{display:flex;gap:8px;margin-top:10px}
   .act-btn{flex:1;padding:7px 10px;font-size:12px;cursor:pointer;border:1px solid var(--amber);background:rgba(223,164,91,.15);color:var(--amber);font-weight:600}
   .act-btn:hover{background:var(--amber);color:#111}
   .act-btn.danger{border-color:var(--rust);background:rgba(180,85,60,.12);color:#f0b6a6}
   .act-btn.danger:hover{background:var(--rust);color:#fff}
   .act-btn:disabled{opacity:.35;cursor:not-allowed}
 
-  .loot-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-  .loot-row{display:flex;align-items:center;justify-content:space-between;background:#13171a;border:1px solid var(--line);padding:9px 12px}
-  .loot-left{display:flex;align-items:center;gap:10px}
-  .take-btn{background:#1f2428;border:1px solid var(--amber);color:var(--amber);padding:5px 12px;font-size:11px;cursor:pointer}
+  .loot-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+  .loot-row{display:flex;align-items:center;justify-content:space-between;background:#13171a;border:1px solid var(--line);padding:8px 11px}
+  .loot-left{display:flex;align-items:center;gap:9px}
+  .take-btn{background:#1f2428;border:1px solid var(--amber);color:var(--amber);padding:5px 11px;font-size:11px;cursor:pointer}
   .take-btn:hover{background:var(--amber);color:#111}
 
-  .radio-grid{display:grid;grid-template-columns:165px 1fr;gap:16px}
+  .radio-grid{display:grid;grid-template-columns:144px 1fr;gap:14px}
   .portrait-frame{background:#121518;border:1px solid var(--amber);aspect-ratio:1/1;overflow:hidden;display:flex;align-items:center;justify-content:center}
-  .portrait-frame img{width:100%;height:100%;object-fit:contain}
-  .dialog-text{font-size:13px;line-height:1.7;border-left:2px solid var(--amber);padding-left:11px;margin-bottom:12px}
-  .choice-btn{width:100%;margin-top:6px;background:#1f2428;border:1px solid var(--line);color:var(--text);padding:8px 10px;text-align:left;font-size:12px;cursor:pointer}
+  .portrait-frame img{width:100%;height:100%;object-fit:cover}
+  .dialog-text{font-size:12px;line-height:1.65;border-left:2px solid var(--amber);padding-left:10px;margin-bottom:10px}
+  .choice-btn{width:100%;margin-top:5px;background:#1f2428;border:1px solid var(--line);color:var(--text);padding:7px 9px;text-align:left;font-size:12px;cursor:pointer}
   .choice-btn:hover{border-color:var(--amber);background:rgba(223,164,91,.12)}
 
-  @media(max-width:960px){
-    .top-left{width:214px;padding:8px 9px}
-    canvas#minimap{height:112px}
+  @media(max-width:920px){
+    .top-left{width:206px;padding:7px 8px}
+    canvas#minimap{height:104px}
     .obj-box,.bottom-right{display:none}
-    .bottom-left{width:190px;padding:8px 9px}
-    .bottom-center{left:auto;right:12px;transform:none;bottom:12px;align-items:flex-end}
-    .stance-bar{gap:6px;padding:4px 8px;font-size:10px}
-    .slot{width:41px;height:41px}
+    .bottom-left{width:184px;padding:7px 8px}
+    .bottom-center{left:auto;right:10px;transform:none;bottom:10px;align-items:flex-end}
+    .stance-bar{gap:5px;padding:3px 7px;font-size:10px}
+    .slot{width:40px;height:40px}
     .fullmap-layout,.inv-grid,.radio-grid{grid-template-columns:1fr}
     .inv-list{grid-template-columns:1fr}
   }
 </style>
 </head>
 <body>
-<canvas id="glcanvas"></canvas>
-<canvas id="overlay"></canvas>
+<div id="stage-root">
+  <canvas id="glcanvas"></canvas>
+  <canvas id="overlay"></canvas>
 
-<div class="hud">
-  <div class="top-left">
-    <div class="eyebrow">SEAMLESS 3D FULL WORLD · 8 REGIONS · 36 LOCATIONS</div>
-    <div class="title-row">
-      <h1>《余温》3D 全图</h1>
-      <span id="hero-label">旧城废墟 · 第三人民医院</span>
-    </div>
-    <div class="minimap-box">
-      <canvas id="minimap" width="272" height="152" title="点击小地图任意区域可直接快速传送"></canvas>
-      <div class="mm-bar">
-        <span>坐标 <b id="coord-txt">-52, -3</b></span>
-        <span>已探索 <b id="exp-txt">1 / 36</b>（点击传送）</span>
+  <div class="hud">
+    <div class="top-left">
+      <div class="eyebrow">SEAMLESS 3D FULL WORLD · 8 REGIONS · 36 LOCATIONS</div>
+      <div class="title-row">
+        <h1>《余温》3D 全图</h1>
+        <span id="hero-label">旧城废墟 · 第三人民医院</span>
       </div>
-    </div>
-    <div class="obj-box">
-      <div class="obj-item" id="obj-map"><span class="obj-dot"></span>按 M 打开 36 地标全图（或按 G 鸟瞰全图）</div>
-      <div class="obj-item" id="obj-enter"><span class="obj-dot"></span>推门进入全图 10 栋室内建筑（医院/白塔/灯塔/谷仓等）</div>
-      <div class="obj-item" id="obj-loot"><span class="obj-dot"></span>按 E 搜索各区域物资箱或与城门白旗共鸣体对话</div>
-    </div>
-  </div>
-
-  <div class="region-banner" id="region-banner">
-    <div class="rb-sub" id="rb-sub">当前踏入区域</div>
-    <div class="rb-name" id="rb-name">旧城废墟</div>
-  </div>
-
-  <div class="top-right">
-    <div class="clock-card">
-      <div class="era-line"><span id="reg-badge">旧城废墟</span><span>第 1 年 · 春</span></div>
-      <div class="time-line"><span id="clock-txt">17:25</span><span class="time-sub" id="phase-txt">黄昏将至</span></div>
-    </div>
-    <button class="radio-pill" id="radio-btn" onclick="openRadio()">
-      <span class="radio-dot"></span>
-      <span id="radio-label">FM 87.6 灯塔 · 18:00 播报</span>
-    </button>
-    <div class="quick-btns">
-      <button class="qbtn" onclick="openMap()">🗺️ 全图传送 (M)</button>
-      <button class="qbtn" id="bird-btn" onclick="toggleBirdView()">🌍 全图鸟瞰 (G)</button>
-      <button class="qbtn" onclick="openBackpack()">🎒 背包 (B)</button>
-      <button class="qbtn" onclick="tryInteract()">🔎 交互/开门 (E)</button>
-      <button class="qbtn" onclick="cycleHero()">🧑 换角色 (H)</button>
-      <button class="qbtn" onclick="inspectHero()">🔍 近景 (V)</button>
-      <button class="qbtn" onclick="rotateCam()">🔄 旋转 (Q)</button>
-    </div>
-  </div>
-
-  <div class="search-hud" id="search-hud">
-    <div class="search-title" id="search-title">🔎 正在翻找物资...</div>
-    <div class="search-bar"><div class="search-fill" id="search-fill"></div></div>
-    <div class="search-tip">翻找会发出声响，移动可随时中断</div>
-  </div>
-
-  <div class="bottom-left">
-    <div class="stat-row"><span>生命</span><div class="bar"><div class="fill hp" id="bar-hp" style="width:100%"></div></div><span id="val-hp">100</span></div>
-    <div class="stat-row"><span>饱食</span><div class="bar"><div class="fill hunger" id="bar-hunger" style="width:78%"></div></div><span id="val-hunger">78</span></div>
-    <div class="stat-row"><span>水分</span><div class="bar"><div class="fill thirst" id="bar-thirst" style="width:74%"></div></div><span id="val-thirst">74</span></div>
-    <div class="stat-row"><span>回响值</span><div class="bar"><div class="fill echo" id="bar-echo" style="width:12%"></div></div><span id="val-echo">12</span></div>
-    <div class="mut-tag" id="mut-tag">🧬 突变觉醒：夜瞳（全图视野与夜光增强）</div>
-  </div>
-
-  <div class="bottom-center">
-    <div class="stance-bar">
-      <span>动作：<b id="anim-txt">IDLE</b></span>
-      <span>负重：<b id="weight-txt">0.0/15.0kg</b></span>
-      <span>提灯：<b id="lamp-txt">开</b></span>
-      <span>击倒：<b id="kill-txt">0</b></span>
-    </div>
-    <div class="hotbar" id="hotbar"></div>
-  </div>
-
-  <div class="bottom-right">
-    <div class="feed" id="feed"></div>
-    <div class="controls-hint">
-      <kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 疾跑 · <kbd>M</kbd> 36点全图传送 · <kbd>G</kbd> 全图鸟瞰 · <kbd>滚轮</kbd> 无级缩放<br>
-      <kbd>E</kbd> 开门/搜刮/对话 · <kbd>左键/Space</kbd> 挥棒 · <kbd>B/Tab</kbd> 背包 · <kbd>H</kbd> 换角色 · <kbd>Q</kbd> 旋转
-    </div>
-  </div>
-</div>
-
-<!-- Full Interactive 8-Region 36-Location World Map & Fast Travel Modal -->
-<div class="modal-backdrop" id="map-modal">
-  <div class="modal">
-    <div class="modal-head">
-      <h2>🗺️ 《余温》240m×176m 无缝 3D 全图 · 八大区域 / 36 处可探索地标（点击圆点或右侧按钮直接传送）</h2>
-      <button class="modal-close" onclick="closeModal('map-modal')">关闭 [Esc]</button>
-    </div>
-    <div class="modal-body">
-      <div class="fullmap-layout">
-        <div class="world-map-wrap" id="world-map-wrap">
-          <img id="world-map-img" src="../assets/maps/world-map-expanded.png" alt="世界大地图">
-          <div class="map-player-pin" id="map-player-pin" title="当前所在位置"></div>
-        </div>
-        <div class="loc-side">
-          <div class="reg-tabs" id="reg-tabs"></div>
-          <div class="loc-scroll" id="loc-scroll"></div>
-          <div class="loc-card" id="loc-card"></div>
+      <div class="minimap-box">
+        <canvas id="minimap" width="268" height="148" title="点击小地图任意区域可直接快速传送"></canvas>
+        <div class="mm-bar">
+          <span>坐标 <b id="coord-txt">-55, -3</b></span>
+          <span>探索 <b id="exp-txt">1 / 36</b>（点击传送）</span>
         </div>
       </div>
-    </div>
-  </div>
-</div>
-
-<!-- Backpack Modal -->
-<div class="modal-backdrop" id="bag-modal">
-  <div class="modal narrow">
-    <div class="modal-head">
-      <h2>🎒 幸存者背包（按 B / Tab / Esc 关闭）</h2>
-      <button class="modal-close" onclick="closeModal('bag-modal')">关闭 [Esc]</button>
-    </div>
-    <div class="modal-body">
-      <div class="inv-header">
-        <span>点击物品查看详情、使用或丢弃</span>
-        <span>负重：<b id="bag-cap-txt" style="color:var(--text)">0.0 / 15.0 kg</b><span class="cap-bar"><span class="cap-fill" id="bag-cap-fill"></span></span></span>
-      </div>
-      <div class="inv-grid">
-        <div class="inv-list" id="bag-list"></div>
-        <div class="detail-box" id="bag-detail"></div>
+      <div class="obj-box">
+        <div class="obj-item" id="obj-map"><span class="obj-dot"></span>按 M 打开 36 地标全图（或按 G 鸟瞰大陆）</div>
+        <div class="obj-item" id="obj-enter"><span class="obj-dot"></span>推门进入全图 10 栋室内建筑（医院/白塔/灯塔/谷仓等）</div>
+        <div class="obj-item" id="obj-loot"><span class="obj-dot"></span>按 E 搜索物资箱或与城门白旗共鸣体对话</div>
       </div>
     </div>
-  </div>
-</div>
 
-<!-- Container Search Modal -->
-<div class="modal-backdrop" id="loot-modal">
-  <div class="modal narrow">
-    <div class="modal-head">
-      <h2 id="loot-title">🔎 搜索结果</h2>
-      <button class="modal-close" onclick="closeModal('loot-modal')">关闭 [Esc]</button>
+    <div class="region-banner" id="region-banner">
+      <div class="rb-sub" id="rb-sub">当前踏入区域</div>
+      <div class="rb-name" id="rb-name">旧城废墟</div>
     </div>
-    <div class="modal-body">
-      <div class="inv-header">
-        <span>发现以下物资，点击拿取进入背包：</span>
-        <button class="take-btn" onclick="takeAllLoot()">全部拿取</button>
+
+    <div class="top-right">
+      <div class="clock-card">
+        <div class="era-line"><span id="reg-badge">旧城废墟</span><span>第 1 年 · 春</span></div>
+        <div class="time-line"><span id="clock-txt">17:25</span><span class="time-sub" id="phase-txt">黄昏将至</span></div>
       </div>
-      <div class="loot-list" id="loot-list"></div>
+      <button class="radio-pill" id="radio-btn" onclick="openRadio()">
+        <span class="radio-dot"></span>
+        <span id="radio-label">FM 87.6 灯塔 · 18:00 播报</span>
+      </button>
+      <div class="quick-btns">
+        <button class="qbtn" onclick="openMap()">🗺️ 全图传送 (M)</button>
+        <button class="qbtn" id="bird-btn" onclick="toggleBirdView()">🌍 全图鸟瞰 (G)</button>
+        <button class="qbtn" onclick="openBackpack()">🎒 背包 (B)</button>
+        <button class="qbtn" onclick="tryInteract()">🔎 交互/开门 (E)</button>
+        <button class="qbtn" onclick="cycleHero()">🧑 换角色 (H)</button>
+        <button class="qbtn" onclick="inspectHero()">🔍 近景 (V)</button>
+        <button class="qbtn" onclick="rotateCam()">🔄 旋转 (Q)</button>
+      </div>
+    </div>
+
+    <div class="search-hud" id="search-hud">
+      <div class="search-title" id="search-title">🔎 正在翻找物资...</div>
+      <div class="search-bar"><div class="search-fill" id="search-fill"></div></div>
+      <div class="search-tip">翻找会发出声响，移动可随时中断</div>
+    </div>
+
+    <div class="bottom-left">
+      <div class="stat-row"><span>生命</span><div class="bar"><div class="fill hp" id="bar-hp" style="width:100%"></div></div><span id="val-hp">100</span></div>
+      <div class="stat-row"><span>饱食</span><div class="bar"><div class="fill hunger" id="bar-hunger" style="width:78%"></div></div><span id="val-hunger">78</span></div>
+      <div class="stat-row"><span>水分</span><div class="bar"><div class="fill thirst" id="bar-thirst" style="width:74%"></div></div><span id="val-thirst">74</span></div>
+      <div class="stat-row"><span>回响值</span><div class="bar"><div class="fill echo" id="bar-echo" style="width:12%"></div></div><span id="val-echo">12</span></div>
+      <div class="mut-tag" id="mut-tag">🧬 突变觉醒：夜瞳（全图视野与夜光增强）</div>
+    </div>
+
+    <div class="bottom-center">
+      <div class="stance-bar">
+        <span>动作：<b id="anim-txt">IDLE</b></span>
+        <span>负重：<b id="weight-txt">0.0/15.0kg</b></span>
+        <span>提灯：<b id="lamp-txt">开</b></span>
+        <span>击倒：<b id="kill-txt">0</b></span>
+      </div>
+      <div class="hotbar" id="hotbar"></div>
+    </div>
+
+    <div class="bottom-right">
+      <div class="feed" id="feed"></div>
+      <div class="controls-hint">
+        <kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 疾跑 · <kbd>M</kbd> 36点全图传送 · <kbd>G</kbd> 全图鸟瞰 · <kbd>滚轮</kbd> 缩放<br>
+        <kbd>E</kbd> 开门/搜刮/对话 · <kbd>左键/Space</kbd> 挥棒 · <kbd>B/Tab</kbd> 背包 · <kbd>H</kbd> 换角色 · <kbd>Q</kbd> 旋转
+      </div>
     </div>
   </div>
-</div>
 
-<!-- FM 87.6 Radio / Resonance Dialogue Modal -->
-<div class="modal-backdrop" id="radio-modal">
-  <div class="modal narrow">
-    <div class="modal-head">
-      <h2 id="dialog-head">📻 FM 87.6 · 灯塔广播（林夏 3D 胸像）</h2>
-      <button class="modal-close" onclick="closeModal('radio-modal')">关闭 [Esc]</button>
-    </div>
-    <div class="modal-body">
-      <div class="radio-grid">
-        <div class="portrait-frame">
-          <img id="radio-img" src="../assets/models/林夏-3D-preview.png" alt="林夏 3D 胸像">
-        </div>
-        <div>
-          <div class="dialog-text" id="dialog-body">
-            “滋……这里是东南高地的 FM 87.6 灯塔中继站。全图八大区域公路网已经打通：<br>
-            北边是【深井封锁区】与无空壳的【北岭静默区】，西北是【秩序守望机场】，东北是归田会的【水库农场】，南边跨过三座河桥就能抵达【铁桥大集】、【发光森林】和我在的【灯塔高地】。<br>
-            按 M 或点击左上角小地图可随时快速前往全图 36 处地标，按 G 可拉高鸟瞰整片大陆。”
+  <!-- Full Interactive 8-Region 36-Location World Map & Fast Travel Modal -->
+  <div class="modal-backdrop" id="map-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>🗺️ 《余温》240m×176m 无缝 3D 全图 · 八大区域 / 36 处地标（点击圆点或右侧按钮直接传送）</h2>
+        <button class="modal-close" onclick="closeModal('map-modal')">关闭 [Esc]</button>
+      </div>
+      <div class="modal-body">
+        <div class="fullmap-layout">
+          <div class="world-map-wrap" id="world-map-wrap">
+            <canvas id="world-map-canvas" width="1280" height="880"></canvas>
+            <div class="map-player-pin" id="map-player-pin" title="当前所在位置"></div>
           </div>
-          <button class="choice-btn" onclick="teleportToLoc('loc_35');closeModal('radio-modal')">① ⚡ 直接前往东南【灯塔中继站 · FM 87.6 播音室】</button>
-          <button class="choice-btn" onclick="gainEcho(20);addFeed('📻 捕捉到北方深井 7.83Hz 共振（回响值 +20）。','cyan');closeModal('radio-modal')">② 监听 7.83Hz 深井源头频率（回响值 +20，觉醒夜瞳）</button>
+          <div class="loc-side">
+            <div class="reg-tabs" id="reg-tabs"></div>
+            <div class="loc-scroll" id="loc-scroll"></div>
+            <div class="loc-card" id="loc-card"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backpack Modal -->
+  <div class="modal-backdrop" id="bag-modal">
+    <div class="modal narrow">
+      <div class="modal-head">
+        <h2>🎒 幸存者背包（按 B / Tab / Esc 关闭）</h2>
+        <button class="modal-close" onclick="closeModal('bag-modal')">关闭 [Esc]</button>
+      </div>
+      <div class="modal-body">
+        <div class="inv-header">
+          <span>点击物品查看详情、使用或丢弃</span>
+          <span>负重：<b id="bag-cap-txt" style="color:var(--text)">0.0 / 15.0 kg</b><span class="cap-bar"><span class="cap-fill" id="bag-cap-fill"></span></span></span>
+        </div>
+        <div class="inv-grid">
+          <div class="inv-list" id="bag-list"></div>
+          <div class="detail-box" id="bag-detail"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container Search Modal -->
+  <div class="modal-backdrop" id="loot-modal">
+    <div class="modal narrow">
+      <div class="modal-head">
+        <h2 id="loot-title">🔎 搜索结果</h2>
+        <button class="modal-close" onclick="closeModal('loot-modal')">关闭 [Esc]</button>
+      </div>
+      <div class="modal-body">
+        <div class="inv-header">
+          <span>发现以下物资，点击拿取进入背包：</span>
+          <button class="take-btn" onclick="takeAllLoot()">全部拿取</button>
+        </div>
+        <div class="loot-list" id="loot-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FM 87.6 Radio Modal -->
+  <div class="modal-backdrop" id="radio-modal">
+    <div class="modal narrow">
+      <div class="modal-head">
+        <h2 id="dialog-head">📻 FM 87.6 · 灯塔广播（林夏 3D 胸像）</h2>
+        <button class="modal-close" onclick="closeModal('radio-modal')">关闭 [Esc]</button>
+      </div>
+      <div class="modal-body">
+        <div class="radio-grid">
+          <div class="portrait-frame">
+            <img id="radio-img" alt="林夏 3D 胸像">
+          </div>
+          <div>
+            <div class="dialog-text" id="dialog-body">
+              “滋……这里是东南高地的 FM 87.6 灯塔中继站。全图八大区域公路网已经打通：<br>
+              北边是【深井封锁区】与无空壳的【北岭静默区】，西北是【秩序守望机场】，东北是归田会的【水库农场】，南边跨过三座河桥就能抵达【铁桥大集】、【发光森林】和我在的【灯塔高地】。<br>
+              按 M 或点击左上角小地图可随时快速前往全图 36 处地标，按 G 可拉高鸟瞰整片大陆。”
+            </div>
+            <button class="choice-btn" onclick="teleportToLoc('loc_35');closeModal('radio-modal')">① ⚡ 直接前往东南【灯塔中继站 · FM 87.6 播音室】</button>
+            <button class="choice-btn" onclick="gainEcho(20);addFeed('📻 捕捉到北方深井 7.83Hz 共振（回响值 +20）。','cyan');closeModal('radio-modal')">② 监听 7.83Hz 深井源头频率（回响值 +20，觉醒夜瞳）</button>
+          </div>
         </div>
       </div>
     </div>
@@ -344,10 +347,8 @@
 </div>
 
 <script>
-const MAP_IMG_SRC = '../assets/maps/world-map-expanded.png';
-const RADIO_IMG_SRC = '../assets/models/林夏-3D-preview.png';
+const RADIO_IMG_SRC = 'data:image/webp;base64,UklGRgQGAABXRUJQVlA4IPgFAADQHwCdASqQAJAAPpVInUslpCKhpfM6qLASiWUA10GgOxXE3ZrsmwYdBoPQtwDkleWgB+gPSK0OqhPTAKeSOi33hq0H8+kXKfGWr5JIn7pEatjzGZJ8asl+1kPWrouWjnsGU5ddZKwPwueavXULtcCpuEjEca3kd7MHEEDAVmOeBjGiOz15R2R8DtiHzlt6qV49v3psXkMXibkopeL7kfKhwDK62fDjqad/Bc74abjiuMT4saZ11y1IKCw09+piRgdyRbUfM9ayBIxQLOVdkcT/cdgYAb34IBSORNUB5KYB3D9tkwu9n0LoXJneBD7Z9A0gOxGOnep+u95kxTxyOubDssI2v9SQkAD++0AABAg/r4T+a49tn29SpVbAgsb4FxfwRdW73mT01x6xuCF+1lGAiXu06nzjpGYFNIWhxD0wCgGHyXnb/iR33T9zHdMR4DPSRUt34Lyw14HroEFYibFBgnd8n8KM/JCDt697OTPAo3nXhU9y3WzoS2znmbLvzruryE2Q24MoB9mVf5HDbROYh6WACP9mrdajTGWAX1zDQ6eSZxL3CIqpDEwwMuuFAFbFM/Oxxvx2BTvbuIEPTThsbO9SyWciz5uThQDmVGiDwiFpohcZXDW0/j0T/9H/yClzlbjAyVsa1G2tXL0WAOnf39XRbt3DLBSpo++xq+NOgxoVg5YHzFoQqG+1tzdWxPbybPGHgGamh0WE5ge+5s/ySKjYX/HW40pqxPL/VGQ2bT30sTvlojg6VeAQa7QcDNQZZANx7jXxNqjALe8jfK3vbe9d/kChE12rH1N5PDK5RQLif6founPpiQzqEFr6RcgGVH6US7ni35wcQvdhMAHzNkDLOzGUOi/MRhvpoN2qdkV0A5HX5995JzHP+e36tkJF8++6BSSDfJcUom5zAIQjndTEhPwoPxkVHthyTjYVAx31e9HX46Ji/E+FbLaLrgOu/gk/GyqdX51OAGXLxYMIq+06+4hRIYwj8N2oQXMpYfxGlno92zYf8xO3Fcmxn/9Hk9kEfNLhl0K+iYVAPtnttNbyvdbSs3kPIMzgxC/A10RQPBq11E2WvdkUMlEr/plx4ViGVFH9okWugZd92mh4Yl1WJYOgLZgQUKQKIkeBmTYw6zMdRqVyftw+BOH0n/j8ZeRw46mfXu1IPEDMi/xAggmuCrJPJRz0CNMI/bDZyCrXJkW6EqVP0GiCV6SEKJuxKApkiC28RU3EoboKa8p1mkfwm0O2dFIOpUgDDhpGvzglbZx1d51CDjmS6IP2Gb9yzo3sfqcA1n6f5TCj5FceSC20Ts16TVOYWyWcrB+PRXV4dgP9/mu5FEM3drK1QjOxGWXZpFfbIhJO0VEs4/lJEHWix6MpjyAhLiIlph+lMHrntvxhC7oX71DRMiAm6tOKlMei5rjBnbSA4dy9bmxnt9kWgoPUOwSu4jfOfE2pLdVHU0Kj0FxbYgr3HhMHnqRtEDIgCqeP9axaemFjFCpLBS/gYUwGfhKKLVc/AXYxd7HTyWbS6jmNtxwEC0fmO9htZZqB1tUKs2zxkqIvN85oNoX7ZKjIoZbFDvhtkerw+vBQWqzjUepZgP46K7Up/+EZ7SQMJdtiTq287g/8FUcDm7gEdr/Z9KFjLtT/8+KiyOfi3+px9JlpUJIJEAdEsV3EGe6qG0zuMiFOkWAQRQMfa509TojE4oN/DOv7JRCeTshAqgFr2xsz7QuD+6yF5IbLvrc2oPKTQ4Igm0FU4Zck8FuCB0s0w574zy7VzGam9pah6TjIHnI85dy4UMHQAkobqj4NvX4qYNnHjVIoyaYo3ZVissMdD/DOgMPPaXnZ6SXu1CdE6yIFyazMIoNSVDI4BoqZ8A/HFmdPZkQgQ4Kk+SwCnF8NDeEhzHVESWYO8C/MuaU1/yAjx3kO4b515lvymfUd0yzazvudcfJ6lh2P0rbd0q8rtya/IJm2n+Pwct1VNSaL6FlDZYiP0I/M/E6zO7HVjuMDQc6PhZSfZ277IA6Xvf/lXPH297/pEOb0DOuaQ1qlIAAA';
 document.getElementById('radio-img').src = RADIO_IMG_SRC;
-document.getElementById('world-map-img').src = MAP_IMG_SRC;
 
 // ============================================================================
 // 1. CANONICAL 8 REGIONS & 36 LOCATIONS (240m x 176m Seamless 3D Full World)
@@ -355,34 +356,29 @@ document.getElementById('world-map-img').src = MAP_IMG_SRC;
 const WORLD = { minX:-120, maxX:120, minZ:-88, maxZ:88, w:240, d:176 };
 
 const REGIONS_3D = [
-  { name:'深井封锁区', sub:'北方源头 · 7.83Hz 禁区', x:-8,  z:-58, col:'#5ec7d6' },
-  { name:'北岭静默区', sub:'回响绝缘高地 · 无空壳安全带', x:52,  z:-62, col:'#9bb8c4' },
-  { name:'机场军管区', sub:'秩序守望总部 · 跑道与北站', x:-74, z:-43, col:'#8a9a6b' },
-  { name:'旧城废墟',   sub:'灾变核心城区 · 医院与裂隙神殿', x:-18, z:-5,  col:'#dfa45b' },
-  { name:'水库农业带', sub:'归田会公社 · 水库大坝与麦田', x:74,  z:-28, col:'#c8a862' },
-  { name:'铁桥商路',   sub:'跨河钢铁大桥 · 冬至大集与辉石港', x:-78, z:42,  col:'#d08b4c' },
-  { name:'南荒流民区', sub:'大河南岸 · 流民火盆与发光森林', x:12,  z:54,  col:'#b4553c' },
-  { name:'灯塔高地',   sub:'FM 87.6 信标孤塔 · 远方回信发射塔', x:82,  z:56,  col:'#f0b865' }
+  { name:'深井封锁区', sub:'北方源头 · 7.83Hz 禁区', x:-8,  z:-58, col:'#5ec7d6', mx:1500, my:420 },
+  { name:'北岭静默区', sub:'回响绝缘高地 · 无空壳安全带', x:52,  z:-62, col:'#9bb8c4', mx:2280, my:350 },
+  { name:'机场军管区', sub:'秩序守望总部 · 跑道与北站', x:-74, z:-43, col:'#8a9a6b', mx:560,  my:560 },
+  { name:'旧城废墟',   sub:'灾变核心城区 · 医院与裂隙神殿', x:-18, z:-5,  col:'#dfa45b', mx:1450, my:1150 },
+  { name:'水库农业带', sub:'归田会公社 · 水库大坝与麦田', x:74,  z:-28, col:'#c8a862', mx:2620, my:740 },
+  { name:'铁桥商路',   sub:'跨河钢铁大桥 · 冬至大集与辉石港', x:-78, z:42,  col:'#d08b4c', mx:520,  my:1680 },
+  { name:'南荒流民区', sub:'大河南岸 · 流民火盆与发光森林', x:12,  z:54,  col:'#b4553c', mx:1650, my:1920 },
+  { name:'灯塔高地',   sub:'FM 87.6 信标孤塔 · 远方回信发射塔', x:82,  z:56,  col:'#f0b865', mx:2760, my:1820 }
 ];
 
-// All 36 canonical locations from data/locations.json mapped to 3D coordinates + safe arrival point (tpX,tpZ) + original SVG (mx,my)
 const LOCATIONS_3D = [
-  // 1. 深井封锁区 (4)
   { id:'loc_01', name:'深井 · 入口', sub:'回响源头 / 裂隙潮', type:'story', region:'深井封锁区', mx:1500, my:220, x:-7.0, z:-69.0, tpX:-7.0, tpZ:-58.5, quote:'“我们打开了门。门那边的东西，也看见了我们。”' },
   { id:'loc_02', name:'深井外围封锁线', sub:'军方隔离带（可进室内）', type:'faction', region:'深井封锁区', mx:1260, my:340, x:-25.0, z:-57.5, tpX:-25.0, tpZ:-52.5, quote:'“封锁线不是用来挡住它们，是用来挡住知道真相的人。”' },
   { id:'loc_03', name:'裂隙潮观测站', sub:'辉石采样 / 雷达穹顶', type:'loot', region:'深井封锁区', mx:1750, my:350, x:11.0, z:-57.5, tpX:11.0, tpZ:-52.8, quote:'“第 15 年。地图上原本是城市的地方，长出了一片发光的森林。”' },
   { id:'loc_04', name:'北坡矿工旧营地', sub:'废料 / 矿道中继点', type:'loot', region:'深井封锁区', mx:1350, my:460, x:-18.0, z:-47.5, tpX:-18.0, tpZ:-44.2, quote:'“山里的人比城里人更早学会不说话。”' },
-  // 2. 北岭静默区 (4)
   { id:'loc_05', name:'静默区 · 北岭高地', sub:'回响消退安全区', type:'faction', region:'北岭静默区', mx:2250, my:220, x:47.0, z:-68.0, tpX:47.0, tpZ:-63.5, quote:'“连空壳都不愿靠近的山，人却肯为它流血。”' },
   { id:'loc_06', name:'静默哨所「白塔」', sub:'四方谈判哨所（可进室内）', type:'faction', region:'北岭静默区', mx:2050, my:300, x:32.5, z:-60.0, tpX:32.5, tpZ:-54.8, quote:'“在静默区开一枪，整个北岭都会听见。”' },
   { id:'loc_07', name:'旧世界气象台', sub:'暴风雪预警天线', type:'loot', region:'北岭静默区', mx:2450, my:180, x:61.5, z:-70.0, tpX:61.5, tpZ:-65.5, quote:'“暴风雪后，林夏的电台沉默了。”' },
   { id:'loc_08', name:'山脊避难洞', sub:'越冬岩洞与篝火', type:'loot', region:'北岭静默区', mx:2600, my:330, x:73.0, z:-59.0, tpX:73.0, tpZ:-54.5, quote:'“第一个冬天教会我们：活下去，比勇敢更难。”' },
-  // 3. 机场军管区 (4)
   { id:'loc_09', name:'秩序守望机场', sub:'跑道与大型客机残骸', type:'faction', region:'机场军管区', mx:560, my:420, x:-75.0, z:-53.0, tpX:-75.0, tpZ:-47.5, quote:'“带他去看机场的飞机残骸。”' },
   { id:'loc_10', name:'军方弹药库', sub:'混凝土掩体（可进室内）', type:'danger', region:'机场军管区', mx:340, my:520, x:-93.0, z:-44.0, tpX:-87.8, tpZ:-44.0, quote:'“噪音会吸引空壳。枪声能传两公里远。”' },
   { id:'loc_11', name:'坠机残骸 · 城郊', sub:'军用直升机坠毁点', type:'story', region:'机场军管区', mx:820, my:560, x:-55.5, z:-41.0, tpX:-55.5, tpZ:-37.2, quote:'“最后的军用直升机坠毁在城郊。”' },
   { id:'loc_12', name:'最后的列车 · 北站', sub:'撤离铁路站台与装甲列车', type:'story', region:'机场军管区', mx:700, my:700, x:-65.0, z:-29.5, tpX:-65.0, tpZ:-25.2, quote:'“军方撤离列车离站——你上车、帮助他人上车、或留下。”' },
-  // 4. 旧城废墟 (10)
   { id:'loc_13', name:'第三人民医院', sub:'序章起点（可进室内）', type:'story', region:'旧城废墟', mx:770, my:960, x:-58.5, z:-11.5, tpX:-55.0, tpZ:-4.5, quote:'“你最后的记忆，是医院走廊尽头那扇反锁的门。”' },
   { id:'loc_14', name:'城东第七街区', sub:'老兵公寓（可进室内）', type:'story', region:'旧城废墟', mx:1780, my:920, x:13.5, z:-13.5, tpX:13.5, tpZ:-19.2, quote:'“我想再看一眼我以前的家。在城东，第七街区。”' },
   { id:'loc_15', name:'碧瞳裂隙', sub:'第一座稳定辉石巨簇', type:'danger', region:'旧城废墟', mx:1450, my:950, x:-10.8, z:-12.0, tpX:-10.8, tpZ:-7.2, quote:'“地上散落着辉石，以及不该存在的骨骼。”' },
@@ -393,22 +389,18 @@ const LOCATIONS_3D = [
   { id:'loc_20', name:'地下管网 · 巢母巢穴', sub:'破裂排污巨管与尸群', type:'danger', region:'旧城废墟', mx:1180, my:1280, x:-30.5, z:13.5, tpX:-30.5, tpZ:9.2, quote:'“它们开始筑巢，开始繁衍。”' },
   { id:'loc_21', name:'旧城监狱', sub:'自开铁门与高墙哨塔', type:'loot', region:'旧城废墟', mx:680, my:1150, x:-68.0, z:6.5, tpX:-62.2, tpZ:6.5, quote:'“牢门在第三天自己打开了。”' },
   { id:'loc_22', name:'地下商场与超市', sub:'坍塌玻璃穹顶商业街', type:'loot', region:'旧城废墟', mx:1650, my:1200, x:4.0, z:8.0, tpX:4.0, tpZ:12.2, quote:'“保质期两年前就过了。但在今天，它比黄金更珍贵。”' },
-  // 5. 水库农业带 (5)
   { id:'loc_23', name:'水库农场 · 归田会', sub:'公社大谷仓（可进室内）', type:'faction', region:'水库农业带', mx:2600, my:620, x:74.5, z:-26.5, tpX:74.5, tpZ:-20.8, quote:'“第一个冬天，死去的人比空壳杀死的还多。”' },
   { id:'loc_24', name:'旧农科院种子库', sub:'低温种质银色穹顶仓', type:'story', region:'水库农业带', mx:2820, my:760, x:89.5, z:-17.5, tpX:85.2, tpZ:-17.5, quote:'“为归田会寻找旧农科院的种子库。”' },
   { id:'loc_25', name:'灌溉水厂', sub:'双联净水储罐', type:'loot', region:'水库农业带', mx:2400, my:760, x:57.5, z:-21.5, tpX:57.5, tpZ:-17.2, quote:'“清洁水是归田会对外交换粮食的筹码。”' },
   { id:'loc_26', name:'丰收节晒谷场', sub:'水库南岸大篝火广场', type:'faction', region:'水库农业带', mx:2500, my:520, x:63.5, z:-34.0, tpX:63.5, tpZ:-30.5, quote:'“今晚，所有人都假装末日从未发生。”' },
   { id:'loc_27', name:'农田哨塔', sub:'木制高脚瞭望塔', type:'faction', region:'水库农业带', mx:2860, my:540, x:92.0, z:-33.0, tpX:88.5, tpZ:-33.0, quote:'“麦子熟的时候，也是它们最饿的时候。”' },
-  // 6. 铁桥商路 (4)
   { id:'loc_28', name:'铁桥镇', sub:'跨河钢铁大桥与老杆秤', type:'faction', region:'铁桥商路', mx:450, my:1620, x:-82.8, z:34.0, tpX:-82.8, tpZ:30.2, quote:'“四大阵营曾在此签订《铁桥条约》。”' },
   { id:'loc_29', name:'铁桥大集广场', sub:'冬至商人帐篷集市', type:'trade', region:'铁桥商路', mx:620, my:1680, x:-71.0, z:33.5, tpX:-71.0, tpZ:29.5, quote:'“全世界的商人都来了。你能买到任何东西。”' },
   { id:'loc_30', name:'辉石交易所', sub:'南岸贸易大楼（可进室内）', type:'trade', region:'铁桥商路', mx:330, my:1720, x:-92.0, z:56.0, tpX:-86.2, tpZ:56.0, quote:'“这里是整个南方最大的辉石交易所。”' },
   { id:'loc_31', name:'旧公路加油站', sub:'红顶加油棚与改装车架', type:'loot', region:'铁桥商路', mx:760, my:1500, x:-60.0, z:25.0, tpX:-60.0, tpZ:20.8, quote:'“从购物车到装甲列车、辉石飞艇。”' },
-  // 7. 南荒流民区 (3)
   { id:'loc_32', name:'流民营地「火盆」', sub:'河滩帐篷圈与巨型火盆', type:'faction', region:'南荒流民区', mx:1300, my:1900, x:-21.5, z:60.5, tpX:-21.5, tpZ:55.8, quote:'“前方没有目的地，只有路。”' },
   { id:'loc_33', name:'南荒公路检查站', sub:'武装关卡哨卡', type:'danger', region:'南荒流民区', mx:1850, my:1820, x:18.0, z:55.5, tpX:14.0, tpZ:55.5, quote:'“一个能指挥尸群的男人出现，自称陈锋上校的儿子。”' },
   { id:'loc_34', name:'发光森林', sub:'第 15 年青蓝异界晶树林', type:'danger', region:'南荒流民区', mx:2150, my:1650, x:40.0, z:33.5, tpX:34.5, tpZ:33.5, quote:'“地图上原本是城市的地方，长出了一片发光的森林。”' },
-  // 8. 灯塔高地 (2)
   { id:'loc_35', name:'灯塔中继站', sub:'FM 87.6 播音塔（可进室内）', type:'faction', region:'灯塔高地', mx:2620, my:1820, x:75.0, z:59.0, tpX:75.0, tpZ:53.0, quote:'“这里是灯塔。如果你还活着，请来找我们。”' },
   { id:'loc_36', name:'无线电发射塔', sub:'第 12 年跨洋信号巨塔', type:'story', region:'灯塔高地', mx:2900, my:1600, x:94.0, z:53.0, tpX:90.0, tpZ:53.0, quote:'“世界另一端，回复了信号。”' }
 ];
@@ -440,7 +432,6 @@ const backpack = [
 let selectedBagId = 'expired_spam', activeContainer = null;
 
 const interactables = [
-  // Old City Ruins
   { id:'hosp_cab', x:-61.2, z:-14.3, type:'indoor_loot', searched:false, done:false, name:'第三人民医院隔离药柜', items:[{id:'med_bandage',qty:2},{id:'expired_spam',qty:1}] },
   { id:'shop_reg', x:-48.2, z:-9.6,  type:'indoor_loot', searched:false, done:false, name:'街角便利店收银暗格', note:'收银台后用口红写着：“别去地下室。”', items:[{id:'expired_spam',qty:2},{id:'water_bottle',qty:1},{id:'log_004',qty:1}] },
   { id:'apt_bag',  x:10.8,  z:-11.2, type:'indoor_loot', searched:false, done:false, name:'城东第七街区老兵旅行包', items:[{id:'expired_spam',qty:1},{id:'med_bandage',qty:1},{id:'glintstone_shard',qty:1}] },
@@ -448,17 +439,13 @@ const interactables = [
   { id:'campfire', x:-52.5, z:-5.8,  type:'fire', done:false, name:'医院街口石圈篝火' },
   { id:'rift_core',x:-10.8, z:-10.0, type:'rift', searched:false, done:false, name:'碧瞳裂隙辉石母簇', items:[{id:'glintstone_shard',qty:3}] },
   { id:'white_flag',x:-10.8,z:20.8,  type:'npc_envoy', done:false, name:'举白旗的共鸣体使者' },
-  // Deep Well & North Ridge
   { id:'dw_bunk',  x:-25.0, z:-59.2, type:'indoor_loot', searched:false, done:false, name:'深井封锁线机密文件柜', items:[{id:'log_011',qty:1},{id:'med_bandage',qty:2}] },
   { id:'wt_chest', x:32.5,  z:-61.2, type:'indoor_loot', searched:false, done:false, name:'静默白塔议事补给箱', items:[{id:'water_bottle',qty:2},{id:'harvest_bread',qty:1}] },
   { id:'cave_loot',x:73.0,  z:-58.2, type:'loot', searched:false, done:false, name:'山脊避难洞越冬储藏箱', items:[{id:'expired_spam',qty:2},{id:'med_bandage',qty:1}] },
-  // Airport Military Zone
   { id:'ammo_box', x:-94.2, z:-44.0, type:'indoor_loot', searched:false, done:false, name:'军方弹药库战备箱', items:[{id:'med_bandage',qty:2},{id:'expired_spam',qty:2},{id:'water_bottle',qty:1}] },
   { id:'heli_box', x:-54.2, z:-39.8, type:'loot', searched:false, done:false, name:'坠毁直升机黑匣子补给箱', items:[{id:'med_bandage',qty:2},{id:'glintstone_shard',qty:1}] },
-  // Reservoir Farmland
   { id:'barn_sack',x:74.5,  z:-28.2, type:'indoor_loot', searched:false, done:false, name:'归田会大谷仓新麦粮仓', items:[{id:'harvest_bread',qty:3},{id:'water_bottle',qty:2}] },
   { id:'seed_vlt', x:87.5,  z:-17.5, type:'loot', searched:false, done:false, name:'旧农科院低温种子保险舱', items:[{id:'seed_case',qty:2}] },
-  // Iron Bridge & South Wastes & Lighthouse
   { id:'exch_vlt', x:-93.5, z:56.0,  type:'indoor_loot', searched:false, done:false, name:'辉石交易所金库展柜', items:[{id:'glintstone_shard',qty:4}] },
   { id:'mkt_loot', x:-71.0, z:32.2,  type:'loot', searched:false, done:false, name:'铁桥冬至大集商队货箱', items:[{id:'harvest_bread',qty:1},{id:'water_bottle',qty:2}] },
   { id:'forest_gl',x:38.2,  z:33.5,  type:'rift', searched:false, done:false, name:'发光森林异界晶簇', items:[{id:'glintstone_shard',qty:3}] },
@@ -468,6 +455,7 @@ const interactables = [
 // ============================================================================
 // 3. WEBGL2 HARDWARE ENGINE + ADAPTIVE 2048px PCF SHADOWS + 12 DYNAMIC LIGHTS
 // ============================================================================
+const stageRoot = document.getElementById('stage-root');
 const glCanvas = document.getElementById('glcanvas');
 const uiCanvas = document.getElementById('overlay');
 const uictx = uiCanvas.getContext('2d');
@@ -475,9 +463,11 @@ const mmCanvas = document.getElementById('minimap');
 const mmctx = mmCanvas.getContext('2d');
 const gl = glCanvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' });
 
-let W = window.innerWidth, H = window.innerHeight, DPR = Math.min(window.devicePixelRatio || 1, 2);
+let W = 960, H = 640, DPR = Math.min(window.devicePixelRatio || 1, 2);
 function resize() {
-  W = window.innerWidth; H = window.innerHeight;
+  const rect = stageRoot.getBoundingClientRect();
+  W = Math.max(360, Math.round(rect.width || window.innerWidth || 960));
+  H = Math.max(520, Math.round(rect.height || window.innerHeight || 640));
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   glCanvas.width = Math.floor(W * DPR); glCanvas.height = Math.floor(H * DPR);
   uiCanvas.width = W; uiCanvas.height = H;
@@ -770,7 +760,7 @@ const xfRotX = (ax, tx=0, ty=0, tz=0) => p => { const c=Math.cos(ax), s=Math.sin
 const xfRotZ = (az, tx=0, ty=0, tz=0) => p => { const c=Math.cos(az), s=Math.sin(az); return [p[0]*c - p[1]*s + tx, p[0]*s + p[1]*c + ty, p[2] + tz]; };
 
 // ============================================================================
-// 5. SCULPTED CHARACTER RIGS (Lin Xia / Chen Jin / Zhao He + Hollows + White-Flag Envoy)
+// 5. SCULPTED CHARACTER RIGS
 // ============================================================================
 function buildCharacterParts(preset) {
   const parts = {};
@@ -854,7 +844,6 @@ function buildCharacterParts(preset) {
       for (let i=0; i<5; i++) m.addBox(0.012, 0.012, 0.16, 0, 0, 0, 0xcfd6d8, 0.25, 0, 1, 0.4, p => bx(xfRotY(i*1.2, 0, 0.58+(i%2)*0.09, 0)(p)));
     }
     if (preset.whiteFlag) {
-      // White truce flag held upright by the Resonance Envoy at City Gate!
       m.addLoft([{y:-0.4,rx:0.022,rz:0.022},{y:1.65,rx:0.018,rz:0.018}], 6, 0x6b5c4c, 0.8, 0, true, true);
       m.addBox(0.72, 0.48, 0.03, 0.36, 1.38, 0, 0xeae6dc, 0.85, 0.35);
     }
@@ -897,7 +886,7 @@ function addCollider(x, z, w, d) { colliders.push({ x, z, hw:w*0.5, hd:d*0.5 });
 
 const buildingsInfo = [];
 const doors = [];
-const worldBeacons = []; // { x, y, z, rad, r, g, b }
+const worldBeacons = [];
 function addBeacon(x, y, z, rad, r, g, b) { worldBeacons.push({ x, y, z, rad, r, g, b }); }
 
 function registerDoor(id, bldId, name, axis, hingeX, hingeZ, len, closedYaw, openYaw, colorHex) {
@@ -919,7 +908,6 @@ function registerDoor(id, bldId, name, axis, hingeX, hingeZ, len, closedYaw, ope
 const worldMesh = (() => {
   const m = new MeshBuilder();
 
-  // --- Helper: Cutaway Walls for Enterable 3D Buildings across the whole map ---
   function addCutawayWallX(m, rm, z, x0, x1, doorCx, doorW, fullH, thick, wallHex, trimHex=0x262a2e) {
     const cutH = 0.96, upH = fullH - cutH;
     const segs = doorW > 0 ? [[x0, doorCx - doorW*0.5], [doorCx + doorW*0.5, x1]] : [[x0, x1]];
@@ -961,7 +949,6 @@ const worldMesh = (() => {
     }
   }
 
-  // Helper: Build a hollow enterable room with tiled floor, doorway on S/N/W/E, and return its roofMesh builder!
   function makeHollowShell(bx, bz, bw, bd, bh, doorSide, doorOffset, doorW, wallHex, floorHex1, floorHex2) {
     const rm = new MeshBuilder();
     const x0 = bx - bw*0.5, x1 = bx + bw*0.5, z0 = bz - bd*0.5, z1 = bz + bd*0.5;
@@ -978,117 +965,79 @@ const worldMesh = (() => {
     return { rm, x0, x1, z0, z1 };
   }
 
-  // ==========================================================================
-  // A. CONTINENTAL BIOME TERRAIN, NORTHERN MOUNTAINS, SOUTHERN RIVER & ROADS
-  // ==========================================================================
-  m.addBox(256, 0.3, 192, 0, -0.15, 0, 0x2d2c27, 0.95, 0, 1.0); // Continental earth base
-  // Regional biome ground tints:
-  m.addBox(112, 0.05, 56, -24, 0.01, -4,  0x252728, 0.93); // Old City urban asphalt slate
-  m.addBox(72,  0.06, 44, -76, 0.02, -44, 0x333530, 0.92); // Airport concrete apron
-  m.addBox(82,  0.08, 36,  52, 0.03, -64, 0x42474a, 0.90); // North Ridge frost-slate highland
-  m.addBox(64,  0.06, 46,  75, 0.02, -26, 0x3c422c, 0.92); // Reservoir fertile farmland loam
-  m.addBox(90,  0.05, 38,   8, 0.01,  62, 0x3d352b, 0.94); // South Wastes dry riverbed sand
-  m.addBox(52,  0.10, 36,  84, 0.04,  58, 0x3a3d38, 0.90); // Lighthouse rocky cliff highland
-  m.addBox(34,  0.06, 22,  40, 0.02,  33, 0x1e3033, 0.88); // Glowing Forest bioluminescent moss
+  // A. Continental Biomes, Mountains, Great Southern River & Highways
+  m.addBox(256, 0.3, 192, 0, -0.15, 0, 0x2d2c27, 0.95, 0, 1.0);
+  m.addBox(112, 0.05, 56, -24, 0.01, -4,  0x252728, 0.93);
+  m.addBox(72,  0.06, 44, -76, 0.02, -44, 0x333530, 0.92);
+  m.addBox(82,  0.08, 36,  52, 0.03, -64, 0x42474a, 0.90);
+  m.addBox(64,  0.06, 46,  75, 0.02, -26, 0x3c422c, 0.92);
+  m.addBox(90,  0.05, 38,   8, 0.01,  62, 0x3d352b, 0.94);
+  m.addBox(52,  0.10, 36,  84, 0.04,  58, 0x3a3d38, 0.90);
+  m.addBox(34,  0.06, 22,  40, 0.02,  33, 0x1e3033, 0.88);
 
-  // Northern & Border Mountain Ranges (38 sculpted multi-peak rocky mountains!)
   function addMountain(mx, mz, rad, h, hexBase, hexCap) {
     addCollider(mx, mz, rad*1.35, rad*1.35);
-    m.addLoft([
-      { y:0.0,   rx:rad,      rz:rad*0.88, ao:0.62 },
-      { y:h*0.55,rx:rad*0.58, rz:rad*0.52, ox:rad*0.08, ao:0.9 },
-      { y:h,     rx:0.35,     rz:0.35,     ox:rad*0.10, ao:1.0 }
-    ], 7, hexBase, 0.92);
-    if (hexCap) {
-      m.addLoft([
-        { y:h*0.62, rx:rad*0.49, rz:rad*0.44, ox:rad*0.085, ao:0.95 },
-        { y:h*1.01, rx:0.28,     rz:0.28,     ox:rad*0.10,  ao:1.0 }
-      ], 7, hexCap, 0.82);
-    }
+    m.addLoft([{ y:0.0, rx:rad, rz:rad*0.88, ao:0.62 },{ y:h*0.55, rx:rad*0.58, rz:rad*0.52, ox:rad*0.08, ao:0.9 },{ y:h, rx:0.35, rz:0.35, ox:rad*0.10, ao:1.0 }], 7, hexBase, 0.92);
+    if (hexCap) m.addLoft([{ y:h*0.62, rx:rad*0.49, rz:rad*0.44, ox:rad*0.085, ao:0.95 },{ y:h*1.01, rx:0.28, rz:0.28, ox:rad*0.10, ao:1.0 }], 7, hexCap, 0.82);
   }
-  for (let i=0; i<17; i++) {
-    const mx = -114 + i*14.2, mz = -81 - (i%3)*2.5, r = 5.8 + (i%4)*1.4, h = 7.5 + (i%5)*2.2;
-    addMountain(mx, mz, r, h, 0x4a4740, i >= 8 ? 0xbec7cc : 0x615d54);
+  for (let i=0; i<17; i++) addMountain(-114 + i*14.2, -81 - (i%3)*2.5, 5.8 + (i%4)*1.4, 7.5 + (i%5)*2.2, 0x4a4740, i >= 8 ? 0xbec7cc : 0x615d54);
+  for (const [mx, mz, r, h, sn] of [[-34,-68,5.2,8.5,false],[22,-69,5.5,9.5,true],[86,-68,6.2,10.5,true],[106,-58,6.5,9.8,true],[-113,-20,5.5,7.2,false],[-114,15,5.2,6.8,false],[112,22,5.8,8.0,false],[110,72,6.4,9.2,false]]) {
+    addMountain(mx, mz, r, h, 0x48453e, sn ? 0xc4cdd2 : null);
   }
-  for (const [mx, mz, r, h, sn] of [
-    [-34,-68,5.2,8.5,false],[22,-69,5.5,9.5,true],[86,-68,6.2,10.5,true],[106,-58,6.5,9.8,true],
-    [-113,-20,5.5,7.2,false],[-114,15,5.2,6.8,false],[112,22,5.8,8.0,false],[110,72,6.4,9.2,false]
-  ]) addMountain(mx, mz, r, h, 0x48453e, sn ? 0xc4cdd2 : null);
 
-  // Southern Great River (x: -124..+124, z: 40..47) + Shimmering Water + 3 Walkable Bridges!
-  m.addBox(250, 0.14, 9.6, 0, 0.02, 43.5, 0x474238, 0.92); // Riverbanks
-  m.addBox(250, 0.16, 6.8, 0, 0.05, 43.5, 0x203b42, 0.16, 0.05); // Reflective teal-slate river water!
-  // River water colliders leaving 3 bridge openings: [-86,-79.6], [-14,-7.6], [64.8,71.2]
+  // Southern Great River + 3 Walkable Bridges
+  m.addBox(250, 0.14, 9.6, 0, 0.02, 43.5, 0x474238, 0.92);
+  m.addBox(250, 0.16, 6.8, 0, 0.05, 43.5, 0x203b42, 0.16, 0.05);
   addCollider(-103.0, 43.5, 34.0, 6.4);
   addCollider(-46.8,  43.5, 65.6, 6.4);
   addCollider( 28.6,  43.5, 72.4, 6.4);
   addCollider( 95.6,  43.5, 48.8, 6.4);
 
-  // Inter-Regional Asphalt Highway & Dirt Road Network + Dashed Yellow Centerlines
   function addRoadX(x0, x1, z, w=4.4, hex=0x222527, dashed=true) {
-    const len = x1 - x0, cx = (x0+x1)*0.5;
-    m.addBox(len, 0.05, w, cx, 0.045, z, hex, 0.92);
+    m.addBox(x1-x0, 0.05, w, (x0+x1)*0.5, 0.045, z, hex, 0.92);
     if (dashed) for (let x=x0+2; x<x1-2; x+=4.5) m.addBox(1.9, 0.06, 0.18, x, 0.048, z, 0xa6894a, 0.85);
   }
   function addRoadZ(z0, z1, x, w=4.4, hex=0x222527, dashed=true) {
-    const len = z1 - z0, cz = (z0+z1)*0.5;
-    m.addBox(w, 0.05, len, x, 0.045, cz, hex, 0.92);
+    m.addBox(w, 0.05, z1-z0, x, 0.045, (z0+z1)*0.5, hex, 0.92);
     if (dashed) for (let z=z0+2; z<z1-2; z+=4.5) m.addBox(0.18, 0.06, 1.9, x, 0.048, z, 0xa6894a, 0.85);
   }
-  addRoadX(-84, 86, -4.5, 4.8);   // Central East-West Trunk Highway (Airport <-> Old City <-> Reservoir Farm)
-  addRoadZ(-56, 35, -10.8, 4.8);  // Central North-South Trunk (Deep Well <-> Bitong Temple <-> City Gate <-> Central Bridge)
-  addRoadZ(50,  64, -10.8, 4.4);  // South of Central Bridge -> Nomad Camp
-  addRoadZ(-46, 34, -82.8, 4.4);  // Western Highway (Airport <-> Prison <-> Gas Station <-> Iron Bridge)
-  addRoadZ(50,  64, -82.8, 4.4);  // South of Iron Bridge -> Glintstone Exchange
-  addRoadZ(-56, 36,  68.0, 4.2, 0x3b362c, false); // Eastern Dirt Trunk (North Ridge <-> Reservoir <-> East Bridge)
-  addRoadZ(50,  62,  68.0, 4.2, 0x3b362c, false); // South of East Bridge -> Lighthouse Highland
-  addRoadX(-84, 86,  55.5, 4.2, 0x36322a, true);  // Southern Trans-Wastes Highway (Exchange <-> Nomad Camp <-> Checkpoint <-> Lighthouse)
-  addRoadX(-26, 68, -54.5, 3.8, 0x333536, false); // Northern Perimeter Road (Deep Well <-> White Tower <-> Ridge Cave)
+  addRoadX(-84, 86, -4.5, 4.8);
+  addRoadZ(-56, 35, -10.8, 4.8); addRoadZ(50, 64, -10.8, 4.4);
+  addRoadZ(-46, 34, -82.8, 4.4); addRoadZ(50, 64, -82.8, 4.4);
+  addRoadZ(-56, 36,  68.0, 4.2, 0x3b362c, false); addRoadZ(50, 62, 68.0, 4.2, 0x3b362c, false);
+  addRoadX(-84, 86,  55.5, 4.2, 0x36322a, true);
+  addRoadX(-26, 68, -54.5, 3.8, 0x333536, false);
 
-  // 3 Walkable River Bridges:
-  // 1) LOC_28 Iron Bridge (Red-rusted steel truss arch bridge at x = -82.8, z = 35..52)
+  // Bridge 1: Steel Truss Iron Bridge (-82.8)
   {
     const bx = -82.8;
-    m.addBox(6.8, 0.28, 16.5, bx, 0.24, 43.5, 0x3b3d3f, 0.88); // Bridge deck
+    m.addBox(6.8, 0.28, 16.5, bx, 0.24, 43.5, 0x3b3d3f, 0.88);
     for (const sx of [bx-3.2, bx+3.2]) {
-      m.addBox(0.35, 1.1, 16.5, sx, 0.88, 43.5, 0x7c3f2e, 0.65); // Side steel girders
-      m.addBox(0.35, 0.35, 13.0, sx, 4.2, 43.5, 0x7c3f2e, 0.65); // Top truss chord
+      m.addBox(0.35, 1.1, 16.5, sx, 0.88, 43.5, 0x7c3f2e, 0.65);
+      m.addBox(0.35, 0.35, 13.0, sx, 4.2, 43.5, 0x7c3f2e, 0.65);
       for (let k=-3; k<=3; k++) m.addBox(0.28, 3.3, 0.28, sx, 2.5, 43.5 + k*2.1, 0x6e3728, 0.65);
     }
-    for (let k=-2; k<=2; k++) m.addBox(6.6, 0.24, 0.28, bx, 4.2, 43.5 + k*2.8, 0x6e3728, 0.65); // Overhead crossbeams
+    for (let k=-2; k<=2; k++) m.addBox(6.6, 0.24, 0.28, bx, 4.2, 43.5 + k*2.8, 0x6e3728, 0.65);
   }
-  // 2) Central Concrete Highway Bridge (x = -10.8, z = 36..51)
-  {
-    m.addBox(6.6, 0.26, 15.0, -10.8, 0.22, 43.5, 0x454746, 0.88);
-    m.addBox(0.35, 0.85, 15.0, -13.9, 0.68, 43.5, 0x5c5a54, 0.85);
-    m.addBox(0.35, 0.85, 15.0,  -7.7, 0.68, 43.5, 0x5c5a54, 0.85);
-  }
-  // 3) Eastern Stone Arch Bridge (x = 68.0, z = 36..51)
-  {
-    m.addBox(6.4, 0.26, 15.0, 68.0, 0.22, 43.5, 0x57534a, 0.9);
-    m.addBox(0.40, 0.80, 15.0, 65.0, 0.66, 43.5, 0x696459, 0.9);
-    m.addBox(0.40, 0.80, 15.0, 71.0, 0.66, 43.5, 0x696459, 0.9);
-  }
+  // Bridge 2 & Bridge 3
+  m.addBox(6.6, 0.26, 15.0, -10.8, 0.22, 43.5, 0x454746, 0.88);
+  m.addBox(0.35, 0.85, 15.0, -13.9, 0.68, 43.5, 0x5c5a54, 0.85);
+  m.addBox(0.35, 0.85, 15.0,  -7.7, 0.68, 43.5, 0x5c5a54, 0.85);
+  m.addBox(6.4, 0.26, 15.0, 68.0, 0.22, 43.5, 0x57534a, 0.9);
+  m.addBox(0.40, 0.80, 15.0, 65.0, 0.66, 43.5, 0x696459, 0.9);
+  m.addBox(0.40, 0.80, 15.0, 71.0, 0.66, 43.5, 0x696459, 0.9);
 
-  // ==========================================================================
-  // B. REGION 1: 深井封锁区 (DEEP WELL EXCLUSION ZONE · North Center)
-  // ==========================================================================
-  // loc_01: 深井 · 入口 (Massive Concrete Abyss Crater + Gantry Cranes + 7.83Hz Cyan Energy Beam!)
+  // B. REGION 1: 深井封锁区
   {
     const dx=-7.0, dz=-69.0;
     addCollider(dx, dz, 13.5, 13.5);
     m.addLoft([{y:0.0,rx:8.2,rz:8.2,ao:0.65},{y:1.35,rx:7.1,rz:7.1,ao:1.0}], 16, 0x464a4d, 0.82, 0, false, false, p=>[p[0]+dx,p[1],p[2]+dz]);
-    m.addLoft([{y:1.35,rx:7.1,rz:7.1},{y:1.42,rx:5.8,rz:5.8}], 16, 0xdfa45b, 0.7, 0, false, false, p=>[p[0]+dx,p[1],p[2]+dz]); // Hazard collar
-    m.addLoft([{y:0.05,rx:5.7,rz:5.7},{y:1.35,rx:5.8,rz:5.8}], 16, 0x0c161a, 0.9, 0, true, false, p=>[p[0]+dx,p[1],p[2]+dz]); // Dark abyss pit
-    // Pulsing 7.83Hz Cyan Dimensional Core & Beam rising out of the Deep Well!
+    m.addLoft([{y:1.35,rx:7.1,rz:7.1},{y:1.42,rx:5.8,rz:5.8}], 16, 0xdfa45b, 0.7, 0, false, false, p=>[p[0]+dx,p[1],p[2]+dz]);
+    m.addLoft([{y:0.05,rx:5.7,rz:5.7},{y:1.35,rx:5.8,rz:5.8}], 16, 0x0c161a, 0.9, 0, true, false, p=>[p[0]+dx,p[1],p[2]+dz]);
     m.addLoft([{y:0.1,rx:2.4,rz:2.4},{y:4.8,rx:1.1,rz:1.1},{y:11.5,rx:0.15,rz:0.15}], 10, 0x5ec7d6, 0.12, 2.8, false, false, p=>[p[0]+dx,p[1],p[2]+dz]);
-    for (let i=0; i<4; i++) {
-      const a = i*Math.PI*0.5 + 0.78;
-      m.addBox(0.65, 5.8, 0.65, dx+Math.cos(a)*6.8, 3.0, dz+Math.sin(a)*6.8, 0x353b3f, 0.55);
-    }
+    for (let i=0; i<4; i++) { const a = i*Math.PI*0.5 + 0.78; m.addBox(0.65, 5.8, 0.65, dx+Math.cos(a)*6.8, 3.0, dz+Math.sin(a)*6.8, 0x353b3f, 0.55); }
     addBeacon(dx, 3.5, dz, 22.0, 0.55, 2.3, 2.8);
   }
-  // loc_02: 深井外围封锁线 (ENTERABLE Building #1: Command Bunker + Barricades)
   {
     const bx=-25.0, bz=-58.0, s = makeHollowShell(bx, bz, 6.4, 5.2, 3.2, 'S', 0, 1.80, 0x48504b, 0x3b423e, 0x333936);
     m.addBox(2.2, 0.85, 0.75, bx, 0.58, bz-1.5, 0x2f3633, 0.6); addCollider(bx, bz-1.5, 2.25, 0.8);
@@ -1099,26 +1048,17 @@ const worldMesh = (() => {
     registerDoor('door_dw', 'dw_bunker', '封锁线哨所铁门', 'x', bx-0.90, s.z1, 1.80, 0, 1.45, 0x3e4a44);
     for (let i=-2; i<=2; i++) if (i!==0) { m.addBox(2.2, 0.85, 0.5, bx+i*3.2, 0.45, bz+4.2, 0x6b675e, 0.9); addCollider(bx+i*3.2, bz+4.2, 2.2, 0.6); }
   }
-  // loc_03: 裂隙潮观测站 (Radar Dome + Dish) & loc_04: 北坡矿工旧营地
-  {
-    m.addBox(4.2, 2.6, 3.8, 11.0, 1.3, -57.5, 0x5a6266, 0.7); addCollider(11.0, -57.5, 4.4, 4.0);
-    m.addLoft([{y:2.6,rx:1.7,rz:1.7},{y:3.8,rx:1.2,rz:1.2},{y:4.3,rx:0.2,rz:0.2}], 10, 0xd4d8d6, 0.4, 0, false, true, p=>[p[0]+11.0,p[1],p[2]-57.5]);
-    m.addBox(3.8, 2.3, 3.2, -18.0, 1.15, -48.0, 0x5c4836, 0.88); addCollider(-18.0, -48.0, 4.0, 3.4); // Miner shack
-  }
+  m.addBox(4.2, 2.6, 3.8, 11.0, 1.3, -57.5, 0x5a6266, 0.7); addCollider(11.0, -57.5, 4.4, 4.0);
+  m.addLoft([{y:2.6,rx:1.7,rz:1.7},{y:3.8,rx:1.2,rz:1.2},{y:4.3,rx:0.2,rz:0.2}], 10, 0xd4d8d6, 0.4, 0, false, true, p=>[p[0]+11.0,p[1],p[2]-57.5]);
+  m.addBox(3.8, 2.3, 3.2, -18.0, 1.15, -48.0, 0x5c4836, 0.88); addCollider(-18.0, -48.0, 4.0, 3.4);
 
-  // ==========================================================================
-  // C. REGION 2: 北岭静默区 (NORTH RIDGE SILENT ZONE · NE Frost Highland)
-  // ==========================================================================
-  // loc_05: 北岭高地石碑
+  // C. REGION 2: 北岭静默区
   m.addLoft([{y:0.0,rx:1.6,rz:1.6},{y:0.6,rx:1.2,rz:1.2},{y:3.4,rx:0.35,rz:0.35}], 6, 0x9aa6ad, 0.75, 0, false, true, p=>[p[0]+47.0,p[1],p[2]-68.0]);
   addCollider(47.0, -68.0, 2.6, 2.6);
-  // loc_06: 静默哨所「白塔」 (ENTERABLE Building #2: Tall White Stone Tower!)
   {
     const bx=32.5, bz=-60.0, s = makeHollowShell(bx, bz, 6.0, 6.0, 3.4, 'S', 0, 1.80, 0xc8cbc6, 0x6e7375, 0x5b6063);
-    // Round negotiation table inside White Tower
     m.addLoft([{y:0.18,rx:0.35,rz:0.35},{y:0.82,rx:0.28,rz:0.28},{y:0.90,rx:1.25,rz:1.25}], 10, 0x6b533b, 0.65, 0, false, true, p=>[p[0]+bx,p[1],p[2]+bz]);
     addCollider(bx, bz, 2.4, 2.4);
-    // Tall White Tower Spire in roofMesh!
     s.rm.addBox(6.3, 0.3, 6.3, bx, 3.55, bz, 0xb8bcb6, 0.75);
     s.rm.addLoft([{y:3.6,rx:2.4,rz:2.4},{y:9.8,rx:1.85,rz:1.85},{y:11.6,rx:0.2,rz:0.2}], 8, 0xdcded8, 0.7, 0, false, true, p=>[p[0]+bx,p[1],p[2]+bz]);
     s.rm.addBox(0.9, 0.9, 0.9, bx, 10.2, bz, 0xffcf87, 0.2, 2.2);
@@ -1126,36 +1066,26 @@ const worldMesh = (() => {
     registerDoor('door_wt', 'white_tower', '静默白塔木门', 'x', bx-0.90, s.z1, 1.80, 0, 1.45, 0x6b5542);
     addBeacon(bx, 10.2, bz, 16.0, 1.6, 1.35, 0.95);
   }
-  // loc_07: 旧世界气象台 & loc_08: 山脊避难洞
-  {
-    m.addBox(4.0, 2.5, 3.4, 61.5, 1.25, -70.0, 0x7c858a, 0.75); addCollider(61.5, -70.0, 4.2, 3.6);
-    m.addLoft([{y:2.5,rx:0.12,rz:0.12},{y:9.5,rx:0.03,rz:0.03}], 6, 0xb8c0c4, 0.4, 0, false, true, p=>[p[0]+61.5,p[1],p[2]-70.0]);
-    // Ridge Refuge Cave Arch + Eternal Campfire
-    m.addLoft([{y:0,rx:4.2,rz:3.4,ao:0.6},{y:3.8,rx:2.6,rz:2.2}], 7, 0x525659, 0.92, 0, false, true, p=>[p[0]+73.0,p[1],p[2]-60.8]);
-    addCollider(73.0, -60.8, 6.8, 4.2);
-    m.addLoft([{y:0,rx:0.32,rz:0.32},{y:0.75,rx:0.02,rz:0.02}], 6, 0xffa84b, 0.2, 2.6, false, false, p=>[p[0]+73.0,p[1]+0.1,p[2]-57.2]);
-    addBeacon(73.0, 1.0, -57.2, 11.0, 2.1, 1.25, 0.55);
-  }
+  m.addBox(4.0, 2.5, 3.4, 61.5, 1.25, -70.0, 0x7c858a, 0.75); addCollider(61.5, -70.0, 4.2, 3.6);
+  m.addLoft([{y:2.5,rx:0.12,rz:0.12},{y:9.5,rx:0.03,rz:0.03}], 6, 0xb8c0c4, 0.4, 0, false, true, p=>[p[0]+61.5,p[1],p[2]-70.0]);
+  m.addLoft([{y:0,rx:4.2,rz:3.4,ao:0.6},{y:3.8,rx:2.6,rz:2.2}], 7, 0x525659, 0.92, 0, false, true, p=>[p[0]+73.0,p[1],p[2]-60.8]);
+  addCollider(73.0, -60.8, 6.8, 4.2);
+  m.addLoft([{y:0,rx:0.32,rz:0.32},{y:0.75,rx:0.02,rz:0.02}], 6, 0xffa84b, 0.2, 2.6, false, false, p=>[p[0]+73.0,p[1]+0.1,p[2]-57.2]);
+  addBeacon(73.0, 1.0, -57.2, 11.0, 2.1, 1.25, 0.55);
 
-  // ==========================================================================
-  // D. REGION 3: 机场军管区 (ORDER WATCH AIRPORT · NW Runway, Plane Wreck, Bunker, Train)
-  // ==========================================================================
-  // loc_09: 38m Concrete Runway + ATC Control Tower + Crashed Transport Airliner!
+  // D. REGION 3: 机场军管区
   {
-    m.addBox(40.0, 0.08, 8.6, -72.0, 0.06, -53.0, 0x282b2e, 0.88); // Runway strip
+    m.addBox(40.0, 0.08, 8.6, -72.0, 0.06, -53.0, 0x282b2e, 0.88);
     for (let x=-89; x<=-55; x+=4.2) m.addBox(2.2, 0.09, 0.30, x, 0.065, -53.0, 0xd8d4c8, 0.8);
-    // ATC Control Tower
     m.addBox(3.6, 7.2, 3.6, -80.5, 3.6, -60.2, 0x5a5e5c, 0.78); addCollider(-80.5, -60.2, 3.8, 3.8);
     m.addBox(4.8, 1.8, 4.8, -80.5, 7.9, -60.2, 0x23343d, 0.22, 0.6);
     m.addBox(5.2, 0.3, 5.2, -80.5, 8.95, -60.2, 0x454948, 0.8);
-    // Crashed Airliner Fuselage + Swept Wings + Tail Fin!
     const pxf = xfRotY(0.28, -71.0, 0, -53.2);
     addCollider(-71.0, -53.2, 11.5, 4.5);
     m.addLoft([{y:-5.5,rx:1.35,rz:1.25},{y:4.5,rx:1.4,rz:1.3},{y:6.8,rx:0.35,rz:0.35}], 10, 0xc8c5bc, 0.5, 0, true, true, p => pxf(xfRotZ(Math.PI*0.5, 0, 1.35, 0)(p)));
-    m.addBox(2.4, 0.18, 13.5, -0.5, 1.25, 0, 0x9fa6a8, 0.5, 0, 0.8, 1, pxf); // Wings
-    m.addBox(1.8, 3.4, 0.22, -5.0, 2.9, 0, 0xb4553c, 0.55, 0, 0.9, 0.5, pxf); // Red Tail Fin
+    m.addBox(2.4, 0.18, 13.5, -0.5, 1.25, 0, 0x9fa6a8, 0.5, 0, 0.8, 1, pxf);
+    m.addBox(1.8, 3.4, 0.22, -5.0, 2.9, 0, 0xb4553c, 0.55, 0, 0.9, 0.5, pxf);
   }
-  // loc_10: 军方弹药库 (ENTERABLE Building #3: Concrete Munitions Bunker)
   {
     const bx=-93.0, bz=-44.0, s = makeHollowShell(bx, bz, 6.6, 5.8, 3.0, 'E', 0, 1.85, 0x4c5247, 0x383c36, 0x30342f);
     m.addBox(1.4, 1.1, 2.4, bx-1.8, 0.72, bz, 0x556148, 0.75); addCollider(bx-1.8, bz, 1.5, 2.5);
@@ -1163,63 +1093,53 @@ const worldMesh = (() => {
     buildingsInfo.push({ id:'ammo_bunker', name:'机场军管区 · 军方弹药库', x0:s.x0, x1:s.x1, z0:s.z0, z1:s.z1, roofMesh:s.rm.upload(), light:[bx,2.1,bz,8.0,1.2,0.9,0.5] });
     registerDoor('door_ammo', 'ammo_bunker', '弹药库防爆铁门', 'z', s.x1, bz-0.92, 1.84, -Math.PI*0.5, 0.08, 0x3c4438);
   }
-  // loc_11: 坠机残骸 · 城郊 (Downed Military Helicopter + Wreck Fire!)
   {
     const hx=-55.5, hz=-41.0, hxf = xfRotY(-0.5, hx, 0, hz);
     addCollider(hx, hz, 4.8, 2.6);
     m.addBox(3.4, 1.5, 1.7, 0, 0.9, 0, 0x4b5440, 0.7, 0, 0.7, 0.85, hxf);
-    m.addBox(3.6, 0.45, 0.45, -3.1, 1.15, 0, 0x424a38, 0.7, 0, 0.8, 0.7, hxf); // Tail boom
-    m.addBox(7.2, 0.06, 0.28, 0.2, 1.78, 0, 0x24282a, 0.4, 0, 1, 1, p=>hxf(xfRotY(0.4)(p))); // Main rotor
+    m.addBox(3.6, 0.45, 0.45, -3.1, 1.15, 0, 0x424a38, 0.7, 0, 0.8, 0.7, hxf);
+    m.addBox(7.2, 0.06, 0.28, 0.2, 1.78, 0, 0x24282a, 0.4, 0, 1, 1, p=>hxf(xfRotY(0.4)(p)));
     m.addBox(0.28, 0.06, 7.2, 0.2, 1.78, 0, 0x24282a, 0.4, 0, 1, 1, p=>hxf(xfRotY(0.4)(p)));
     m.addLoft([{y:0.1,rx:0.35,rz:0.35},{y:1.2,rx:0.03,rz:0.03}], 6, 0xff943b, 0.2, 2.6, false, false, p=>[p[0]+hx+1.4,p[1],p[2]+hz+0.8]);
     addBeacon(hx+1.4, 1.2, hz+0.8, 12.0, 2.4, 1.1, 0.4);
   }
-  // loc_12: 最后的列车 · 北站 (Railway Tracks + Platform + Evacuation Locomotive & Carriages!)
   {
     const tx=-65.0, tz=-29.5;
-    m.addBox(30.0, 0.08, 2.2, tx, 0.05, tz, 0x423a33, 0.92); // Gravel railbed
-    m.addBox(30.0, 0.14, 0.14, tx, 0.12, tz-0.65, 0x7c8285, 0.4); // Steel rails
+    m.addBox(30.0, 0.08, 2.2, tx, 0.05, tz, 0x423a33, 0.92);
+    m.addBox(30.0, 0.14, 0.14, tx, 0.12, tz-0.65, 0x7c8285, 0.4);
     m.addBox(30.0, 0.14, 0.14, tx, 0.12, tz+0.65, 0x7c8285, 0.4);
-    m.addBox(16.0, 0.45, 3.2, tx, 0.24, tz+2.8, 0x575550, 0.86); // Station platform
-    // Locomotive + 2 Passenger Cars
+    m.addBox(16.0, 0.45, 3.2, tx, 0.24, tz+2.8, 0x575550, 0.86);
     m.addBox(5.6, 2.7, 2.3, tx+6.5, 1.55, tz, 0x364852, 0.55); addCollider(tx+6.5, tz, 5.8, 2.4);
-    m.addBox(0.15, 0.55, 1.6, tx+9.32, 2.1, tz, 0xffe0a3, 0.2, 1.8); // Locomotive headlamp
+    m.addBox(0.15, 0.55, 1.6, tx+9.32, 2.1, tz, 0xffe0a3, 0.2, 1.8);
     m.addBox(7.2, 2.55, 2.25, tx-0.6, 1.48, tz, 0x4a5a4e, 0.65); addCollider(tx-0.6, tz, 7.4, 2.4);
     m.addBox(7.2, 2.55, 2.25, tx-8.4, 1.48, tz, 0x4a5a4e, 0.65); addCollider(tx-8.4, tz, 7.4, 2.4);
   }
 
-  // ==========================================================================
-  // E. REGION 4: 旧城废墟 (OLD CITY RUINS · 10 Canonical Landmarks + 4 Enterable Buildings!)
-  // ==========================================================================
-  // loc_13: 第三人民医院 (ENTERABLE Building #4: Hospital at -58.5, -11.5) + Ambulance + Convenience Store (#5)
+  // E. REGION 4: 旧城废墟
   {
     const bx=-58.5, bz=-11.5, bw=11.2, bd=7.4, bh=6.2, s = makeHollowShell(bx, bz, bw, bd, bh, 'S', 1.2, 2.0, 0x6e685f, 0x7c8782, 0x67726d);
     addCutawayWallZ(m, s.rm, bx-1.1, s.z0+0.2, s.z1-0.2, bz+0.8, 1.75, 2.4, 0.20, 0x7a807c);
-    // Triage Desk + Monitor + 2 Ward Beds + Medicine Cabinet
     m.addBox(2.2, 0.96, 0.72, bx+3.4, 0.65, bz-1.4, 0x566361, 0.65); addCollider(bx+3.4, bz-1.4, 2.25, 0.78);
     m.addBox(0.42, 0.30, 0.12, bx+3.4, 1.35, bz-1.4, 0x5ec7d6, 0.2, 1.5);
     for (const [bedZ, st] of [[bz-2.1, true], [bz+2.1, false]]) {
       m.addBox(2.1, 0.32, 1.02, bx-4.1, 0.68, bedZ, st?0xb59b93:0xd6d4cc, 0.85);
       addCollider(bx-4.1, bedZ, 2.15, 1.08);
     }
-    m.addBox(1.3, 1.75, 0.46, -61.2, 1.05, s.z0+0.35, 0xc9c6bc, 0.5); // Medicine cabinet
+    m.addBox(1.3, 1.75, 0.46, -61.2, 1.05, s.z0+0.35, 0xc9c6bc, 0.5);
     s.rm.addBox(bw+0.35, 0.32, bd+0.35, bx, 0.16+bh-0.3, bz, 0xb4553c, 0.72);
     s.rm.addBox(bw+0.2, 0.26, bd+0.2, bx, 0.16+bh, bz, 0x4b4741, 0.88);
-    // Glowing Rooftop Red Cross
     s.rm.addBox(1.6, 0.48, 0.35, bx+1.2, bh+1.2, s.z1-0.2, 0xd94e34, 0.2, 2.4);
     s.rm.addBox(0.48, 1.6, 0.35, bx+1.2, bh+1.2, s.z1-0.2, 0xd94e34, 0.2, 2.4);
     buildingsInfo.push({ id:'hospital', name:'第三人民医院 · 急诊与隔离区', x0:s.x0, x1:s.x1, z0:s.z0, z1:s.z1, roofMesh:s.rm.upload(), light:[bx,2.4,bz,10.0,1.25,0.95,0.62] });
     registerDoor('door_hosp', 'hospital', '医院急诊大门', 'x', bx+0.2, s.z1, 2.0, 0, 1.45, 0x3c5259);
     addBeacon(bx+1.2, bh+1.2, s.z1, 12.0, 1.6, 0.4, 0.25);
 
-    // Abandoned Ambulance parked outside hospital (-50.5, -7.2)
     const vxf = xfRotY(0.15, -50.5, 0, -7.2);
     addCollider(-50.5, -7.2, 4.4, 2.1);
     m.addBox(4.1, 1.45, 1.92, 0, 1.15, 0, 0xd8d3c8, 0.45, 0, 0.8, 0.96, vxf);
     m.addBox(2.8, 0.26, 1.96, -0.6, 1.05, 0, 0xb4553c, 0.45, 0, 0.9, 1, vxf);
     for (const wx of [-1.25, 1.32]) for (const wz of [-0.94, 0.94]) m.addWheelX(0.38, 0.28, 0, 0, 0, 12, 0x1b1d1f, 0x9aa09e, p=>vxf(xfRotY(Math.PI*0.5, wx, 0.38, wz)(p)));
 
-    // ENTERABLE Building #5: Street-Corner Convenience Store (-45.5, -11.0)
     const sx=-45.5, sz=-11.0, sh = makeHollowShell(sx, sz, 7.8, 6.0, 3.8, 'S', -0.8, 1.84, 0x565b52, 0x6e6658, 0x575146);
     m.addBox(1.1, 0.95, 2.0, -48.2, 0.65, -9.8, 0x6b533b, 0.72); addCollider(-48.2, -9.8, 1.15, 2.05);
     m.addBox(0.60, 1.5, 2.4, sx+0.6, 0.92, sz, 0x3b4042, 0.65); addCollider(sx+0.6, sz, 0.7, 2.5);
@@ -1229,14 +1149,8 @@ const worldMesh = (() => {
     buildingsInfo.push({ id:'shop', name:'街角废弃便利店', x0:sh.x0, x1:sh.x1, z0:sh.z0, z1:sh.z1, roofMesh:sh.rm.upload(), light:[sx,2.1,sz,8.5,0.55,1.15,1.35] });
     registerDoor('door_shop', 'shop', '便利店玻璃门', 'x', sx-1.72, sh.z1, 1.84, 0, 1.45, 0x8c4b36);
 
-    // Stone-ring Campfire at Hospital Crossroad (-52.5, -5.8)
-    for (let i=0; i<9; i++) {
-      const a = (i/9)*Math.PI*2;
-      m.addBox(0.24, 0.18, 0.22, -52.5+Math.cos(a)*0.56, 0.09, -5.8+Math.sin(a)*0.56, 0x5c5a55, 0.9);
-    }
+    for (let i=0; i<9; i++) { const a = (i/9)*Math.PI*2; m.addBox(0.24, 0.18, 0.22, -52.5+Math.cos(a)*0.56, 0.09, -5.8+Math.sin(a)*0.56, 0x5c5a55, 0.9); }
   }
-
-  // loc_14: 城东第七街区 (ENTERABLE Building #6: Veteran's Apartment at 13.5, -13.5)
   {
     const bx=13.5, bz=-13.5, s = makeHollowShell(bx, bz, 8.8, 6.8, 6.8, 'N', 0, 1.90, 0x59524a, 0x4d3c2e, 0x423326);
     m.addBox(0.95, 0.76, 2.3, bx-3.0, 0.54, bz, 0x6b4c3e, 0.88); addCollider(bx-3.0, bz, 1.0, 2.35);
@@ -1246,20 +1160,16 @@ const worldMesh = (() => {
     buildingsInfo.push({ id:'apartment', name:'城东第七街区 · 老兵旧公寓', x0:s.x0, x1:s.x1, z0:s.z0, z1:s.z1, roofMesh:s.rm.upload(), light:[bx,2.2,bz,8.5,1.05,0.78,0.48] });
     registerDoor('door_apt', 'apartment', '第七街区公寓木门', 'x', bx-0.95, s.z0, 1.90, 0, -1.45, 0x5c422d);
   }
-
-  // loc_17: 旧数据中心 / 档案馆 (ENTERABLE Building #7 at 31.5, -25.5)
   {
     const bx=31.5, bz=-25.5, s = makeHollowShell(bx, bz, 7.6, 6.2, 4.4, 'S', 0, 1.85, 0x485057, 0x31383d, 0x292f33);
     for (const rx of [bx-2.2, bx+2.2]) {
       m.addBox(0.85, 1.9, 3.2, rx, 1.1, bz-0.4, 0x20262b, 0.45); addCollider(rx, bz-0.4, 0.9, 3.25);
-      m.addBox(0.90, 0.14, 2.8, rx, 1.55, bz-0.4, 0x5ec7d6, 0.2, 1.8); // Glowing server rack LEDs
+      m.addBox(0.90, 0.14, 2.8, rx, 1.55, bz-0.4, 0x5ec7d6, 0.2, 1.8);
     }
     s.rm.addBox(8.0, 0.3, 6.6, bx, 4.56, bz, 0x373e44, 0.8);
     buildingsInfo.push({ id:'datacenter', name:'旧数据中心 · 回响档案馆', x0:s.x0, x1:s.x1, z0:s.z0, z1:s.z1, roofMesh:s.rm.upload(), light:[bx,2.2,bz,8.5,0.5,1.2,1.5] });
     registerDoor('door_data', 'datacenter', '数据中心气密门', 'x', bx-0.92, s.z1, 1.84, 0, 1.45, 0x3b5360);
   }
-
-  // loc_15: 碧瞳裂隙 (-10.8, -12.0) & loc_16: 回响教团环形神殿 (-10.8, -1.5)
   {
     const rx=-10.8, rz=-12.0;
     addCollider(rx, rz, 3.4, 3.4);
@@ -1269,8 +1179,6 @@ const worldMesh = (() => {
       m.addLoft([{y:0,rx:rad,rz:rad},{y:h*0.72,rx:rad*0.85,rz:rad*0.85},{y:h,rx:0.01,rz:0.01}], 6, 0x5ec7d6, 0.14, 2.1, false, false, cxf);
     }
     addBeacon(rx, 2.2, rz, 18.0, 0.5, 2.0, 2.5);
-
-    // Ring Temple of 8 Stone Pillars at (-10.8, -1.5)
     const tx=-10.8, tz=-1.5;
     m.addLoft([{y:0.02,rx:4.8,rz:4.8},{y:0.18,rx:4.6,rz:4.6}], 16, 0x4c4942, 0.88, 0, false, true, p=>[p[0]+tx,p[1],p[2]+tz]);
     for (let i=0; i<8; i++) {
@@ -1278,119 +1186,78 @@ const worldMesh = (() => {
       m.addBox(0.65, 3.8, 0.65, px, 1.9, pz, 0x69645a, 0.85); addCollider(px, pz, 0.75, 0.75);
     }
   }
-
-  // loc_18: 城门 · 白旗会面点 (-10.8, 21.5) + loc_19 地铁站 + loc_20 巢母管网 + loc_21 监狱 + loc_22 地下商场
   {
-    // South City Gate Archway flanking the central road at z = 22.5
     for (const gx of [-15.2, -6.4]) { m.addBox(2.4, 5.2, 2.4, gx, 2.6, 22.5, 0x57524a, 0.88); addCollider(gx, 22.5, 2.5, 2.5); }
     m.addBox(11.2, 1.2, 2.2, -10.8, 5.6, 22.5, 0x4c4740, 0.88);
-    // loc_19 Subway hood (-32.5, -23.5)
     m.addBox(3.6, 2.2, 4.4, -32.5, 1.1, -23.5, 0x3f4c48, 0.78); addCollider(-32.5, -23.5, 3.8, 4.6);
     m.addBox(2.8, 0.35, 0.2, -32.5, 2.35, -21.3, 0x5ec7d6, 0.2, 1.4);
-    // loc_20 Broodmother Sewer Pipes (-30.5, 13.5)
     m.addWheelX(1.35, 4.8, -30.5, 1.2, 13.5, 12, 0x4a4843, 0x1d2628); addCollider(-30.5, 13.5, 5.0, 2.8);
     m.addLoft([{y:0,rx:1.4,rz:1.2},{y:1.6,rx:0.3,rz:0.3}], 7, 0x2d4f54, 0.6, 0.9, false, true, p=>[p[0]-28.2,p[1],p[2]+14.2]);
-    // loc_21 Old City Prison Walls & Watchtower (-68.0, 6.5)
     m.addBox(8.0, 3.6, 0.5, -68.0, 1.8, 2.5, 0x4f4e4a, 0.9); addCollider(-68.0, 2.5, 8.2, 0.6);
     m.addBox(0.5, 3.6, 8.0, -72.0, 1.8, 6.5, 0x4f4e4a, 0.9); addCollider(-72.0, 6.5, 0.6, 8.2);
     m.addBox(2.2, 5.8, 2.2, -71.5, 2.9, 2.8, 0x42413e, 0.88);
-    // loc_22 Collapsed Mall Glass Dome (4.0, 8.0)
     m.addLoft([{y:0,rx:3.6,rz:3.6},{y:2.4,rx:2.2,rz:2.2},{y:3.1,rx:0.4,rz:0.4}], 10, 0x2d424a, 0.25, 0.3, false, true, p=>[p[0]+4.0,p[1],p[2]+8.0]);
     addCollider(4.0, 8.0, 6.2, 6.2);
   }
 
-  // ==========================================================================
-  // F. REGION 5: 水库农业带 (RESERVOIR FARMLAND · Shimmering Reservoir, Barn, Wheat, Seed Vault)
-  // ==========================================================================
-  // Shimmering Reservoir Basin (x: 55..91, z: -49..-38) + Concrete Dam Wall
-  {
-    m.addBox(37.0, 0.18, 12.0, 73.0, 0.06, -43.5, 0x254b52, 0.15, 0.06);
-    m.addBox(37.6, 0.85, 0.9,  73.0, 0.42, -37.3, 0x696b66, 0.85); // South Reservoir Dam
-    addCollider(73.0, -43.3, 37.6, 12.6);
-  }
-  // Golden Wheat Field Rows (x: 62..86, z: -16..-8) — walkable golden crop furrows!
-  for (let row=0; row<7; row++) {
-    m.addBox(21.0, 0.32, 0.65, 74.5, 0.18, -15.5 + row*1.15, row%2?0xc8a858:0xb59548, 0.88);
-  }
-  // loc_23: 水库农场 · 归田会大谷仓 (ENTERABLE Building #8 at 74.5, -26.5)
+  // F. REGION 5: 水库农业带
+  m.addBox(37.0, 0.18, 12.0, 73.0, 0.06, -43.5, 0x254b52, 0.15, 0.06);
+  m.addBox(37.6, 0.85, 0.9,  73.0, 0.42, -37.3, 0x696b66, 0.85);
+  addCollider(73.0, -43.3, 37.6, 12.6);
+  for (let row=0; row<7; row++) m.addBox(21.0, 0.32, 0.65, 74.5, 0.18, -15.5 + row*1.15, row%2?0xc8a858:0xb59548, 0.88);
   {
     const bx=74.5, bz=-26.5, s = makeHollowShell(bx, bz, 8.4, 6.4, 3.6, 'S', 0, 1.95, 0x735238, 0x5c4632, 0x4f3b2a);
-    m.addBox(2.4, 0.9, 1.1, bx-2.2, 0.62, bz-1.6, 0xb89b62, 0.88); addCollider(bx-2.2, bz-1.6, 2.5, 1.2); // Grain sacks
+    m.addBox(2.4, 0.9, 1.1, bx-2.2, 0.62, bz-1.6, 0xb89b62, 0.88); addCollider(bx-2.2, bz-1.6, 2.5, 1.2);
     m.addBox(2.0, 0.88, 0.8, bx+2.2, 0.60, bz-1.8, 0x614730, 0.78); addCollider(bx+2.2, bz-1.8, 2.1, 0.85);
-    // Pitched Red-Rust Barn Gable Roof
     s.rm.addLoft([{y:3.75,rx:5.8,rz:4.5,rot:Math.PI*0.25},{y:5.6,rx:0.4,rz:4.4}], 4, 0x8f4632, 0.8, 0, true, true, p=>[p[0]+bx,p[1],p[2]+bz]);
     buildingsInfo.push({ id:'barn', name:'水库农场 · 归田会公社大谷仓', x0:s.x0, x1:s.x1, z0:s.z0, z1:s.z1, roofMesh:s.rm.upload(), light:[bx,2.3,bz,9.0,1.3,1.0,0.55] });
     registerDoor('door_barn', 'barn', '归田会谷仓木门', 'x', bx-0.97, s.z1, 1.94, 0, 1.45, 0x5c3e26);
   }
-  // loc_26: 丰收节晒谷场篝火 (63.5, -34.0) + loc_27 农田哨塔 (92.0, -33.0) + loc_25 水厂 + loc_24 种子库
-  {
-    m.addLoft([{y:0.02,rx:3.4,rz:3.4},{y:0.12,rx:3.3,rz:3.3}], 12, 0x6e624c, 0.9, 0, false, true, p=>[p[0]+63.5,p[1],p[2]-34.0]);
-    m.addLoft([{y:0.1,rx:0.45,rz:0.45},{y:1.25,rx:0.03,rz:0.03}], 6, 0xffa84b, 0.2, 2.8, false, false, p=>[p[0]+63.5,p[1],p[2]-34.0]);
-    addBeacon(63.5, 1.2, -34.0, 14.0, 2.4, 1.4, 0.55);
-    // loc_27 Wooden Watchtower
-    m.addBox(2.4, 5.4, 2.4, 92.0, 2.7, -33.0, 0x694e34, 0.88); addCollider(92.0, -33.0, 2.6, 2.6);
-    m.addBox(3.2, 0.4, 3.2, 92.0, 5.5, -33.0, 0x543e29, 0.88);
-    // loc_25 Waterworks Tanks (57.5, -21.5)
-    m.addLoft([{y:0,rx:1.6,rz:1.6},{y:3.2,rx:1.6,rz:1.6}], 12, 0x526e75, 0.5, 0, false, true, p=>[p[0]+57.5,p[1],p[2]-21.5]); addCollider(57.5, -21.5, 3.4, 3.4);
-    // loc_24 Cryo Seed Vault Silver Dome (89.5, -17.5)
-    m.addLoft([{y:0,rx:3.0,rz:3.0},{y:2.2,rx:2.5,rz:2.5},{y:3.4,rx:0.5,rz:0.5}], 12, 0xbec9cc, 0.35, 0, false, true, p=>[p[0]+89.5,p[1],p[2]-17.5]);
-    m.addBox(0.9, 1.6, 0.4, 86.6, 0.9, -17.5, 0x5ec7d6, 0.2, 1.6);
-    addCollider(89.5, -17.5, 5.8, 5.8);
-  }
+  m.addLoft([{y:0.02,rx:3.4,rz:3.4},{y:0.12,rx:3.3,rz:3.3}], 12, 0x6e624c, 0.9, 0, false, true, p=>[p[0]+63.5,p[1],p[2]-34.0]);
+  m.addLoft([{y:0.1,rx:0.45,rz:0.45},{y:1.25,rx:0.03,rz:0.03}], 6, 0xffa84b, 0.2, 2.8, false, false, p=>[p[0]+63.5,p[1],p[2]-34.0]);
+  addBeacon(63.5, 1.2, -34.0, 14.0, 2.4, 1.4, 0.55);
+  m.addBox(2.4, 5.4, 2.4, 92.0, 2.7, -33.0, 0x694e34, 0.88); addCollider(92.0, -33.0, 2.6, 2.6);
+  m.addBox(3.2, 0.4, 3.2, 92.0, 5.5, -33.0, 0x543e29, 0.88);
+  m.addLoft([{y:0,rx:1.6,rz:1.6},{y:3.2,rx:1.6,rz:1.6}], 12, 0x526e75, 0.5, 0, false, true, p=>[p[0]+57.5,p[1],p[2]-21.5]); addCollider(57.5, -21.5, 3.4, 3.4);
+  m.addLoft([{y:0,rx:3.0,rz:3.0},{y:2.2,rx:2.5,rz:2.5},{y:3.4,rx:0.5,rz:0.5}], 12, 0xbec9cc, 0.35, 0, false, true, p=>[p[0]+89.5,p[1],p[2]-17.5]);
+  m.addBox(0.9, 1.6, 0.4, 86.6, 0.9, -17.5, 0x5ec7d6, 0.2, 1.6);
+  addCollider(89.5, -17.5, 5.8, 5.8);
 
-  // ==========================================================================
-  // G. REGION 6: 铁桥商路 (IRON BRIDGE TRADE ROUTE · Market, Gas Station, Glintstone Exchange)
-  // ==========================================================================
-  // loc_28: 铁桥镇老杆秤纪念柱 (-85.5, 31.5) & loc_29: 铁桥大集帐篷群 (-71.0, 33.5)
-  {
-    m.addBox(0.5, 4.6, 0.5, -86.5, 2.3, 31.5, 0x5c4a38, 0.8); addCollider(-86.5, 31.5, 1.0, 1.0);
-    m.addBox(3.6, 0.18, 0.18, -86.5, 4.3, 31.5, 0xc8a862, 0.4); // Cheng Tuo's Giant Balance Scale Beam!
-    for (const [tx, tz, col] of [[-73.5,33.8,0x9e543b],[-68.5,33.8,0xbfa05a],[-71.0,36.2,0x4d6b58]]) {
-      m.addLoft([{y:0,rx:1.9,rz:1.9,rot:0.78},{y:2.1,rx:0.1,rz:0.1}], 4, col, 0.85, 0, false, true, p=>[p[0]+tx,p[1],p[2]+tz]);
-      addCollider(tx, tz, 2.8, 2.8);
-    }
-    addBeacon(-71.0, 2.4, 33.5, 14.0, 2.0, 1.35, 0.6);
+  // G. REGION 6: 铁桥商路
+  m.addBox(0.5, 4.6, 0.5, -86.5, 2.3, 31.5, 0x5c4a38, 0.8); addCollider(-86.5, 31.5, 1.0, 1.0);
+  m.addBox(3.6, 0.18, 0.18, -86.5, 4.3, 31.5, 0xc8a862, 0.4);
+  for (const [tx, tz, col] of [[-73.5,33.8,0x9e543b],[-68.5,33.8,0xbfa05a],[-71.0,36.2,0x4d6b58]]) {
+    m.addLoft([{y:0,rx:1.9,rz:1.9,rot:0.78},{y:2.1,rx:0.1,rz:0.1}], 4, col, 0.85, 0, false, true, p=>[p[0]+tx,p[1],p[2]+tz]);
+    addCollider(tx, tz, 2.8, 2.8);
   }
-  // loc_30: 辉石交易所 (ENTERABLE Building #9: Glintstone Exchange Hall at -92.0, 56.0)
+  addBeacon(-71.0, 2.4, 33.5, 14.0, 2.0, 1.35, 0.6);
   {
     const bx=-92.0, bz=56.0, s = makeHollowShell(bx, bz, 8.0, 6.8, 5.4, 'E', 0, 1.90, 0x424a52, 0x363e45, 0x2b3238);
     m.addBox(1.1, 1.0, 3.6, bx-1.6, 0.65, bz, 0x5c4d3c, 0.6); addCollider(bx-1.6, bz, 1.2, 3.7);
     m.addLoft([{y:1.15,rx:0.35,rz:0.35},{y:2.2,rx:0.02,rz:0.02}], 6, 0x5ec7d6, 0.15, 2.4, false, false, p=>[p[0]+bx-1.6,p[1],p[2]+bz]);
     s.rm.addBox(8.4, 0.32, 7.2, bx, 5.56, bz, 0x31383e, 0.8);
-    s.rm.addBox(5.2, 2.4, 4.6, bx, 6.9, bz, 0x3b444c, 0.78); // Second-tier high-rise crown
-    s.rm.addBox(0.3, 1.1, 3.8, s.x1+0.12, 4.2, bz, 0x5ec7d6, 0.2, 1.8); // Exchange neon sign
+    s.rm.addBox(5.2, 2.4, 4.6, bx, 6.9, bz, 0x3b444c, 0.78);
+    s.rm.addBox(0.3, 1.1, 3.8, s.x1+0.12, 4.2, bz, 0x5ec7d6, 0.2, 1.8);
     buildingsInfo.push({ id:'exchange', name:'铁桥南岸 · 辉石交易所大楼', x0:s.x0, x1:s.x1, z0:s.z0, z1:s.z1, roofMesh:s.rm.upload(), light:[bx,2.4,bz,9.5,0.6,1.5,1.8] });
     registerDoor('door_exch', 'exchange', '辉石交易所大门', 'z', s.x1, bz-0.95, 1.90, -Math.PI*0.5, 0.08, 0x3b5866);
     addBeacon(s.x1+0.5, 4.2, bz, 14.0, 0.5, 1.8, 2.2);
   }
-  // loc_31: 旧公路加油站 (-60.0, 25.0)
-  {
-    m.addBox(6.8, 0.32, 4.6, -60.0, 3.4, 25.0, 0xb4553c, 0.7);
-    for (const px of [-62.4, -57.6]) { m.addBox(0.45, 3.4, 0.45, px, 1.7, 25.0, 0xc8c4ba, 0.7); addCollider(px, 25.0, 0.7, 0.7); }
-    m.addBox(1.8, 1.25, 0.7, -60.0, 0.65, 25.0, 0x9e3e2b, 0.6); addCollider(-60.0, 25.0, 1.9, 0.8);
-  }
+  m.addBox(6.8, 0.32, 4.6, -60.0, 3.4, 25.0, 0xb4553c, 0.7);
+  for (const px of [-62.4, -57.6]) { m.addBox(0.45, 3.4, 0.45, px, 1.7, 25.0, 0xc8c4ba, 0.7); addCollider(px, 25.0, 0.7, 0.7); }
+  m.addBox(1.8, 1.25, 0.7, -60.0, 0.65, 25.0, 0x9e3e2b, 0.6); addCollider(-60.0, 25.0, 1.9, 0.8);
 
-  // ==========================================================================
-  // H. REGION 7: 南荒流民区 & 发光森林 (NOMAD BRAZIER CAMP, CHECKPOINT & GLOWING FOREST)
-  // ==========================================================================
-  // loc_32: 流民营地「火盆」 (-21.5, 60.5)
-  {
-    m.addLoft([{y:0,rx:1.25,rz:1.25},{y:0.75,rx:1.45,rz:1.45}], 10, 0x3b3530, 0.85, 0, false, true, p=>[p[0]-21.5,p[1],p[2]+60.5]);
-    m.addLoft([{y:0.7,rx:0.85,rz:0.85},{y:2.1,rx:0.04,rz:0.04}], 7, 0xff9d3b, 0.15, 3.0, false, false, p=>[p[0]-21.5,p[1],p[2]+60.5]);
-    addCollider(-21.5, 60.5, 2.8, 2.8);
-    addBeacon(-21.5, 1.8, 60.5, 16.0, 2.6, 1.4, 0.5);
-    for (let i=0; i<4; i++) {
-      const a = i*1.57 + 0.4, tx = -21.5+Math.cos(a)*4.6, tz = 60.5+Math.sin(a)*4.6;
-      m.addLoft([{y:0,rx:1.7,rz:1.7,rot:a},{y:1.85,rx:0.1,rz:0.1}], 4, 0x7c6852, 0.9, 0, false, true, p=>[p[0]+tx,p[1],p[2]+tz]);
-      addCollider(tx, tz, 2.5, 2.5);
-    }
+  // H. REGION 7: 南荒流民区 & 发光森林
+  m.addLoft([{y:0,rx:1.25,rz:1.25},{y:0.75,rx:1.45,rz:1.45}], 10, 0x3b3530, 0.85, 0, false, true, p=>[p[0]-21.5,p[1],p[2]+60.5]);
+  m.addLoft([{y:0.7,rx:0.85,rz:0.85},{y:2.1,rx:0.04,rz:0.04}], 7, 0xff9d3b, 0.15, 3.0, false, false, p=>[p[0]-21.5,p[1],p[2]+60.5]);
+  addCollider(-21.5, 60.5, 2.8, 2.8);
+  addBeacon(-21.5, 1.8, 60.5, 16.0, 2.6, 1.4, 0.5);
+  for (let i=0; i<4; i++) {
+    const a = i*1.57 + 0.4, tx = -21.5+Math.cos(a)*4.6, tz = 60.5+Math.sin(a)*4.6;
+    m.addLoft([{y:0,rx:1.7,rz:1.7,rot:a},{y:1.85,rx:0.1,rz:0.1}], 4, 0x7c6852, 0.9, 0, false, true, p=>[p[0]+tx,p[1],p[2]+tz]);
+    addCollider(tx, tz, 2.5, 2.5);
   }
-  // loc_33: 南荒公路检查站 (18.0, 55.5)
-  {
-    m.addBox(3.4, 2.8, 3.0, 18.0, 1.4, 59.2, 0x4b5349, 0.82); addCollider(18.0, 59.2, 3.6, 3.2);
-    m.addBox(0.4, 1.1, 2.4, 18.0, 0.55, 53.0, 0xdfa45b, 0.8); addCollider(18.0, 53.0, 0.6, 2.5);
-  }
-  // loc_34: 发光森林 (40.0, 33.5 — 16 Bioluminescent Cyan Crystal Trees!)
+  m.addBox(3.4, 2.8, 3.0, 18.0, 1.4, 59.2, 0x4b5349, 0.82); addCollider(18.0, 59.2, 3.6, 3.2);
+  m.addBox(0.4, 1.1, 2.4, 18.0, 0.55, 53.0, 0xdfa45b, 0.8); addCollider(18.0, 53.0, 0.6, 2.5);
   for (let i=0; i<16; i++) {
     const a = i * 2.399, r = 2.4 + (i%5)*2.4;
     const fx = 40.0 + Math.cos(a)*r, fz = 33.5 + Math.sin(a)*r*0.72, h = 2.8 + (i%4)*0.85;
@@ -1400,28 +1267,22 @@ const worldMesh = (() => {
   }
   addBeacon(40.0, 2.8, 33.5, 20.0, 0.45, 2.1, 2.3);
 
-  // ==========================================================================
-  // I. REGION 8: 灯塔高地 (LIGHTHOUSE HIGHLAND · FM 87.6 Lighthouse & Giant Radio Mast)
-  // ==========================================================================
-  // loc_35: 灯塔中继站 (ENTERABLE Building #10: FM 87.6 Broadcast Room + 14m Lighthouse Tower!)
+  // I. REGION 8: 灯塔高地
   {
     const bx=75.0, bz=59.0, s = makeHollowShell(bx, bz, 6.8, 6.8, 3.4, 'N', 0, 1.85, 0x6e685e, 0x524c44, 0x454039);
-    // Lin Xia's FM 87.6 Broadcast Console & Microphone inside base room
     m.addBox(2.6, 0.92, 0.85, bx, 0.62, bz+1.6, 0x4a3b2e, 0.7); addCollider(bx, bz+1.6, 2.7, 0.9);
     m.addBox(0.65, 0.42, 0.35, bx-0.5, 1.28, bz+1.6, 0x262c30, 0.4);
     m.addBox(0.22, 0.14, 0.05, bx-0.5, 1.32, bz+1.41, 0xdfa45b, 0.2, 2.2);
-    // Cylindrical 14m Lighthouse Tower rising in roofMesh!
     s.rm.addBox(7.2, 0.3, 7.2, bx, 3.55, bz, 0x57524a, 0.85);
     s.rm.addLoft([{y:3.6,rx:2.3,rz:2.3},{y:8.2,rx:1.85,rz:1.85}], 12, 0xc9c3b6, 0.75, 0, false, false, p=>[p[0]+bx,p[1],p[2]+bz]);
     s.rm.addLoft([{y:8.2,rx:1.85,rz:1.85},{y:10.8,rx:1.55,rz:1.55}], 12, 0xb4553c, 0.72, 0, false, false, p=>[p[0]+bx,p[1],p[2]+bz]);
-    s.rm.addLoft([{y:10.8,rx:1.95,rz:1.95},{y:11.2,rx:1.95,rz:1.95}], 12, 0x2c3135, 0.6, 0, true, true, p=>[p[0]+bx,p[1],p[2]+bz]); // Gallery deck
-    s.rm.addLoft([{y:11.2,rx:1.35,rz:1.35},{y:13.0,rx:1.35,rz:1.35}], 10, 0xffcf75, 0.15, 3.2, false, false, p=>[p[0]+bx,p[1],p[2]+bz]); // Glowing Lantern Room!
+    s.rm.addLoft([{y:10.8,rx:1.95,rz:1.95},{y:11.2,rx:1.95,rz:1.95}], 12, 0x2c3135, 0.6, 0, true, true, p=>[p[0]+bx,p[1],p[2]+bz]);
+    s.rm.addLoft([{y:11.2,rx:1.35,rz:1.35},{y:13.0,rx:1.35,rz:1.35}], 10, 0xffcf75, 0.15, 3.2, false, false, p=>[p[0]+bx,p[1],p[2]+bz]);
     s.rm.addLoft([{y:13.0,rx:1.65,rz:1.65},{y:14.4,rx:0.08,rz:0.08}], 10, 0x8f3f2b, 0.65, 0, true, false, p=>[p[0]+bx,p[1],p[2]+bz]);
     buildingsInfo.push({ id:'lighthouse', name:'灯塔中继站 · FM 87.6 播音室', x0:s.x0, x1:s.x1, z0:s.z0, z1:s.z1, roofMesh:s.rm.upload(), light:[bx,2.3,bz,9.0,1.45,1.05,0.55] });
     registerDoor('door_lh', 'lighthouse', '灯塔播音室木门', 'x', bx-0.92, s.z0, 1.84, 0, -1.45, 0x6b4c35);
     addBeacon(bx, 12.0, bz, 26.0, 2.8, 1.9, 0.85);
   }
-  // loc_36: 第 12 年无线电发射塔 (94.0, 53.0 — 16m Steel Lattice Radio Mast!)
   {
     const rx=94.0, rz=53.0;
     addCollider(rx, rz, 3.8, 3.8);
@@ -1430,7 +1291,6 @@ const worldMesh = (() => {
     addBeacon(rx, 15.6, rz, 16.0, 2.2, 0.45, 0.3);
   }
 
-  // Scattered Gnarled Dead Trees & Highway Streetlamps across the Continent
   for (let x=-75; x<=75; x+=25) {
     m.addLoft([{y:0.1,rx:0.14,rz:0.14},{y:4.5,rx:0.06,rz:0.06}], 6, 0x3b4044, 0.5, 0, false, true, p=>[p[0]+x,p[1],p[2]-7.2]);
     m.addBox(0.36, 0.08, 0.22, x, 4.45, -6.5, 0xffcf87, 0.15, 2.2);
@@ -1458,7 +1318,6 @@ const flameMesh = (() => {
 })();
 const beaconBeamMesh = (() => {
   const m = new MeshBuilder();
-  // Rotating warm amber lighthouse spotlight cone!
   m.addLoft([{y:0,rx:0.55,rz:0.55},{y:14.0,rx:3.2,rz:3.2}], 10, 0xffcb78, 0.2, 2.2, false, false, xfRotX(Math.PI*0.5, 0, 12.1, 0));
   return m.upload();
 })();
@@ -1483,19 +1342,16 @@ const player = {
   lamp:true, swingT:0, swingCd:0, invuln:0, kills:0, searchedCount:0, hasNightPupil:false,
   curRegion:'旧城废墟'
 };
-
-// White-Flag Resonance Envoy standing peacefully at South City Gate (loc_18)!
 const whiteFlagEnvoy = { x:-10.8, z:20.8, rotY:0, anim:'idle', swingT:0 };
 
-// 24 Hollows distributed across dangerous zones (0 in North Ridge Silent Zone & Lighthouse Safe Zone!)
 const hollows = [
-  {x:-61.5,z:-11.8}, // Indoor Hospital Ward Lurker
+  {x:-61.5,z:-11.8},
   {x:-46.0,z:-2.0},{x:-36.0,z:-8.0},{x:-16.5,z:-9.5},{x:-6.0,z:-14.0},{x:-28.0,z:11.0},{x:-33.0,z:15.5},
-  {x:6.5,z:-2.5},{x:18.5,z:-7.5},{x:26.0,z:-18.0},{x:-63.5,z:8.5}, // Old City
-  {x:-85.0,z:-46.0},{x:-62.0,z:-43.0},{x:-52.0,z:-36.0}, // Airport & Crash site
-  {x:-15.0,z:-58.0},{x:3.0,z:-60.0},{x:-8.0,z:-52.0}, // Deep Well Exclusion Zone
-  {x:36.0,z:31.0},{x:43.0,z:35.5},{x:39.0,z:28.5}, // Glowing Forest
-  {x:12.0,z:56.0},{x:24.0,z:54.0},{x:-48.0,z:26.0},{x:82.0,z:-12.0} // South Wastes & outer farmland
+  {x:6.5,z:-2.5},{x:18.5,z:-7.5},{x:26.0,z:-18.0},{x:-63.5,z:8.5},
+  {x:-85.0,z:-46.0},{x:-62.0,z:-43.0},{x:-52.0,z:-36.0},
+  {x:-15.0,z:-58.0},{x:3.0,z:-60.0},{x:-8.0,z:-52.0},
+  {x:36.0,z:31.0},{x:43.0,z:35.5},{x:39.0,z:28.5},
+  {x:12.0,z:56.0},{x:24.0,z:54.0},{x:-48.0,z:26.0},{x:82.0,z:-12.0}
 ].map((p,i) => ({ x:p.x, z:p.z, rotY:i, anim:'idle', swingT:0, hp:50, speed:i%2?3.3:2.5, atkCd:0, phase:i*1.7, variant:i%2 }));
 
 let camYaw = Math.PI * 0.22, targetYaw = camYaw;
@@ -1530,9 +1386,57 @@ function gainEcho(v) {
   }
 }
 
-// --- Full World Map Modal & One-Click Teleport ---
+// Draw Crisp Vector-Style 2D Continental Map onto #world-map-canvas (Zero External Images Needed!)
+function paint2DWorldMapCanvas() {
+  const cv = document.getElementById('world-map-canvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d'), cw = cv.width, ch = cv.height;
+  const mx = x => x / 3200 * cw, my = y => y / 2200 * ch;
+
+  const g = ctx.createLinearGradient(0, 0, cw, ch);
+  g.addColorStop(0, '#2c2b26'); g.addColorStop(0.5, '#3b3830'); g.addColorStop(1, '#242522');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
+
+  // Biome shading
+  ctx.fillStyle = 'rgba(42,74,82,0.75)'; // Reservoir
+  ctx.beginPath(); ctx.ellipse(mx(2600), my(510), mx(240), my(105), 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(130,138,78,0.26)'; ctx.fillRect(mx(2360), my(630), mx(580), my(310)); // Farmland
+  ctx.fillStyle = 'rgba(54,185,198,0.20)'; // Glowing Forest & Deep Well & Bitong Rift halos
+  for (const [gx,gy,gr] of [[1500,220,210],[1450,950,180],[2150,1650,220]]) {
+    ctx.beginPath(); ctx.arc(mx(gx), my(gy), mx(gr), 0, Math.PI*2); ctx.fill();
+  }
+  // Airport Runway
+  ctx.fillStyle = '#222629'; ctx.fillRect(mx(340), my(395), mx(460), my(55));
+  // Northern Mountain Peaks
+  ctx.fillStyle = '#4e4b43';
+  for (let i=0; i<26; i++) {
+    const px = mx(90 + i*120), py = my(160 + (i%3)*55), pw = mx(125), ph = my(110);
+    ctx.beginPath(); ctx.moveTo(px-pw*0.5, py); ctx.lineTo(px, py-ph); ctx.lineTo(px+pw*0.5, py); ctx.closePath(); ctx.fill();
+  }
+  // Great Southern River
+  ctx.strokeStyle = '#203b42'; ctx.lineWidth = my(76);
+  ctx.beginPath(); ctx.moveTo(0, my(1720)); ctx.bezierCurveTo(mx(900), my(1580), mx(1800), my(1760), cw, my(1820)); ctx.stroke();
+  // Trunk Roads & 3 Bridges
+  ctx.strokeStyle = 'rgba(212,184,122,0.38)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  ctx.moveTo(mx(360), my(960)); ctx.lineTo(mx(2850), my(760));
+  ctx.moveTo(mx(1480), my(240)); ctx.lineTo(mx(1450), my(1920));
+  ctx.moveTo(mx(450), my(440)); ctx.lineTo(mx(450), my(1760));
+  ctx.moveTo(mx(2600), my(320)); ctx.lineTo(mx(2680), my(1840));
+  ctx.moveTo(mx(340), my(1750)); ctx.lineTo(mx(2880), my(1780));
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // 8 Region Watermark Titles
+  ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
+  for (const r of REGIONS_3D) {
+    ctx.fillStyle = 'rgba(230,226,218,0.22)';
+    ctx.fillText(r.name, mx(r.mx), my(r.my));
+  }
+}
+
 let activeRegFilter = '全部', selectedLocId = 'loc_13';
 function initWorldMapUI() {
+  paint2DWorldMapCanvas();
   const wrap = document.getElementById('world-map-wrap');
   LOCATIONS_3D.forEach(loc => {
     const pin = document.createElement('div');
@@ -1540,7 +1444,7 @@ function initWorldMapUI() {
     pin.id = `wpin-${loc.id}`;
     pin.style.left = `${(loc.mx / 3200 * 100).toFixed(2)}%`;
     pin.style.top  = `${(loc.my / 2200 * 100).toFixed(2)}%`;
-    pin.title = `${loc.name}（双击直接传送）`;
+    pin.title = `${loc.name}（点击查看，双击直接传送）`;
     pin.onclick = () => { selectedLocId = loc.id; renderWorldMapList(); };
     pin.ondblclick = () => { teleportToLoc(loc.id); closeModal('map-modal'); };
     wrap.appendChild(pin);
@@ -1576,7 +1480,6 @@ function renderWorldMapList() {
     <div class="lq">${cur.quote}</div>
     <button class="act-btn" style="width:100%;margin-top:4px" onclick="teleportToLoc('${cur.id}');closeModal('map-modal')">⚡ 立即快速前往【${cur.name}】</button>
   `;
-  // Update live player pin on 2D map
   const pxPct = Math.max(2, Math.min(98, (player.x - WORLD.minX) / WORLD.w * 100));
   const pzPct = Math.max(2, Math.min(98, (player.z - WORLD.minZ) / WORLD.d * 100));
   const pp = document.getElementById('map-player-pin');
@@ -1599,18 +1502,13 @@ function teleportToLoc(id) {
 window.teleportToLoc = teleportToLoc;
 
 function updateExplorationProgress() {
-  const cnt = LOCATIONS_3D.filter(l=>l.explored).length;
-  document.getElementById('exp-txt').textContent = `${cnt} / 36`;
+  document.getElementById('exp-txt').textContent = `${LOCATIONS_3D.filter(l=>l.explored).length} / 36`;
 }
 
-// Click on top-left Live Radar Minimap to teleport directly to the nearest landmark or safe spot!
 mmCanvas.addEventListener('click', e => {
   const rect = mmCanvas.getBoundingClientRect();
-  const ux = (e.clientX - rect.left) / rect.width;
-  const uz = (e.clientY - rect.top) / rect.height;
-  const wx = WORLD.minX + ux * WORLD.w;
-  const wz = WORLD.minZ + uz * WORLD.d;
-  // Snap to closest canonical location if within 16m, otherwise nearest collision-free point
+  const wx = WORLD.minX + ((e.clientX - rect.left) / rect.width) * WORLD.w;
+  const wz = WORLD.minZ + ((e.clientY - rect.top) / rect.height) * WORLD.d;
   let best = null, bestD = 18.0;
   for (const l of LOCATIONS_3D) {
     const d = Math.hypot(l.x - wx, l.z - wz);
@@ -1636,7 +1534,6 @@ function toggleBirdView() {
   }
 }
 
-// --- Backpack & Loot ---
 function getBagWeight() { return backpack.reduce((s,e)=>s+(ITEM_DB[e.id].weight*e.qty), 0); }
 function addItemToBag(id, qty=1) {
   const def = ITEM_DB[id];
@@ -1794,9 +1691,7 @@ function tryInteract() {
   }
   for (const it of interactables) {
     if (Math.hypot(it.x - player.x, it.z - player.z) < 2.9) {
-      if (it.type === 'fire') {
-        it.done = true; addFeed('🔥 点燃了街口石圈篝火！', 'amber'); return;
-      }
+      if (it.type === 'fire') { it.done = true; addFeed('🔥 点燃了街口石圈篝火！', 'amber'); return; }
       if (it.type === 'npc_envoy') {
         it.done = true; document.getElementById('obj-loot').classList.add('done');
         gainEcho(10);
@@ -1899,22 +1794,16 @@ function getCharacterDrawCalls(rig, entity, t, isHollow) {
   };
 }
 
-// ============================================================================
-// 8. LIVE RADAR MINIMAP RENDERER (Top-Left Interactive 240m x 176m Overview)
-// ============================================================================
 function drawMinimap() {
   const mw = mmCanvas.width, mh = mmCanvas.height;
   const sx = x => (x - WORLD.minX) / WORLD.w * mw;
   const sz = z => (z - WORLD.minZ) / WORLD.d * mh;
 
   mmctx.fillStyle = '#141719'; mmctx.fillRect(0, 0, mw, mh);
-  // Biome patches
-  mmctx.fillStyle = '#1d2d30'; mmctx.fillRect(sx(55), sz(-49), 37/WORLD.w*mw, 12/WORLD.d*mh); // Reservoir
-  mmctx.fillStyle = '#2d3322'; mmctx.fillRect(sx(60), sz(-30), 34/WORLD.w*mw, 22/WORLD.d*mh); // Farmland
-  mmctx.fillStyle = '#1a3236'; mmctx.fillRect(sx(28), sz(24),  26/WORLD.w*mw, 18/WORLD.d*mh); // Glowing Forest
-  // Great Southern River
+  mmctx.fillStyle = '#1d2d30'; mmctx.fillRect(sx(55), sz(-49), 37/WORLD.w*mw, 12/WORLD.d*mh);
+  mmctx.fillStyle = '#2d3322'; mmctx.fillRect(sx(60), sz(-30), 34/WORLD.w*mw, 22/WORLD.d*mh);
+  mmctx.fillStyle = '#1a3236'; mmctx.fillRect(sx(28), sz(24),  26/WORLD.w*mw, 18/WORLD.d*mh);
   mmctx.fillStyle = '#1c3940'; mmctx.fillRect(0, sz(40.2), mw, 6.6/WORLD.d*mh);
-  // Roads & 3 Bridges
   mmctx.strokeStyle = '#3c4042'; mmctx.lineWidth = 2.2;
   mmctx.beginPath();
   mmctx.moveTo(sx(-84), sz(-4.5)); mmctx.lineTo(sx(86), sz(-4.5));
@@ -1924,16 +1813,13 @@ function drawMinimap() {
   mmctx.moveTo(sx(-86), sz(55.5)); mmctx.lineTo(sx(88), sz(55.5));
   mmctx.stroke();
 
-  // 36 Location Dots
   for (const l of LOCATIONS_3D) {
     mmctx.fillStyle = l.explored ? '#5ec7d6' : (l.type==='danger'?'#c94e38':'#dfa45b');
     mmctx.fillRect(sx(l.x)-1.6, sz(l.z)-1.6, 3.2, 3.2);
   }
-  // Hollows (red dots)
   mmctx.fillStyle = '#d94e34';
   for (const h of hollows) if (h.hp > 0) mmctx.fillRect(sx(h.x)-1.2, sz(h.z)-1.2, 2.4, 2.4);
 
-  // Player & Camera Cone
   const px = sx(player.x), pz = sz(player.z);
   mmctx.fillStyle = 'rgba(94,199,214,0.22)';
   mmctx.beginPath();
@@ -1946,9 +1832,6 @@ function drawMinimap() {
   mmctx.strokeStyle = '#5ec7d6'; mmctx.lineWidth = 1.5; mmctx.stroke();
 }
 
-// ============================================================================
-// 9. MAIN SIMULATION & TWO-PASS WEBGL2 RENDER LOOP
-// ============================================================================
 const uShadowLVP = gl.getUniformLocation(shadowProg, 'uLightVP');
 const uShadowMod = gl.getUniformLocation(shadowProg, 'uModel');
 const U = {};
@@ -1959,6 +1842,7 @@ const U = {};
 let last = performance.now();
 function loop(now) {
   requestAnimationFrame(loop);
+  if (stageRoot.clientWidth && (Math.abs(stageRoot.clientWidth - W) > 4 || Math.abs(stageRoot.clientHeight - H) > 4)) resize();
   const dt = Math.min(0.05, (now - last)/1000); last = now;
   const t = now * 0.001;
 
@@ -1995,7 +1879,6 @@ function loop(now) {
       const rightX = Math.cos(camYaw), rightZ = -Math.sin(camYaw);
       const wx = rightX * ix + forwardX * (-iz);
       const wz = rightZ * ix + forwardZ * (-iz);
-      // Faster overland traversal speeds for 240m x 176m full world!
       const spd = player.stance==='run' ? 11.8 : (player.stance==='sneak' ? 3.6 : 6.8);
       const nx = player.x + wx*spd*dt, nz = player.z + wz*spd*dt;
       if (!collideWorld(nx, player.z, 0.45)) player.x = nx;
@@ -2030,7 +1913,6 @@ function loop(now) {
     if (player.swingCd > 0) player.swingCd = Math.max(0, player.swingCd - dt);
     if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
 
-    // Discover nearby Canonical Locations & Detect Region Transitions!
     let nearLoc = null, nearD = 999;
     for (const loc of LOCATIONS_3D) {
       const d = Math.hypot(player.x - loc.x, player.z - loc.z);
@@ -2050,7 +1932,6 @@ function loop(now) {
       player.curRegion = bestReg.name;
       showRegionBanner(bestReg.name, bestReg.sub);
     }
-    // Lore: Deep Well & Rifts raise Echo; North Ridge Silent Zone calms Echo!
     if (Math.hypot(player.x - (-7), player.z - (-69)) < 18 || Math.hypot(player.x - (-10.8), player.z - (-12)) < 7) gainEcho(dt * 3.0);
     if (player.curRegion === '北岭静默区' && player.echo > 0) player.echo = Math.max(0, player.echo - dt * 1.8);
 
@@ -2070,7 +1951,6 @@ function loop(now) {
     }
     document.getElementById('coord-txt').textContent = `${Math.round(player.x)}, ${Math.round(player.z)}`;
 
-    // Envoy looks gently toward player when nearby
     if (Math.hypot(player.x - whiteFlagEnvoy.x, player.z - whiteFlagEnvoy.z) < 12) {
       whiteFlagEnvoy.rotY = Math.atan2(player.x - whiteFlagEnvoy.x, player.z - whiteFlagEnvoy.z);
     }
@@ -2123,7 +2003,6 @@ function loop(now) {
 
   drawMinimap();
 
-  // Isometric Roof Cutaway check for all 10 Enterable Buildings
   const isBldCutaway = b => {
     if (birdMode) return false;
     if (player.x >= b.x0-0.65 && player.x <= b.x1+0.65 && player.z >= b.z0-0.65 && player.z <= b.z1+0.65) return true;
@@ -2141,7 +2020,6 @@ function loop(now) {
   for (const d of doors) {
     drawCalls.push([d.mesh, M4.rotY(M4.translate(M4.ident(), d.hingeX, 0, d.hingeZ), d.angle)]);
   }
-  // Rotating Warm Spotlight Cone atop Lighthouse (75.0, 59.0) when roof is visible!
   if (!activeCutawayBld || activeCutawayBld.id !== 'lighthouse') {
     drawCalls.push([beaconBeamMesh, M4.rotY(M4.translate(M4.ident(), 75.0, 0, 59.0), t * 0.85)]);
   }
@@ -2156,17 +2034,14 @@ function loop(now) {
 
   const heroData = getCharacterDrawCalls(heroRigs[heroIdx], player, t, false);
   for (const c of heroData.calls) drawCalls.push(c);
-
   const envoyData = getCharacterDrawCalls(ENVOY_RIG, whiteFlagEnvoy, t, false);
   for (const c of envoyData.calls) drawCalls.push(c);
-
   for (const h of hollows) {
     if (h.hp <= 0) continue;
     const hd = getCharacterDrawCalls(HOLLOW_RIGS[h.variant], h, t + h.phase, true);
     for (const c of hd.calls) drawCalls.push(c);
   }
 
-  // Camera Center smoothly blends toward [0,0] in Full-World Bird's-Eye Mode so the whole 240m x 176m map frames cleanly!
   const birdBlend = Math.max(0, Math.min(1, (camDist - 40) / 65));
   const focusX = player.x * (1 - birdBlend * 0.85);
   const focusZ = player.z * (1 - birdBlend * 0.85);
@@ -2179,7 +2054,6 @@ function loop(now) {
   const lightView = M4.lookAt([focusX + sunDir[0]*shDist, sunDir[1]*shDist, focusZ + sunDir[2]*shDist], [focusX, 0, focusZ]);
   const lightVP = M4.mul(M4.ortho(-shHalf, shHalf, -shHalf, shHalf, 2, shDist*2.6), lightView);
 
-  // PASS 1: 2048x2048 Directional Shadow Map
   gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFBO);
   gl.viewport(0, 0, SHADOW_RES, SHADOW_RES);
   gl.enable(gl.DEPTH_TEST);
@@ -2193,7 +2067,6 @@ function loop(now) {
     gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
   }
 
-  // PASS 2: Main Stylized PBR Lit Pass
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.viewport(0, 0, glCanvas.width, glCanvas.height);
   gl.clearColor(0.06, 0.07, 0.08, 1.0);
@@ -2213,7 +2086,6 @@ function loop(now) {
   gl.uniform3fv(U.uCamPos, eye);
   gl.uniform3fv(U.uSunDir, sunDir);
 
-  // Boost ambient clarity slightly when zoomed out to full-world bird's-eye so all 8 regions shine even at night!
   const boost = (player.hasNightPupil ? 1.42 : 1.0) * (1.0 + birdBlend * 0.55) * (activeCutawayBld ? 0.85 : 1.0);
   gl.uniform3f(U.uSunCol, (1.28 - nightF*0.80)*boost, (1.06 - nightF*0.68)*boost, (0.86 - nightF*0.46)*boost);
   gl.uniform3f(U.uSkyCol, (0.36 - nightF*0.15)*boost, (0.42 - nightF*0.16)*boost, (0.50 - nightF*0.16)*boost);
@@ -2223,7 +2095,6 @@ function loop(now) {
   const zoomFogScale = Math.pow(16.5 / Math.max(16.5, camDist), 2.1);
   gl.uniform1f(U.uFogDensity, baseFog * zoomFogScale);
 
-  // Select up to 12 Dynamic Point Lights (Player Lantern + Active Indoor Room + Nearest World Beacons!)
   const ptPos = new Float32Array(48), ptCol = new Float32Array(36);
   let slot = 0;
   const setPt = (x, y, z, rad, r, g, b) => {
@@ -2266,7 +2137,6 @@ function loop(now) {
     gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
   }
 
-  // --- Overlay 2D Canvas: Sound Ripples, Region Labels in Bird's-Eye View, Landmark & Door Prompts ---
   uictx.clearRect(0, 0, W, H);
   const proj2D = (wx, wy, wz) => {
     const c0 = vp[0]*wx + vp[4]*wy + vp[8]*wz + vp[12];
@@ -2299,7 +2169,6 @@ function loop(now) {
     uictx.fillStyle = txtCol; uictx.fillText(txt, p.x, p.y - 2);
   };
 
-  // In Bird's-Eye Full-World Mode (camDist > 38), display floating 3D Region Badges & Player Beacon!
   if (camDist > 38) {
     for (const reg of REGIONS_3D) {
       const p = proj2D(reg.x, 7.5, reg.z);
@@ -2308,7 +2177,6 @@ function loop(now) {
     const pp = proj2D(player.x, 3.2, player.z);
     if (pp) drawTag(pp, `▼ 当前位置 (${HERO_PRESETS[heroIdx].name.split(' · ')[0]})`, '#5ec7d6', '#ffffff');
   } else {
-    // Nearby canonical landmark nameplate
     for (const loc of LOCATIONS_3D) {
       const d = Math.hypot(loc.x - player.x, loc.z - player.z);
       if (d < 11.0 && d > 2.6) {
@@ -2342,7 +2210,7 @@ function loop(now) {
 initWorldMapUI();
 renderHotbar();
 updateExplorationProgress();
-addFeed('🌍 240m×176m 八大区域 36 地标无缝 3D 全图已生成！面积扩大 35 倍！', 'cyan');
+addFeed('🌍 240m×176m 八大区域 36 地标无缝 3D 全图已就绪！', 'cyan');
 addFeed('按 G 一键拉高 3D 鸟瞰整片大陆；按 M 或点击左上角实时小地图可直接传送全图 36 处地点！', 'amber');
 requestAnimationFrame(loop);
 </script>
