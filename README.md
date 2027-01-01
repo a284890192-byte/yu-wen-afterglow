@@ -12,6 +12,7 @@
 |---|---|
 | [`docs/game-script.md`](docs/game-script.md) | 完整游戏文案（世界观、四大纪元、五幕主线、传承系统、阵营、物品/事件/日志文本、结局、UI 提示语、商店页文案） |
 | [`docs/prologue-and-era1-questline.md`](docs/prologue-and-era1-questline.md) | 序章「崩塌」& 第一纪元「灰烬」完整任务链（第一、二幕主线 + 支线、对白、分支、跨纪元后果、奖励与日志） |
+| [`demo/index.html`](demo/index.html) | 序章「崩塌」俯视角可玩试玩版（离线单文件 HTML：实时潜行/噪音/近战、FM 87.6 灯塔电台、生存背包、日志收集与三大主线抉择） |
 | [`AGENTS.md`](AGENTS.md) | 给 AI 协作者看的说明：设定要点、写作规范、修改流程 |
 | [`docs/character-designs.md`](docs/character-designs.md) | 8 位核心人物视觉设定稿（外貌、服装材质、台词、人物弧光、俯视角低模识别标志） |
 | [`assets/characters/codex.html`](assets/characters/codex.html) | 8 人角色图鉴页（离线可看，含人物小传与原文台词） |
