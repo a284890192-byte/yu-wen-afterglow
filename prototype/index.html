@@ -2,8 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>《余温》AFTERGLOW · WebGL2 八大区域 36 地标无缝 3D 全图版 v8</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f1113">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="余温 3D">
+<title>《余温》AFTERGLOW · WebGL2 八大区域 36 地标可存档 3D 全图 APP v9</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;user-select:none}
   html,body{width:100%;background:#0f1113;color:#e6e2da;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow:hidden}
@@ -52,9 +56,11 @@
   .radio-pill.live .radio-dot{background:var(--amber)}
   @keyframes pulse{0%,100%{box-shadow:0 0 8px rgba(223,164,91,.2)}50%{box-shadow:0 0 22px rgba(223,164,91,.55)}}
 
-  .quick-btns{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:356px}
+  .quick-btns{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:368px}
   .qbtn{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:5px 8px;font-size:11px;cursor:pointer;transition:.15s}
   .qbtn:hover,.qbtn.active{border-color:var(--amber);color:var(--amber)}
+  .qbtn.cyan{border-color:rgba(94,199,214,.45);color:var(--cyan)}
+  .qbtn.cyan:hover{background:rgba(94,199,214,.15);border-color:var(--cyan)}
 
   .search-hud{position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);width:248px;background:var(--panel);border:1px solid var(--amber);padding:10px 12px;display:none;text-align:center}
   .search-hud.show{display:block}
@@ -162,6 +168,15 @@
   .choice-btn{width:100%;margin-top:5px;background:#1f2428;border:1px solid var(--line);color:var(--text);padding:7px 9px;text-align:left;font-size:12px;cursor:pointer}
   .choice-btn:hover{border-color:var(--amber);background:rgba(223,164,91,.12)}
 
+  .save-banner{background:#12171b;border:1px solid rgba(94,199,214,.38);padding:10px 12px;margin-bottom:11px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted)}
+  .save-tools{display:flex;gap:7px;flex-wrap:wrap}
+  .slot-grid{display:flex;flex-direction:column;gap:8px}
+  .slot-card{background:#121619;border:1px solid var(--line);padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+  .slot-card.auto{border-left:3px solid var(--cyan)}
+  .slot-meta h4{font-size:13px;color:var(--text)}
+  .slot-meta p{font-size:11px;color:var(--muted);margin-top:3px}
+  .slot-btns{display:flex;gap:6px}
+
   @media(max-width:920px){
     .top-left{width:206px;padding:7px 8px}
     canvas#minimap{height:104px}
@@ -182,7 +197,7 @@
 
   <div class="hud">
     <div class="top-left">
-      <div class="eyebrow">SEAMLESS 3D FULL WORLD · 8 REGIONS · 36 LOCATIONS</div>
+      <div class="eyebrow">SAVEABLE 3D PWA APP · 8 REGIONS · 36 LOCATIONS</div>
       <div class="title-row">
         <h1>《余温》3D 全图</h1>
         <span id="hero-label">旧城废墟 · 第三人民医院</span>
@@ -197,7 +212,7 @@
       <div class="obj-box">
         <div class="obj-item" id="obj-map"><span class="obj-dot"></span>按 M 打开 36 地标全图（或按 G 鸟瞰大陆）</div>
         <div class="obj-item" id="obj-enter"><span class="obj-dot"></span>推门进入全图 10 栋室内建筑（医院/白塔/灯塔/谷仓等）</div>
-        <div class="obj-item" id="obj-loot"><span class="obj-dot"></span>按 E 搜索物资箱或与城门白旗共鸣体对话</div>
+        <div class="obj-item" id="obj-loot"><span class="obj-dot"></span>按 K 打开多槽位存档中心（支持国内离线与导档）</div>
       </div>
     </div>
 
@@ -216,6 +231,7 @@
         <span id="radio-label">FM 87.6 灯塔 · 18:00 播报</span>
       </button>
       <div class="quick-btns">
+        <button class="qbtn cyan" onclick="openSaveModal()">💾 存档/APP (K)</button>
         <button class="qbtn" onclick="openMap()">🗺️ 全图传送 (M)</button>
         <button class="qbtn" id="bird-btn" onclick="toggleBirdView()">🌍 全图鸟瞰 (G)</button>
         <button class="qbtn" onclick="openBackpack()">🎒 背包 (B)</button>
@@ -253,8 +269,33 @@
     <div class="bottom-right">
       <div class="feed" id="feed"></div>
       <div class="controls-hint">
-        <kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 疾跑 · <kbd>M</kbd> 36点全图传送 · <kbd>G</kbd> 全图鸟瞰 · <kbd>滚轮</kbd> 缩放<br>
-        <kbd>E</kbd> 开门/搜刮/对话 · <kbd>左键/Space</kbd> 挥棒 · <kbd>B/Tab</kbd> 背包 · <kbd>H</kbd> 换角色 · <kbd>Q</kbd> 旋转
+        <kbd>WASD</kbd> 移动 · <kbd>Shift</kbd> 疾跑 · <kbd>K</kbd> 存档/装APP · <kbd>F5/F9</kbd> 快存/快读<br>
+        <kbd>M</kbd> 36点传送 · <kbd>G</kbd> 鸟瞰 · <kbd>E</kbd> 开门/搜刮 · <kbd>B/Tab</kbd> 背包 · <kbd>H</kbd> 换人
+      </div>
+    </div>
+  </div>
+
+  <!-- Save / Load & Offline PWA App Center Modal -->
+  <div class="modal-backdrop" id="save-modal">
+    <div class="modal narrow">
+      <div class="modal-head">
+        <h2>💾 存档中心 & 离线 APP 安装（国内直连 / 断网 100% 可用）</h2>
+        <button class="modal-close" onclick="closeModal('save-modal')">关闭 [Esc]</button>
+      </div>
+      <div class="modal-body">
+        <div class="save-banner">
+          <div>
+            <div style="color:var(--cyan);font-weight:600">本地 IndexedDB + 浏览器双引擎持久化（每 25 秒自动存档）</div>
+            <div style="margin-top:2px">换手机或换电脑时，点击右侧「导出 .json」发到微信/文件助手再「导入」即可跨设备续玩。</div>
+          </div>
+          <div class="save-tools">
+            <button class="tp-mini" id="pwa-install-btn" onclick="installPWAApp()">📲 安装桌面/手机 APP</button>
+            <button class="take-btn" onclick="exportSaveFile()">📤 导出 .json</button>
+            <button class="take-btn" onclick="document.getElementById('save-file-in').click()">📥 导入 .json</button>
+            <input type="file" id="save-file-in" accept=".json,application/json" style="display:none" onchange="importSaveFile(event)">
+          </div>
+        </div>
+        <div class="slot-grid" id="save-slot-list"></div>
       </div>
     </div>
   </div>
@@ -1498,6 +1539,7 @@ function teleportToLoc(id) {
   document.getElementById('obj-map').classList.add('done');
   updateExplorationProgress();
   addFeed(`⚡ 已抵达【${loc.region} · ${loc.name}】！${loc.quote}`, 'cyan');
+  if (typeof saveToSlot === 'function') saveToSlot('auto', true);
 }
 window.teleportToLoc = teleportToLoc;
 
@@ -1622,6 +1664,7 @@ function takeLootItem(idx) {
     activeContainer.items.splice(idx, 1);
     if (activeContainer.items.length === 0) activeContainer.done = true;
     renderLootList();
+    saveToSlot('auto', true);
   }
 }
 function takeAllLoot() {
@@ -1630,6 +1673,7 @@ function takeAllLoot() {
     const it = activeContainer.items[i];
     if (addItemToBag(it.id, it.qty)) activeContainer.items.splice(i, 1);
   }
+  saveToSlot('auto', true);
   if (activeContainer.items.length === 0) { activeContainer.done = true; addFeed(`已拿取【${activeContainer.name}】全部物资。`, 'amber'); closeModal('loot-modal'); }
   else renderLootList();
 }
@@ -1711,10 +1755,13 @@ function tryInteract() {
 
 window.addEventListener('keydown', e => {
   if (e.code === 'Tab') { e.preventDefault(); if (!paused) openBackpack(); else closeModal('bag-modal'); return; }
+  if (e.code === 'F5') { e.preventDefault(); saveToSlot('slot1', false); return; }
+  if (e.code === 'F9') { e.preventDefault(); loadFromSlot('auto', true); return; }
   keys[e.code] = true;
-  if (e.code === 'Escape') { ['bag-modal','loot-modal','radio-modal','map-modal'].forEach(closeModal); return; }
+  if (e.code === 'Escape') { ['bag-modal','loot-modal','radio-modal','map-modal','save-modal'].forEach(closeModal); return; }
   if (e.code === 'KeyB' || e.code === 'KeyI') { if (!paused) openBackpack(); else closeModal('bag-modal'); return; }
   if (e.code === 'KeyM') { if (!paused) openMap(); else closeModal('map-modal'); return; }
+  if (e.code === 'KeyK') { if (!paused) openSaveModal(); else closeModal('save-modal'); return; }
   if (paused) return;
   if (e.code === 'KeyG') toggleBirdView();
   if (e.code === 'KeyE') tryInteract();
@@ -2207,11 +2254,277 @@ function loop(now) {
   }
 }
 
+// ============================================================================
+// 10. OFFLINE / MAINLAND-CHINA SAVE ENGINE (IndexedDB + localStorage + JSON + PWA)
+// ============================================================================
+const SAVE_PREFIX = 'yuwen_3d_save_v9_';
+const SAVE_SLOTS = [
+  { key:'auto',  title:'⚡ 自动存档槽（每 25 秒自动更新）', isAuto:true },
+  { key:'slot1', title:'📁 手动存档槽 #1（F5 快速存档槽）', isAuto:false },
+  { key:'slot2', title:'📁 手动存档槽 #2', isAuto:false },
+  { key:'slot3', title:'📁 手动存档槽 #3', isAuto:false }
+];
+const saveCache = {};
+
+function openIDB() {
+  return new Promise(resolve => {
+    try {
+      if (typeof indexedDB === 'undefined') { resolve(null); return; }
+      const req = indexedDB.open('YuWen3DSaveDB', 1);
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('saves')) req.result.createObjectStore('saves'); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch (_) { resolve(null); }
+  });
+}
+
+async function persistSlotData(slotKey, payload) {
+  saveCache[slotKey] = payload;
+  try { if (typeof localStorage !== 'undefined') localStorage.setItem(SAVE_PREFIX + slotKey, JSON.stringify(payload)); } catch (_) {}
+  const db = await openIDB();
+  if (db) {
+    try {
+      const tx = db.transaction('saves', 'readwrite');
+      tx.objectStore('saves').put(payload, slotKey);
+    } catch (_) {}
+  }
+}
+
+async function removeSlotData(slotKey) {
+  delete saveCache[slotKey];
+  try { if (typeof localStorage !== 'undefined') localStorage.removeItem(SAVE_PREFIX + slotKey); } catch (_) {}
+  const db = await openIDB();
+  if (db) {
+    try {
+      const tx = db.transaction('saves', 'readwrite');
+      tx.objectStore('saves').delete(slotKey);
+    } catch (_) {}
+  }
+}
+
+async function hydrateAllSaves() {
+  for (const s of SAVE_SLOTS) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const raw = localStorage.getItem(SAVE_PREFIX + s.key);
+        if (raw) saveCache[s.key] = JSON.parse(raw);
+      }
+    } catch (_) {}
+  }
+  const db = await openIDB();
+  if (db) {
+    await Promise.all(SAVE_SLOTS.map(s => new Promise(res => {
+      try {
+        const r = db.transaction('saves', 'readonly').objectStore('saves').get(s.key);
+        r.onsuccess = () => { if (r.result && (!saveCache[s.key] || r.result.ts >= saveCache[s.key].ts)) saveCache[s.key] = r.result; res(); };
+        r.onerror = () => res();
+      } catch (_) { res(); }
+    })));
+  }
+  if (saveCache.auto) {
+    addFeed(`💾 检测到本地存档（${saveCache.auto.region} · 探索 ${saveCache.auto.exploredCount}/36），按 F9 一键继续或按 K 管理存档！`, 'cyan');
+  }
+}
+
+function serializeGameState() {
+  const hh = Math.floor(gameMinutes/60), mm = Math.floor(gameMinutes%60);
+  const exploredIds = LOCATIONS_3D.filter(l => l.explored).map(l => l.id);
+  return {
+    schema: 'yuwen-3d-save-v9',
+    ts: Date.now(),
+    timeStr: new Date().toLocaleString('zh-CN', { hour12:false }),
+    clockStr: `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`,
+    heroName: HERO_PRESETS[heroIdx].name.split(' · ')[0],
+    heroIdx,
+    region: player.curRegion,
+    exploredCount: exploredIds.length,
+    gameMinutes,
+    radio18,
+    player: {
+      x:+player.x.toFixed(2), z:+player.z.toFixed(2), rotY:+player.rotY.toFixed(3),
+      hp:Math.round(player.hp), hunger:Math.round(player.hunger), thirst:Math.round(player.thirst),
+      echo:Math.round(player.echo), lamp:player.lamp, kills:player.kills,
+      searchedCount:player.searchedCount, hasNightPupil:player.hasNightPupil, curRegion:player.curRegion
+    },
+    backpack: backpack.map(b => ({ id:b.id, qty:b.qty })),
+    exploredIds,
+    openDoorIds: doors.filter(d => d.open).map(d => d.id),
+    interactables: interactables.map(it => ({
+      id:it.id, searched:!!it.searched, done:!!it.done,
+      items: it.items ? it.items.map(x => ({ id:x.id, qty:x.qty })) : undefined
+    })),
+    hollows: hollows.map(h => ({ x:+h.x.toFixed(2), z:+h.z.toFixed(2), hp:h.hp }))
+  };
+}
+
+function applyGameState(data) {
+  if (!data || !data.player || !Array.isArray(data.backpack)) {
+    addFeed('存档格式无效或已损坏！', 'rust'); return false;
+  }
+  heroIdx = Math.max(0, Math.min(HERO_PRESETS.length - 1, data.heroIdx || 0));
+  gameMinutes = typeof data.gameMinutes === 'number' ? data.gameMinutes : (17*60 + 25);
+  radio18 = !!data.radio18;
+  Object.assign(player, data.player);
+  document.getElementById('mut-tag').classList.toggle('show', !!player.hasNightPupil);
+
+  backpack.length = 0;
+  data.backpack.forEach(b => { if (ITEM_DB[b.id] && b.qty > 0) backpack.push({ id:b.id, qty:b.qty }); });
+  selectedBagId = backpack[0]?.id || null;
+
+  const expSet = new Set(data.exploredIds || ['loc_13']);
+  LOCATIONS_3D.forEach(l => { l.explored = expSet.has(l.id); });
+
+  const openSet = new Set(data.openDoorIds || []);
+  doors.forEach(d => { d.open = openSet.has(d.id); d.angle = d.open ? d.openYaw : d.closedYaw; d.bangs = 0; });
+
+  if (Array.isArray(data.interactables)) {
+    for (const st of data.interactables) {
+      const tgt = interactables.find(i => i.id === st.id);
+      if (!tgt) continue;
+      tgt.searched = !!st.searched; tgt.done = !!st.done;
+      if (tgt.items && Array.isArray(st.items)) tgt.items = st.items.filter(x => ITEM_DB[x.id] && x.qty > 0);
+    }
+  }
+  if (Array.isArray(data.hollows)) {
+    data.hollows.forEach((sh, i) => {
+      if (hollows[i]) { hollows[i].x = sh.x; hollows[i].z = sh.z; hollows[i].hp = sh.hp; }
+    });
+  }
+  renderHotbar();
+  updateExplorationProgress();
+  showRegionBanner(player.curRegion || '旧城废墟', '已恢复本地存档进度');
+  return true;
+}
+
+async function saveToSlot(slotKey, silent=false) {
+  const snap = serializeGameState();
+  await persistSlotData(slotKey, snap);
+  if (!silent) {
+    document.getElementById('obj-loot').classList.add('done');
+    addFeed(`💾 已保存进度至【${slotKey==='auto'?'自动存档':slotKey.toUpperCase()}】（${snap.region} · 探索 ${snap.exploredCount}/36）`, 'cyan');
+    renderSaveSlots();
+  }
+}
+window.saveToSlot = saveToSlot;
+
+function loadFromSlot(slotKey, fallbackToAny=false) {
+  let snap = saveCache[slotKey];
+  if (!snap && fallbackToAny) snap = saveCache.slot1 || saveCache.slot2 || saveCache.slot3;
+  if (!snap) { addFeed('该槽位暂无存档记录（可按 K 或 F5 先保存进度）。', 'rust'); return; }
+  if (applyGameState(snap)) {
+    closeModal('save-modal');
+    addFeed(`📂 已读取存档：${snap.heroName} · ${snap.region}（探索 ${snap.exploredCount}/36 · 时间 ${snap.clockStr}）`, 'amber');
+  }
+}
+window.loadFromSlot = loadFromSlot;
+
+async function deleteSlot(slotKey) {
+  await removeSlotData(slotKey);
+  addFeed(`🗑️ 已清空存档槽【${slotKey}】。`);
+  renderSaveSlots();
+}
+window.deleteSlot = deleteSlot;
+
+function renderSaveSlots() {
+  const box = document.getElementById('save-slot-list');
+  if (!box) return;
+  box.innerHTML = SAVE_SLOTS.map(s => {
+    const d = saveCache[s.key];
+    const meta = d
+      ? `${d.heroName} · <b>${d.region}</b> · 已探索 ${d.exploredCount}/36 · 游戏时间 ${d.clockStr} · 生命 ${d.player.hp} · 保存于 ${d.timeStr}`
+      : '空槽位 · 尚未写入存档';
+    return `
+      <div class="slot-card ${s.isAuto?'auto':''}">
+        <div class="slot-meta">
+          <h4>${s.title}</h4>
+          <p>${meta}</p>
+        </div>
+        <div class="slot-btns">
+          <button class="take-btn" onclick="saveToSlot('${s.key}', false)">💾 存入此槽</button>
+          <button class="tp-mini" ${d?'':'disabled style="opacity:.35;cursor:not-allowed"'} onclick="loadFromSlot('${s.key}')">📂 读取进度</button>
+          ${d ? `<button class="modal-close" onclick="deleteSlot('${s.key}')">🗑️</button>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openSaveModal() {
+  paused = true;
+  document.getElementById('obj-loot').classList.add('done');
+  renderSaveSlots();
+  document.getElementById('save-modal').classList.add('open');
+}
+window.openSaveModal = openSaveModal;
+
+function exportSaveFile() {
+  const snap = serializeGameState();
+  const blob = new Blob([JSON.stringify(snap, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');
+  a.href = URL.createObjectURL(blob);
+  a.download = `余温3D存档_${snap.region}_${stamp}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  addFeed('📤 已导出 .json 存档文件，可跨手机/电脑导入续玩！', 'cyan');
+}
+window.exportSaveFile = exportSaveFile;
+
+function importSaveFile(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      if (applyGameState(parsed)) {
+        await persistSlotData('slot1', serializeGameState());
+        renderSaveSlots();
+        closeModal('save-modal');
+        addFeed('📥 成功导入外部 .json 存档并已同步写入手动槽 #1！', 'cyan');
+      }
+    } catch (_) {
+      addFeed('导入失败：请选择有效的《余温》.json 存档文件。', 'rust');
+    }
+    ev.target.value = '';
+  };
+  reader.readAsText(file);
+}
+window.importSaveFile = importSaveFile;
+
+// Periodic Auto-Save every 25 seconds when unpaused
+setInterval(() => { if (!paused) saveToSlot('auto', true); }, 25000);
+
+// PWA Manifest & Offline Service Worker Registration (works cleanly on GitHub Pages / domestic HTTPS hosts)
+let deferredInstallPrompt = null;
+if (typeof window !== 'undefined' && /^https?:$/i.test(window.location?.protocol || '')) {
+  const link = document.createElement('link');
+  link.rel = 'manifest'; link.href = './manifest.webmanifest';
+  document.head?.appendChild(link);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+}
+async function installPWAApp() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice.catch(() => {});
+    deferredInstallPrompt = null;
+    return;
+  }
+  addFeed('📲 安装方法：电脑 Chrome/Edge 点击地址栏右侧「安装应用」图标；手机 Safari/浏览器点击「分享 → 添加到主屏幕」即可离线畅玩！', 'cyan');
+}
+window.installPWAApp = installPWAApp;
+
 initWorldMapUI();
 renderHotbar();
 updateExplorationProgress();
-addFeed('🌍 240m×176m 八大区域 36 地标无缝 3D 全图已就绪！', 'cyan');
-addFeed('按 G 一键拉高 3D 鸟瞰整片大陆；按 M 或点击左上角实时小地图可直接传送全图 36 处地点！', 'amber');
+hydrateAllSaves();
+addFeed('🌍 240m×176m 八大区域 36 地标可存档 3D 全图 APP 已就绪！', 'cyan');
+addFeed('按 K 打开本地多槽位存档/导档中心（每 25 秒自动存档，国内断网可用）；按 M 传送 36 地标，按 G 鸟瞰全图！', 'amber');
 requestAnimationFrame(loop);
 </script>
 </body>
