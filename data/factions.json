@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "source": "docs/game-script.md",
+  "factions": [
+    {
+      "id": "order_watch",
+      "name": "秩序守望",
+      "hq": "城北机场",
+      "color": "#8a9a6b",
+      "leaders": [
+        "chen_feng",
+        "chen_jin"
+      ],
+      "evolution": {
+        "era_1": "军方残部，据守机场",
+        "era_2": "建立“北方军政府”",
+        "era_3": "分裂为鹰派与改革派",
+        "era_4": "人类联邦 / 军事独裁 / 覆灭"
+      },
+      "attitude_to_mutation": "hostile"
+    },
+    {
+      "id": "return_to_fields",
+      "name": "归田会",
+      "hq": "水库农场",
+      "color": "#c8a862",
+      "leaders": [
+        "lao_zhao",
+        "zhao_he"
+      ],
+      "evolution": {
+        "era_1": "水库农场公社",
+        "era_2": "成为粮食霸主",
+        "era_3": "农业城邦联盟",
+        "era_4": "和平共同体 / 被吞并"
+      },
+      "attitude_to_mutation": "pragmatic"
+    },
+    {
+      "id": "scavenger_union",
+      "name": "拾荒者联盟",
+      "hq": "铁桥镇",
+      "color": "#b4553c",
+      "leaders": [
+        "cheng_tuo"
+      ],
+      "evolution": {
+        "era_1": "铁桥镇集市",
+        "era_2": "商路垄断者",
+        "era_3": "辉石财阀",
+        "era_4": "商业共和国 / 地下帝国"
+      },
+      "attitude_to_mutation": "neutral"
+    },
+    {
+      "id": "echo_cult",
+      "name": "回响教团",
+      "hq": "碧瞳裂隙 · 环形神殿",
+      "color": "#5ec7d6",
+      "leaders": [
+        "prophet"
+      ],
+      "evolution": {
+        "era_1": "碧瞳裂隙旁的信徒",
+        "era_2": "突变者庇护所",
+        "era_3": "神权国家",
+        "era_4": "人与异界共存 / 异界先驱"
+      },
+      "attitude_to_mutation": "reverent"
+    },
+    {
+      "id": "hollow_tide",
+      "name": "空壳之潮",
+      "hq": "旧城废墟 / 地下管网",
+      "color": "#a9573e",
+      "leaders": [
+        "resonant"
+      ],
+      "evolution": {
+        "era_1": "无意识尸群",
+        "era_2": "有组织的族群",
+        "era_3": "共鸣体意识",
+        "era_4": "新的“种族” / 被消灭"
+      },
+      "attitude_to_mutation": "kin"
+    }
+  ]
+}

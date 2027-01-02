@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "source": "docs/game-script.md",
+  "calendar": {
+    "days_per_season": 8,
+    "seasons_per_year": 4,
+    "days_per_year": 32,
+    "seasons": [
+      "spring",
+      "summer",
+      "autumn",
+      "winter"
+    ],
+    "real_minutes_per_day": 12
+  },
+  "eras": [
+    {
+      "id": "era_0",
+      "index": 0,
+      "name": "序章 · 崩塌",
+      "time_range": "第 0 天 ~ 第 30 天",
+      "start_year": 0,
+      "end_year": 1,
+      "tone": [
+        "混乱",
+        "恐慌",
+        "逃亡"
+      ],
+      "hollow_stage": "空壳",
+      "tech_tier": "废料工艺",
+      "quote": "最后一次公共广播说：请留在室内，等待救援。救援没有来。",
+      "summary": "城市燃烧、电网时断时续、军队尚在、空壳数量爆炸增长，可搜刮大量旧世界物资。"
+    },
+    {
+      "id": "era_1",
+      "index": 1,
+      "name": "第一纪元 · 灰烬",
+      "time_range": "第 1 年 ~ 第 3 年",
+      "start_year": 1,
+      "end_year": 3,
+      "tone": [
+        "匮乏",
+        "孤独",
+        "学习"
+      ],
+      "hollow_stage": "潜伏者 / 嚎叫者",
+      "tech_tier": "农耕与手工",
+      "quote": "第一个冬天，死去的人比空壳杀死的还多。",
+      "summary": "旧世界物资耗尽过期，军方撤退，幸存者转向生产；四大阵营雏形形成，城中心出现第一座稳定裂隙“碧瞳”。"
+    },
+    {
+      "id": "era_2",
+      "index": 2,
+      "name": "第二纪元 · 余烬",
+      "time_range": "第 3 年 ~ 第 10 年",
+      "start_year": 3,
+      "end_year": 10,
+      "tone": [
+        "秩序重建",
+        "阵营争霸",
+        "文化断层"
+      ],
+      "hollow_stage": "族群 / 巢母 / 牧尸人",
+      "tech_tier": "旧技术复兴",
+      "quote": "孩子们开始问：‘以前的世界，真的有那么多光吗？’",
+      "summary": "辉石成为通用货币，聚落发展为小镇与商路；灯塔电台沉寂，深井周边爆发第一次裂隙潮，第一代灾后出生的孩子成年。"
+    },
+    {
+      "id": "era_3",
+      "index": 3,
+      "name": "第三纪元 · 重燃",
+      "time_range": "第 10 年 ~ 第 25 年",
+      "start_year": 10,
+      "end_year": 25,
+      "tone": [
+        "科技复兴",
+        "意识形态冲突",
+        "真相浮现"
+      ],
+      "hollow_stage": "共鸣体",
+      "tech_tier": "辉石科技",
+      "quote": "我们终于又能造出灯泡了。只是，已经没人记得它原本叫什么。",
+      "summary": "城邦与辉石科技诞生，高阶空壳首次开口说话并举白旗谈判，深井封锁打开，彼岸文明发出信号。"
+    },
+    {
+      "id": "era_4",
+      "index": 4,
+      "name": "第四纪元 · 新黎明",
+      "time_range": "第 25 年以后 · 无尽",
+      "start_year": 25,
+      "end_year": null,
+      "tone": [
+        "共存或征服",
+        "人类定义的重写"
+      ],
+      "hollow_stage": "觉醒者",
+      "tech_tier": "新文明融合",
+      "quote": "这已经不是灾后的世界了。这就是世界。",
+      "summary": "由前几个纪元的主线抉择决定世界形态，游戏继续运行进入无尽模式。"
+    }
+  ]
+}

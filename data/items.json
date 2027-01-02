@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "source": "docs/game-script.md",
+  "items": [
+    {
+      "id": "expired_spam",
+      "name": "过期午餐肉罐头",
+      "category": "food",
+      "era_min": 0,
+      "era_max": 1,
+      "effects": {
+        "hunger": 35,
+        "mood": -2
+      },
+      "description": "保质期两年前就过了。但在今天，它比黄金更珍贵。"
+    },
+    {
+      "id": "last_cola",
+      "name": "最后一罐可乐",
+      "category": "food",
+      "era_min": 2,
+      "era_max": 4,
+      "rare": true,
+      "effects": {
+        "thirst": 25,
+        "mood": 25
+      },
+      "description": "旧世界的味道。你犹豫了很久，最后把它留给了孙子的生日。"
+    },
+    {
+      "id": "nailed_bat",
+      "name": "自制钉板球棒",
+      "category": "weapon_melee",
+      "era_min": 0,
+      "era_max": 4,
+      "effects": {
+        "damage": 24,
+        "noise": 8
+      },
+      "description": "一根棒球棒，十几颗钉子，以及一个不想死的理由。"
+    },
+    {
+      "id": "grandpa_wrench",
+      "name": "爷爷的扳手",
+      "category": "heirloom",
+      "era_min": 2,
+      "era_max": 4,
+      "legendary": true,
+      "effects": {
+        "mechanics": 2,
+        "repair_speed_pct": 25
+      },
+      "description": "三代人用过的扳手，握柄已经磨出了手指的形状。"
+    },
+    {
+      "id": "handcrank_radio",
+      "name": "手摇收音机",
+      "category": "tool",
+      "era_min": 0,
+      "era_max": 4,
+      "effects": {
+        "receive_fm876": true
+      },
+      "description": "转动手柄，就能听到世界上还有别人活着。大多数时候，只有沙沙声。"
+    },
+    {
+      "id": "family_photo",
+      "name": "全家福照片",
+      "category": "keepsake",
+      "era_min": 0,
+      "era_max": 4,
+      "undroppable": true,
+      "effects": {
+        "mood": 5
+      },
+      "description": "照片里的人都在笑。你不记得上一次笑是什么时候了。"
+    },
+    {
+      "id": "glintstone_shard",
+      "name": "辉石碎片",
+      "category": "currency_energy",
+      "era_min": 1,
+      "era_max": 4,
+      "effects": {
+        "echo_gain": 3,
+        "trade_value": 10
+      },
+      "description": "温热，微微发光，像一颗还在跳动的心脏。握久了，你会听到低语。"
+    },
+    {
+      "id": "post_collapse_textbook",
+      "name": "灾后教科书",
+      "category": "book",
+      "era_min": 2,
+      "era_max": 4,
+      "effects": {
+        "teaching_bonus_pct": 20
+      },
+      "description": "手写的课本，第一课是：‘如何辨认可以吃的蘑菇’。第二课是：‘如何辨认空壳’。"
+    },
+    {
+      "id": "whisper_stone",
+      "name": "共鸣体的耳语石",
+      "category": "artifact",
+      "era_min": 3,
+      "era_max": 4,
+      "effects": {
+        "resonant_diplomacy": 20,
+        "echo_gain": 5
+      },
+      "description": "贴在耳边，你能听见一个温柔的声音，用你母亲的语调说：‘回家吧。’"
+    }
+  ]
+}

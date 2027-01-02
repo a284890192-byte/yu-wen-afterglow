@@ -11,10 +11,14 @@
 | 文件 | 说明 |
 |---|---|
 | [`docs/game-script.md`](docs/game-script.md) | 完整游戏文案（世界观、四大纪元、五幕主线、传承系统、阵营、物品/事件/日志文本、结局、UI 提示语、商店页文案） |
+| [`docs/game-design-plan.md`](docs/game-design-plan.md) | 完整游戏设计方案 GDD v1.0（资产与 3D 管线评估、三层循环、压缩历法、核心系统、UI 规范与 M0–M4 路线图） |
 | [`docs/prologue-and-era1-questline.md`](docs/prologue-and-era1-questline.md) | 序章「崩塌」& 第一纪元「灰烬」完整任务链（第一、二幕主线 + 支线、对白、分支、跨纪元后果、奖励与日志） |
 | [`demo/index.html`](demo/index.html) | 序章「崩塌」俯视角可玩试玩版（离线单文件 HTML：实时潜行/噪音/近战、FM 87.6 灯塔电台、生存背包、日志收集与三大主线抉择） |
 | [`AGENTS.md`](AGENTS.md) | 给 AI 协作者看的说明：设定要点、写作规范、修改流程 |
 | [`docs/character-designs.md`](docs/character-designs.md) | 8 位核心人物视觉设定稿（外貌、服装材质、台词、人物弧光、俯视角低模识别标志） |
+| [`docs/3d-model-spec.md`](docs/3d-model-spec.md) | 全身 A-Pose 3D 低模与统一骨骼动画规范（供建模/绑骨与 WorkBuddy 协作使用） |
+| `data/` | 程序与多 AI 直接读取的结构化数据表（`eras.json`、`factions.json`、`characters.json`、`locations.json`、`items.json`、`mutations.json`、`events.json`、`logs.json`） |
+| [`prototype/index.html`](prototype/index.html) | WebGL2 无缝 3D 全图可存档 PWA 应用（240m×176m 八大区域 36 地标一键传送、全图 3D 鸟瞰、10 栋可推门进入剖切室内建筑、IndexedDB/本地多槽位存档、JSON 导入导出与离线安装支持） |
 | [`assets/characters/codex.html`](assets/characters/codex.html) | 8 人角色图鉴页（离线可看，含人物小传与原文台词） |
 | `assets/characters/lowpoly/` | 8 张俯视角游戏低多边形角色图 |
 | `assets/characters/transparent/` | 8 张透明底角色贴图 |

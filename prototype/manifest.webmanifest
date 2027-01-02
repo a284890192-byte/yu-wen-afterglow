@@ -1,0 +1,19 @@
+{
+  "name": "《余温》AFTERGLOW · 3D 全图生存沙盒",
+  "short_name": "余温 3D",
+  "description": "俯视角开放世界末日生存 3D 全图版：八大区域、36 处地标、10 栋可进室内建筑、离线多槽位存档与 JSON 跨设备导档。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1113",
+  "theme_color": "#dfa45b",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='88' fill='%23121619'/%3E%3Ccircle cx='256' cy='256' r='176' fill='none' stroke='%23dfa45b' stroke-width='16' opacity='.85'/%3E%3Cpolygon points='256,104 316,284 256,396 196,284' fill='%235ec7d6'/%3E%3Ccircle cx='256' cy='256' r='36' fill='%23dfa45b'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

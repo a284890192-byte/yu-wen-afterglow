@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "source": "docs/game-script.md",
+  "echo_thresholds": [
+    {
+      "range": [
+        0,
+        29
+      ],
+      "stage": "常人",
+      "order_watch_mod": 10,
+      "echo_cult_mod": 0
+    },
+    {
+      "range": [
+        30,
+        59
+      ],
+      "stage": "轻度共鸣",
+      "order_watch_mod": -15,
+      "echo_cult_mod": 15
+    },
+    {
+      "range": [
+        60,
+        89
+      ],
+      "stage": "深度共鸣",
+      "order_watch_mod": -50,
+      "echo_cult_mod": 40
+    },
+    {
+      "range": [
+        100,
+        100
+      ],
+      "stage": "失控空壳 Boss",
+      "trigger_legacy_handover": true
+    }
+  ],
+  "mutations": [
+    {
+      "id": "night_pupil",
+      "name": "夜瞳",
+      "min_echo": 30,
+      "min_generation": 1,
+      "effect": "夜间视野范围 +80%",
+      "description": "你的瞳孔在黑暗中扩张成两道竖线。"
+    },
+    {
+      "id": "hardened_skin",
+      "name": "硬化皮肤",
+      "min_echo": 35,
+      "min_generation": 1,
+      "effect": "物理防御 +20%",
+      "description": "皮肤下浮现出灰白的鳞片。"
+    },
+    {
+      "id": "echo_resonance",
+      "name": "回响共鸣",
+      "min_echo": 45,
+      "min_generation": 1,
+      "effect": "穿透墙体感知附近空壳位置，但暴露范围微增",
+      "description": "你闭上眼就能‘听见’它们。更可怕的是，它们也能听见你。"
+    },
+    {
+      "id": "glintstone_blood",
+      "name": "辉石之血",
+      "min_echo": 65,
+      "min_generation": 1,
+      "effect": "伤口愈合速度 +150%，需定期摄入辉石",
+      "description": "你的血液开始发光。伤口愈合得快得不像人类。"
+    },
+    {
+      "id": "whisperer",
+      "name": "低语者",
+      "min_echo": 75,
+      "min_generation": 1,
+      "effect": "可与部分变异生物沟通并降低仇恨",
+      "description": "那些声音终于有了意义。它们在叫你的名字。"
+    },
+    {
+      "id": "twin_heart",
+      "name": "双生心",
+      "min_echo": 40,
+      "min_generation": 2,
+      "effect": "每代可抵挡一次致命伤",
+      "description": "医生说你有两颗心脏。你的母亲，在灾变第一年被裂隙灼伤过。"
+    },
+    {
+      "id": "other_shore_eye",
+      "name": "彼岸之眼",
+      "min_echo": 50,
+      "min_generation": 3,
+      "effect": "直接看见裂隙彼岸隐藏路径与共鸣体意图",
+      "description": "你看见了另一个世界。那里的天空，是金色的。"
+    }
+  ]
+}
