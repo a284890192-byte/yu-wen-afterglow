@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>《余温》AFTERGLOW · 序章试玩版</title>
+<meta name="description" content="《余温》AFTERGLOW 俯视角末日生存叙事沙盒序章可玩试玩版 · 作者 GG" />
+<style>
+  :root {
+    --bg: #111315;
+    --surface: #181b1e;
+    --surface-2: #202428;
+    --border: #2c3136;
+    --text: #ddd7cc;
+    --muted: #8f8b82;
+    --amber: #e39a42;
+    --amber-dim: rgba(227, 154, 66, 0.16);
+    --cyan: #4cc3c8;
+    --cyan-dim: rgba(76, 195, 200, 0.16);
+    --rust: #b84a39;
+    --rust-dim: rgba(184, 74, 57, 0.18);
+    --olive: #6c8765;
+    --earth: #9c7e5d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Layout */
+  #app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Top HUD */
+  .topbar {
+    height: 52px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    gap: 12px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .brand .era-tag {
+    font-size: 12px;
+    color: var(--amber);
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .hud-center {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .clock-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+  }
+  .clock-box.radio-time {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 11px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #272c31; border-color: #454d55; }
+  .btn.amber { border-color: rgba(227,154,66,0.55); color: var(--amber); background: var(--amber-dim); }
+  .btn.amber:hover { background: rgba(227,154,66,0.26); }
+  .btn.rust { border-color: rgba(184,74,57,0.6); color: #e27f6f; background: var(--rust-dim); }
+  .btn.rust:hover { background: rgba(184,74,57,0.3); }
+  .btn.primary { background: var(--amber); color: #161411; border-color: var(--amber); font-weight: 600; }
+  .btn.primary:hover { background: #eda954; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Main Workspace */
+  .main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    position: relative;
+  }
+
+  /* Viewport Canvas Area */
+  .stage-wrap {
+    flex: 1;
+    position: relative;
+    background: #0d0f11;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Floating Objective Banner */
+  .obj-banner {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    max-width: 340px;
+    background: rgba(20, 23, 26, 0.88);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    border-radius: 4px;
+    padding: 9px 12px;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+  }
+  .obj-chapter {
+    font-size: 11px;
+    color: var(--amber);
+    letter-spacing: 0.08em;
+    margin-bottom: 3px;
+  }
+  .obj-text {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  /* Floating Toast / Subtitle */
+  .toast-bar {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(560px, calc(100% - 28px));
+    background: rgba(17, 19, 21, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 9px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+    z-index: 12;
+  }
+  .toast-bar.show { opacity: 1; }
+  .toast-bar.radio { border-color: rgba(227, 154, 66, 0.65); color: #f3d2a4; }
+  .toast-bar.warn { border-color: rgba(184, 74, 57, 0.7); color: #f0a79b; }
+
+  /* Interact Prompt */
+  .interact-hint {
+    position: absolute;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(24, 27, 30, 0.94);
+    border: 1px solid var(--amber);
+    color: var(--amber);
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    display: none;
+    z-index: 11;
+  }
+  .interact-hint.show { display: block; }
+
+  /* Holdout / Train Countdown */
+  .timer-pill {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(184, 74, 57, 0.22);
+    border: 1px solid var(--rust);
+    color: #f3b2a7;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    display: none;
+    z-index: 11;
+  }
+  .timer-pill.show { display: block; }
+
+  /* Right Sidebar */
+  .sidebar {
+    width: 300px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+  }
+  .panel-section {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-title {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Bars */
+  .stat-row {
+    margin-bottom: 7px;
+  }
+  .stat-row:last-child { margin-bottom: 0; }
+  .stat-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-head span:last-child { color: var(--muted); }
+  .bar-track {
+    height: 6px;
+    background: #101214;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    transition: width 0.2s;
+  }
+  .bar-hp { background: var(--rust); }
+  .bar-st { background: var(--olive); }
+  .bar-hu { background: var(--earth); }
+  .bar-ec { background: var(--cyan); }
+
+  /* Radio Box */
+  .radio-card {
+    background: #131618;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px;
+  }
+  .radio-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .radio-freq {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    color: var(--amber);
+    letter-spacing: 0.05em;
+  }
+  .radio-status {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .radio-msg {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #c8c1b4;
+    min-height: 36px;
+  }
+
+  /* Inventory */
+  .inv-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 155px;
+    overflow-y: auto;
+  }
+  .inv-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+  .inv-item-name { color: var(--text); }
+  .inv-item-sub { font-size: 11px; color: var(--muted); }
+
+  /* Event Feed */
+  .feed-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px;
+  }
+  .feed {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .feed-entry {
+    color: #b7b1a6;
+    border-left: 2px solid var(--border);
+    padding-left: 8px;
+  }
+  .feed-entry.radio { border-left-color: var(--amber); color: #e9caa0; }
+  .feed-entry.danger { border-left-color: var(--rust); color: #e69d90; }
+  .feed-entry.lore { border-left-color: var(--cyan); color: #a7dfe2; }
+
+  /* Controls legend */
+  .controls-bar {
+    padding: 8px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #141719;
+  }
+  .kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border: 1px solid #3a4046;
+    border-radius: 3px;
+    background: #1e2226;
+    color: var(--text);
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+  }
+
+  /* Mobile / Touch Pad */
+  .touch-controls {
+    display: none;
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    z-index: 15;
+  }
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 40px);
+    grid-template-rows: repeat(3, 40px);
+    gap: 4px;
+    pointer-events: auto;
+  }
+  .pad-btn {
+    background: rgba(24, 27, 30, 0.85);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+  .pad-btn:active { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+  .action-pad {
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .action-pad .pad-btn {
+    width: 54px;
+    height: 44px;
+    font-size: 12px;
+  }
+
+  /* Modals */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 12, 14, 0.84);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .overlay.hidden { display: none; }
+  .modal {
+    width: 100%;
+    max-width: 620px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 22px 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .modal-kicker {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--amber);
+    margin-bottom: 6px;
+  }
+  .modal h2 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+  .modal-quote {
+    font-size: 13px;
+    color: #c2bbb0;
+    border-left: 2px solid var(--amber);
+    padding: 6px 12px;
+    margin-bottom: 16px;
+    line-height: 1.65;
+    background: rgba(255,255,255,0.02);
+  }
+  .modal-body {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 18px;
+    white-space: pre-line;
+  }
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .choice-btn {
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 11px 14px;
+    cursor: pointer;
+    color: var(--text);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .choice-btn:hover {
+    border-color: var(--amber);
+    background: #25292e;
+  }
+  .choice-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .choice-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Origin cards */
+  .origin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+  .origin-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .origin-card:hover { border-color: #545d66; }
+  .origin-card.selected {
+    border-color: var(--amber);
+    background: rgba(227, 154, 66, 0.1);
+  }
+  .origin-name { font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+  .origin-quote { font-size: 12px; color: #b5afa4; line-height: 1.45; margin-bottom: 8px; }
+  .origin-perk { font-size: 11px; color: var(--amber); line-height: 1.4; }
+
+  /* Log viewer */
+  .log-card {
+    background: #14171a;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 11px 13px;
+    margin-bottom: 10px;
+  }
+  .log-meta {
+    font-size: 12px;
+    color: var(--cyan);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .log-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #d1cbc0;
+  }
+
+  /* Summary grid */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .summary-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px 12px;
+  }
+  .summary-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .summary-val { font-size: 15px; font-weight: 600; color: var(--text); }
+  .will-input {
+    width: 100%;
+    background: #121417;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 9px 11px;
+    color: var(--text);
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .will-input:focus { outline: none; border-color: var(--amber); }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    .sidebar {
+      position: fixed;
+      top: 52px;
+      right: 0;
+      bottom: 0;
+      width: min(300px, 86vw);
+      transform: translateX(100%);
+      transition: transform 0.2s ease;
+      z-index: 30;
+    }
+    .sidebar.open { transform: translateX(0); }
+    .touch-controls { display: flex; }
+    .origin-grid { grid-template-columns: 1fr; }
+    .hud-center .loc-text { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>《余温》</h1>
+      <span class="era-tag">序章 · 崩塌（试玩版）</span>
+    </div>
+    <div class="hud-center">
+      <span class="loc-text" id="hudLoc">第三人民医院 · 隔离区</span>
+      <div class="clock-box" id="clockBox">
+        <span id="hudDay">第 3 天</span>
+        <span>·</span>
+        <span id="hudTime">15:20</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn amber" id="btnRadioTop" title="调频 FM 87.6">FM 87.6</button>
+      <button class="btn" id="btnLogs">日志 (<span id="logCount">0</span>)</button>
+      <button class="btn" id="btnSound">音效：开</button>
+      <button class="btn" id="btnPanelToggle" style="display:none;">状态</button>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="stage-wrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="obj-banner">
+        <div class="obj-chapter" id="objChapter">第一幕 · 1-1 隔离区</div>
+        <div class="obj-text" id="objText">从反锁的病房脱身，在急诊大厅值班台取回手摇收音机。</div>
+      </div>
+
+      <div class="timer-pill" id="timerPill">列车发车倒计时：20.0s</div>
+      <div class="interact-hint" id="interactHint">[E] 交互</div>
+      <div class="toast-bar" id="toastBar"></div>
+
+      <!-- Mobile Touch Controls -->
+      <div class="touch-controls">
+        <div class="dpad">
+          <div></div>
+          <button class="pad-btn" data-key="w">▲</button>
+          <div></div>
+          <button class="pad-btn" data-key="a">◀</button>
+          <button class="pad-btn" data-key="shift">潜</button>
+          <button class="pad-btn" data-key="d">▶</button>
+          <div></div>
+          <button class="pad-btn" data-key="s">▼</button>
+          <div></div>
+        </div>
+        <div class="action-pad">
+          <button class="pad-btn" id="touchAttack">挥击</button>
+          <button class="pad-btn" id="touchInteract" style="border-color:var(--amber);color:var(--amber);">交互</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="panel-section">
+        <div class="panel-title">
+          <span>幸存者状态</span>
+          <span id="roleTag" style="color:var(--text);">急诊科医生</span>
+        </div>
+        <div class="stat-row">
+          <div class="stat-head"><span>生命</span><span id="valHp">100/100</span></div>
+          <div class="bar-track"><div class="bar-fill bar-hp" id="barHp" style="width:100%"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-head"><span>体力</span><span id="valSt">100/100</span></div>
+          <div class="bar-track"><div class="bar-fill bar-st" id="barSt" style="width:100%"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-head"><span>饱食</span><span id="valHu">85/100</span></div>
+          <div class="bar-track"><div class="bar-fill bar-hu" id="barHu" style="width:85%"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-head"><span>回响值</span><span id="valEc">4/100</span></div>
+          <div class="bar-track"><div class="bar-fill bar-ec" id="barEc" style="width:4%"></div></div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">
+          <span>手摇收音机</span>
+          <span class="radio-status" id="radioStatus">未取得</span>
+        </div>
+        <div class="radio-card">
+          <div class="radio-head">
+            <span class="radio-freq">FM 87.6 · 灯塔</span>
+            <button class="btn amber" id="btnTune" style="padding:3px 8px;font-size:11px;" disabled>调频 [R]</button>
+          </div>
+          <div class="radio-msg" id="radioMsg">只有沙沙的电流声。你还没有找到收音机。</div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">
+          <span>随身行囊</span>
+          <span id="invCount">0 件</span>
+        </div>
+        <div class="inv-list" id="invList"></div>
+      </div>
+
+      <div class="feed-wrap">
+        <div class="panel-title">
+          <span>生存记录</span>
+          <span id="noiseState">声音：安静</span>
+        </div>
+        <div class="feed" id="feed"></div>
+      </div>
+
+      <div class="controls-bar">
+        <span><span class="kbd">WASD</span> 移动</span>
+        <span><span class="kbd">Shift</span> 潜行</span>
+        <span><span class="kbd">Space</span> 挥击</span>
+        <span><span class="kbd">E</span> 交互</span>
+        <span><span class="kbd">R</span> 电台</span>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Start Modal -->
+<div class="overlay" id="startOverlay">
+  <div class="modal">
+    <div class="modal-kicker">AFTERGLOW · PLAYABLE PROLOGUE DEMO</div>
+    <h2>《余温》—— 序章 · 崩塌</h2>
+    <div class="modal-quote">
+      2041 年，深井设施第七次维度共振实验于 03:17 失控。<br/>
+      “最后一次公共广播说：请留在室内，等待救援。救援没有来。”
+    </div>
+    <div class="modal-body" style="margin-bottom:8px;">
+      本试玩版完整收录序章三幕：<strong>1-1 第三人民医院隔离区</strong> → <strong>1-2 旧公路加油站与 FM 87.6 灯塔</strong> → <strong>1-3 最后的列车 · 北站</strong>。噪音会引来空壳，你的每一次取舍都将写入后续纪元的世界线。
+    </div>
+    <div class="origin-grid" id="originGrid">
+      <div class="origin-card selected" data-origin="doctor">
+        <div class="origin-name">急诊科医生</div>
+        <div class="origin-quote">“你救过很多人。现在，轮到你救自己了。”</div>
+        <div class="origin-perk">初始：医用绷带 ×2、退烧药 ×1<br/>专属：可在医院辨认日志 #001</div>
+      </div>
+      <div class="origin-card" data-origin="rider">
+        <div class="origin-name">外卖骑手</div>
+        <div class="origin-quote">“你熟悉这座城市的每一条小巷。”</div>
+        <div class="origin-perk">初始：瓶装水 ×2、折叠撬棍<br/>专属：移速 +15%，脚步更轻</div>
+      </div>
+      <div class="origin-card" data-origin="swat">
+        <div class="origin-name">退役特警</div>
+        <div class="origin-quote">“你以为这辈子不会再扣扳机。”</div>
+        <div class="origin-perk">初始：生命上限 120、军用警棍<br/>专属：近战伤害与击退更高</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span style="font-size:12px;color:var(--muted);">作者 GG ｜ 俯视角生存叙事沙盒</span>
+      <button class="btn primary" id="btnStartGame" style="padding:9px 22px;font-size:13px;">睁开眼睛（第 3 天）</button>
+    </div>
+  </div>
+</div>
+
+<!-- Choice / Event Modal -->
+<div class="overlay hidden" id="choiceOverlay">
+  <div class="modal">
+    <div class="modal-kicker" id="choiceKicker">遭遇事件</div>
+    <h2 id="choiceTitle">标题</h2>
+    <div class="modal-quote" id="choiceQuote" style="display:none;"></div>
+    <div class="modal-body" id="choiceBody"></div>
+    <div class="choice-list" id="choiceList"></div>
+  </div>
+</div>
+
+<!-- Logs Modal -->
+<div class="overlay hidden" id="logsOverlay">
+  <div class="modal">
+    <div class="modal-kicker">环境叙事 · 日志碎片</div>
+    <h2>已收集的记录</h2>
+    <div id="logsContainer"></div>
+    <div style="text-align:right;margin-top:12px;">
+      <button class="btn" id="btnCloseLogs">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ending / Summary Modal -->
+<div class="overlay hidden" id="endOverlay">
+  <div class="modal">
+    <div class="modal-kicker" id="endKicker">序章结束 · 即将步入第一纪元「灰烬」</div>
+    <h2 id="endTitle">你在余温里活过了第 30 天</h2>
+    <div class="modal-quote" id="endQuote"></div>
+    <div class="summary-grid" id="endStats"></div>
+    <div class="panel-title" style="margin-bottom:6px;">世界线回响（将影响第一至第三纪元）</div>
+    <div id="endEchoes" style="margin-bottom:14px;"></div>
+    <div class="panel-title" style="margin-bottom:6px;">留给后人的话（传承预演）</div>
+    <input type="text" class="will-input" id="willInput" maxlength="40" placeholder="例如：别让孩子们忘记，天空曾经是蓝色的。" />
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span style="font-size:12px;color:var(--muted);">《余温》AFTERGLOW · 作者 GG</span>
+      <button class="btn primary" id="btnRestart">再开一局，尝试不同选择</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ===== Sound Synth (Zero external assets) =====
+  let soundOn = true;
+  let audioCtx = null;
+  function getAudio() {
+    if (!soundOn) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function playTone(freq, dur = 0.08, type = 'sine', vol = 0.06) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + dur);
+  }
+  function playNoise(dur = 0.14, vol = 0.05) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const bufferSize = ctx.sampleRate * dur;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1100;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start();
+  }
+
+  // ===== Logs Catalog (aligned with game-script.md & prologue-and-era1-questline.md) =====
+  const LOG_DB = {
+    '001': {
+      title: '日志 #001 · 值班急诊医生（第 1 天）',
+      text: '凌晨三点十七分，全院十二名低烧患者同时坐起身，面朝正北站了四分钟。监控拍下来了。院长让我把门反锁，说疾控中心天亮就到。现在是第三天中午。'
+    },
+    '004': {
+      title: '日志 #004 · 便利店老板（第 2 天）',
+      text: '隔壁老王发烧了，他老婆来买退烧药。我把最后一盒给了她。希望他没事。'
+    },
+    '007': {
+      title: '日志 #007 · 林夏的播音草稿（第 6 天）',
+      text: '今天念到“请留在室内，等待救援”那张旧稿时，手抖了一下。把它撕了。以后只报路，不报希望。路走错了能回头，希望给错了会死人。'
+    },
+    '014': {
+      title: '日志 #014 · 北站调度员（第 22 天）',
+      text: '最后一批车皮挂好了。陈上校下令炸断南侧道岔，防止尸群顺着铁轨追去机场。站台广播坏了，只有火车汽笛响了三声。那三声，像是在给这座城送葬。'
+    }
+  };
+
+  // ===== Stage / Level Definitions =====
+  // Coordinates in world units (960 x 620)
+  const LEVELS = [
+    {
+      id: 'hospital',
+      chapter: '第一幕 · 1-1 隔离区',
+      locName: '第三人民医院 · 隔离区',
+      day: 3,
+      time: '15:20',
+      worldW: 960,
+      worldH: 620,
+      floorColor: '#181c1f',
+      gridColor: '#20252a',
+      spawn: { x: 115, y: 120 },
+      objective: '在急诊大厅值班台取回手摇收音机，随后从东南消防梯撤离医院。',
+      walls: [
+        // outer borders
+        { x: 0, y: 0, w: 960, h: 24 },
+        { x: 0, y: 596, w: 960, h: 24 },
+        { x: 0, y: 0, w: 24, h: 620 },
+        { x: 936, y: 0, w: 24, h: 620 },
+        // isolation room partition
+        { x: 230, y: 24, w: 18, h: 175 },
+        { x: 24, y: 245, w: 224, h: 18 },
+        // pharmacy upper-right
+        { x: 640, y: 24, w: 18, h: 185 },
+        { x: 715, y: 191, w: 221, h: 18 },
+        // central desk & stretchers
+        { x: 390, y: 245, w: 175, h: 22 },
+        { x: 390, y: 267, w: 20, h: 75 },
+        // storage room bottom-left (Zhou Ning)
+        { x: 24, y: 420, w: 220, h: 18 },
+        { x: 244, y: 420, w: 18, h: 115 },
+        // corridor pillar
+        { x: 640, y: 360, w: 18, h: 155 }
+      ],
+      props: [
+        { x: 330, y: 110, w: 54, h: 22, label: '担架', color: '#2b3036' },
+        { x: 430, y: 110, w: 54, h: 22, label: '白布担架', color: '#373b40' },
+        { x: 530, y: 110, w: 54, h: 22, label: '担架', color: '#2b3036' },
+        { x: 430, y: 280, w: 115, h: 42, label: '值班台', color: '#352f29' }
+      ],
+      enemies: [
+        { x: 470, y: 165, hp: 35, speed: 62, state: 'idle', homeX: 470, homeY: 165, label: '空壳' },
+        { x: 560, y: 420, hp: 35, speed: 64, state: 'idle', homeX: 560, homeY: 420, label: '空壳' },
+        { x: 785, y: 295, hp: 35, speed: 66, state: 'idle', homeX: 785, homeY: 295, label: '空壳' }
+      ],
+      interactables: [
+        { id: 'hosp_radio', x: 485, y: 298, r: 28, label: '值班台 · 手摇收音机', color: '#e39a42', done: false },
+        { id: 'hosp_pharma', x: 790, y: 98, r: 28, label: '二楼药房 · 封锁药柜', color: '#4cc3c8', done: false },
+        { id: 'hosp_zhou', x: 200, y: 495, r: 30, label: '储物间门后 · 微弱拍门声', color: '#e39a42', done: false },
+        { id: 'hosp_exit', x: 875, y: 535, r: 32, label: '消防梯出口 → 前往旧公路加油站', color: '#6c8765', done: false }
+      ]
+    },
+    {
+      id: 'gasstation',
+      chapter: '第一幕 · 1-2 灯塔频率',
+      locName: '旧公路加油站（铁桥商路边缘）',
+      day: 6,
+      time: '18:00',
+      worldW: 960,
+      worldH: 620,
+      floorColor: '#161718',
+      gridColor: '#1f2224',
+      spawn: { x: 95, y: 310 },
+      objective: '按 [R] 收听 FM 87.6 灯塔播报，并在便利店后屋取回短波天线，随后前往北站。',
+      walls: [
+        { x: 0, y: 0, w: 960, h: 24 },
+        { x: 0, y: 596, w: 960, h: 24 },
+        { x: 0, y: 0, w: 24, h: 620 },
+        { x: 936, y: 0, w: 24, h: 620 },
+        // convenience store
+        { x: 560, y: 60, w: 310, h: 18 },
+        { x: 560, y: 60, w: 18, h: 165 },
+        { x: 852, y: 60, w: 18, h: 240 },
+        { x: 560, y: 282, w: 210, h: 18 },
+        // fuel pump canopy islands
+        { x: 250, y: 180, w: 120, h: 36 },
+        { x: 250, y: 390, w: 120, h: 36 },
+        // wrecked cars
+        { x: 180, y: 495, w: 110, h: 42 },
+        { x: 470, y: 455, w: 105, h: 42 }
+      ],
+      props: [
+        { x: 255, y: 185, w: 110, h: 26, label: '1号油泵', color: '#3b2b27' },
+        { x: 255, y: 395, w: 110, h: 26, label: '2号油泵', color: '#3b2b27' },
+        { x: 184, y: 499, w: 102, h: 34, label: '废弃轿车', color: '#2b3035' },
+        { x: 474, y: 459, w: 97, h: 34, label: '翻倒货车', color: '#2f322f' }
+      ],
+      enemies: [
+        { x: 455, y: 165, hp: 38, speed: 66, state: 'idle', homeX: 455, homeY: 165, label: '空壳' },
+        { x: 645, y: 425, hp: 38, speed: 68, state: 'idle', homeX: 645, homeY: 425, label: '空壳' },
+        { x: 420, y: 315, hp: 38, speed: 62, state: 'idle', homeX: 420, homeY: 315, label: '空壳' }
+      ],
+      interactables: [
+        { id: 'gas_stranger', x: 310, y: 250, r: 30, label: '抽油的幸存者', color: '#e39a42', done: false },
+        { id: 'gas_antenna', x: 770, y: 145, r: 30, label: '便利店后屋 · 短波天线与旧笔记', color: '#4cc3c8', done: false },
+        { id: 'gas_beacon', x: 525, y: 245, r: 26, label: '外墙 · 暖橙油漆路标', color: '#e39a42', done: false },
+        { id: 'gas_exit', x: 880, y: 520, r: 32, label: '北上铁道线 → 最后的列车 · 北站', color: '#6c8765', done: false }
+      ]
+    },
+    {
+      id: 'station',
+      chapter: '第一幕 · 1-3 最后的列车',
+      locName: '最后的列车 · 北站（一号线站台）',
+      day: 22,
+      time: '19:40',
+      worldW: 960,
+      worldH: 620,
+      floorColor: '#151618',
+      gridColor: '#1d2023',
+      spawn: { x: 110, y: 495 },
+      objective: '抵达站台，在尸潮吞没北站前做出抉择：登车、让位母女守住检票口，或夺取军需箱撤离。',
+      walls: [
+        { x: 0, y: 0, w: 960, h: 24 },
+        { x: 0, y: 596, w: 960, h: 24 },
+        { x: 0, y: 0, w: 24, h: 620 },
+        { x: 936, y: 0, w: 24, h: 620 },
+        // Train body at top
+        { x: 240, y: 44, w: 660, h: 96 },
+        // Sandbag line
+        { x: 250, y: 280, w: 170, h: 20 },
+        { x: 500, y: 280, w: 190, h: 20 },
+        // Ticket barrier
+        { x: 24, y: 390, w: 290, h: 16 },
+        { x: 405, y: 390, w: 260, h: 16 }
+      ],
+      props: [
+        { x: 250, y: 54, w: 640, h: 76, label: '军方撤离绿皮列车 · 引擎轰鸣', color: '#2b382c' },
+        { x: 255, y: 283, w: 160, h: 14, label: '沙袋掩体', color: '#4c4438' },
+        { x: 505, y: 283, w: 180, h: 14, label: '沙袋掩体', color: '#4c4438' }
+      ],
+      enemies: [
+        { x: 140, y: 210, hp: 36, speed: 68, state: 'idle', homeX: 140, homeY: 210, label: '空壳' },
+        { x: 830, y: 480, hp: 36, speed: 70, state: 'idle', homeX: 830, homeY: 480, label: '空壳' }
+      ],
+      interactables: [
+        { id: 'st_chen', x: 460, y: 215, r: 34, label: '陈锋上校 · 登车尾厢', color: '#6c8765', done: false },
+        { id: 'st_mother', x: 355, y: 355, r: 34, label: '检票口母女 · 让出名额并守卫', color: '#e39a42', done: false },
+        { id: 'st_crate', x: 810, y: 245, r: 30, label: '侧翼军需箱 · 夺取物资撤离', color: '#b84a39', done: false },
+        { id: 'st_log', x: 160, y: 335, r: 26, label: '调度室残桌 · 调度员记录', color: '#4cc3c8', done: false }
+      ]
+    }
+  ];
+
+  // ===== Game State =====
+  const state = {
+    started: false,
+    paused: false,
+    ended: false,
+    origin: 'doctor',
+    levelIdx: 0,
+    level: null,
+    player: {
+      x: 115, y: 120, r: 13,
+      angle: 0,
+      hp: 100, maxHp: 100,
+      st: 100, maxSt: 100,
+      hu: 85,
+      ec: 4,
+      speed: 145,
+      dmg: 18,
+      sneaking: false,
+      swingTimer: 0,
+      swingCooldown: 0,
+      hurtTimer: 0
+    },
+    hasRadio: false,
+    hasAntenna: false,
+    radioTunedInLevel: false,
+    inventory: [],
+    logs: [],
+    kills: 0,
+    flags: {
+      savedZhou: false,
+      lootedPharma: false,
+      sharedGas: false,
+      robbedStranger: false,
+      leftBeacon: false,
+      trainChoice: null // 'board' | 'protect' | 'loot'
+    },
+    noiseRipples: [],
+    particles: [],
+    holdout: {
+      active: false,
+      timeLeft: 20,
+      spawnCd: 0
+    },
+    keys: {},
+    nearbyInteract: null
+  };
+
+  // ===== DOM Elements =====
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const hudLoc = document.getElementById('hudLoc');
+  const hudDay = document.getElementById('hudDay');
+  const hudTime = document.getElementById('hudTime');
+  const clockBox = document.getElementById('clockBox');
+  const objChapter = document.getElementById('objChapter');
+  const objText = document.getElementById('objText');
+  const interactHint = document.getElementById('interactHint');
+  const toastBar = document.getElementById('toastBar');
+  const timerPill = document.getElementById('timerPill');
+  const feedEl = document.getElementById('feed');
+  const invListEl = document.getElementById('invList');
+  const invCountEl = document.getElementById('invCount');
+  const logCountEl = document.getElementById('logCount');
+  const radioStatusEl = document.getElementById('radioStatus');
+  const radioMsgEl = document.getElementById('radioMsg');
+  const btnTune = document.getElementById('btnTune');
+  const noiseStateEl = document.getElementById('noiseState');
+
+  // ===== Helper UI =====
+  let toastTimeout = null;
+  function showToast(msg, type = '') {
+    toastBar.textContent = msg;
+    toastBar.className = 'toast-bar show ' + type;
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toastBar.classList.remove('show'), 3800);
+  }
+
+  function addFeed(text, cls = '') {
+    const div = document.createElement('div');
+    div.className = 'feed-entry ' + cls;
+    div.textContent = text;
+    feedEl.prepend(div);
+  }
+
+  function unlockLog(id) {
+    if (state.logs.includes(id) || !LOG_DB[id]) return;
+    state.logs.push(id);
+    logCountEl.textContent = state.logs.length;
+    addFeed(`收集到 ${LOG_DB[id].title}`, 'lore');
+    showToast(`已收录：${LOG_DB[id].title}`);
+    playTone(540, 0.12, 'triangle', 0.05);
+  }
+
+  function addItem(id, name, desc, usable = false, count = 1) {
+    const existing = state.inventory.find(i => i.id === id);
+    if (existing) existing.count += count;
+    else state.inventory.push({ id, name, desc, usable, count });
+    renderInventory();
+  }
+
+  function consumeItem(id) {
+    const idx = state.inventory.findIndex(i => i.id === id);
+    if (idx === -1) return false;
+    state.inventory[idx].count -= 1;
+    if (state.inventory[idx].count <= 0) state.inventory.splice(idx, 1);
+    renderInventory();
+    return true;
+  }
+
+  function useItem(id) {
+    if (state.paused || !state.started) return;
+    const p = state.player;
+    if (id === 'bandage') {
+      if (p.hp >= p.maxHp) { showToast('当前生命已满。'); return; }
+      consumeItem('bandage');
+      const heal = state.origin === 'doctor' ? 42 : 28;
+      p.hp = Math.min(p.maxHp, p.hp + heal);
+      addFeed(`使用医用绷带，恢复 ${heal} 点生命。`);
+      playTone(420, 0.1, 'sine', 0.05);
+    } else if (id === 'water') {
+      consumeItem('water');
+      p.hu = Math.min(100, p.hu + 20);
+      p.st = Math.min(p.maxSt, p.st + 35);
+      addFeed('喝下旧世界瓶装水，体力与状态回升。');
+      playTone(480, 0.08, 'sine', 0.04);
+    } else if (id === 'can') {
+      consumeItem('can');
+      p.hu = Math.min(100, p.hu + 35);
+      p.hp = Math.min(p.maxHp, p.hp + 12);
+      addFeed('吃掉一盒午餐肉罐头。保质期还没过，这在以后会很难得。');
+      playTone(390, 0.1, 'sine', 0.05);
+    } else if (id === 'meds') {
+      consumeItem('meds');
+      p.hp = Math.min(p.maxHp, p.hp + 30);
+      p.ec = Math.max(0, p.ec - 8);
+      addFeed('服下退烧药与抗生素，体温与回响波动暂时压下去了。', 'lore');
+      playTone(520, 0.12, 'triangle', 0.05);
+    } else if (id === 'radio') {
+      tuneRadio();
+    }
+    updateStatsUI();
+  }
+
+  function renderInventory() {
+    invListEl.innerHTML = '';
+    const total = state.inventory.reduce((a, b) => a + b.count, 0);
+    invCountEl.textContent = `${total} 件`;
+    if (state.inventory.length === 0) {
+      invListEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">行囊空空如也。</div>';
+      return;
+    }
+    state.inventory.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'inv-item';
+      row.innerHTML = `
+        <div>
+          <div class="inv-item-name">${item.name}${item.count > 1 ? ` ×${item.count}` : ''}</div>
+          <div class="inv-item-sub">${item.desc}</div>
+        </div>
+      `;
+      if (item.usable) {
+        const b = document.createElement('button');
+        b.className = 'btn';
+        b.style.padding = '3px 8px';
+        b.style.fontSize = '11px';
+        b.textContent = item.id === 'radio' ? '调频' : '使用';
+        b.onclick = () => useItem(item.id);
+        row.appendChild(b);
+      }
+      invListEl.appendChild(row);
+    });
+  }
+
+  function updateStatsUI() {
+    const p = state.player;
+    document.getElementById('valHp').textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
+    document.getElementById('barHp').style.width = `${Math.max(0, (p.hp / p.maxHp) * 100)}%`;
+    document.getElementById('valSt').textContent = `${Math.ceil(p.st)}/${p.maxSt}`;
+    document.getElementById('barSt').style.width = `${Math.max(0, (p.st / p.maxSt) * 100)}%`;
+    document.getElementById('valHu').textContent = `${Math.ceil(p.hu)}/100`;
+    document.getElementById('barHu').style.width = `${Math.max(0, p.hu)}%`;
+    document.getElementById('valEc').textContent = `${Math.ceil(p.ec)}/100`;
+    document.getElementById('barEc').style.width = `${Math.min(100, p.ec)}%`;
+  }
+
+  // ===== Choice Modal =====
+  function openChoice({ kicker, title, quote, body, choices }) {
+    state.paused = true;
+    document.getElementById('choiceKicker').textContent = kicker || '事件';
+    document.getElementById('choiceTitle').textContent = title;
+    const qEl = document.getElementById('choiceQuote');
+    if (quote) { qEl.textContent = quote; qEl.style.display = 'block'; }
+    else qEl.style.display = 'none';
+    document.getElementById('choiceBody').textContent = body;
+    const list = document.getElementById('choiceList');
+    list.innerHTML = '';
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `<div class="choice-title">${c.title}</div><div class="choice-desc">${c.desc || ''}</div>`;
+      btn.onclick = () => {
+        document.getElementById('choiceOverlay').classList.add('hidden');
+        state.paused = false;
+        c.onSelect();
+      };
+      list.appendChild(btn);
+    });
+    document.getElementById('choiceOverlay').classList.remove('hidden');
+  }
+
+  // ===== Radio Logic =====
+  function tuneRadio() {
+    if (!state.hasRadio) {
+      showToast('你还没有手摇收音机。先去急诊大厅值班台找找。');
+      return;
+    }
+    playNoise(0.22, 0.06);
+    playTone(876, 0.09, 'sine', 0.03);
+    const lvl = state.level.id;
+    if (lvl === 'hospital') {
+      radioMsgEl.textContent = '【杂音】“……市民请留在室内，等待救援……”磁带卡顿后彻底陷入静电。距离 18:00 还有一段时间。';
+      addFeed('调频 FM 87.6：目前只有旧公共频道的残余杂音。', 'radio');
+      showToast('目前只有沙沙的电流声。先离开医院。', 'radio');
+    } else if (lvl === 'gasstation') {
+      state.radioTunedInLevel = true;
+      radioStatusEl.textContent = '18:00 播报中';
+      radioMsgEl.textContent = '【林夏】“这里是 FM 87.6，灯塔。别再等救援了。过旧公路加油站，顺着铁道线往北站走。如果杂音大，找一根短波天线。明天六点，我还在。”';
+      addFeed('【FM 87.6 · 林夏】播报了北站撤离路线，并提醒寻找短波天线。', 'radio');
+      showToast('FM 87.6 灯塔：林夏播报了通往北站的路线。', 'radio');
+      objText.textContent = '在便利店后屋取得短波天线，处理加油站遭遇后，沿东南铁道线前往北站。';
+    } else if (lvl === 'station') {
+      radioMsgEl.textContent = '【林夏】“北站末班列车今晚发车。陈锋上校只留三分钟——上车、帮人、或者留下，你自己选。”';
+      addFeed('【FM 87.6 · 林夏】北站末班列车正在倒计时。', 'radio');
+      showToast('FM 87.6：末班撤离列车即将发车。', 'radio');
+    }
+  }
+
+  // ===== Level Loading =====
+  function loadLevel(idx) {
+    state.levelIdx = idx;
+    const tpl = LEVELS[idx];
+    // Deep copy mutable arrays
+    state.level = {
+      ...tpl,
+      enemies: tpl.enemies.map(e => ({ ...e, alertTimer: 0, targetX: e.x, targetY: e.y, hurtFlash: 0, atkCd: 0 })),
+      interactables: tpl.interactables.map(o => ({ ...o }))
+    };
+    state.player.x = tpl.spawn.x;
+    state.player.y = tpl.spawn.y;
+    state.noiseRipples = [];
+    state.particles = [];
+    state.holdout.active = false;
+    timerPill.classList.remove('show');
+    state.radioTunedInLevel = false;
+
+    hudLoc.textContent = tpl.locName;
+    hudDay.textContent = `第 ${tpl.day} 天`;
+    hudTime.textContent = tpl.time;
+    objChapter.textContent = tpl.chapter;
+    objText.textContent = tpl.objective;
+    clockBox.classList.toggle('radio-time', tpl.time === '18:00');
+
+    if (tpl.id === 'hospital') {
+      addFeed('第 3 天 · 第三人民医院。走廊尽头反锁的门外，敲击声停了。');
+    } else if (tpl.id === 'gasstation') {
+      addFeed('第 6 天 18:00 · 抵达旧公路加油站。收音机指示灯微微亮起。', 'radio');
+      showToast('现在是 18:00，按 [R] 调频收听 FM 87.6 灯塔！', 'radio');
+    } else if (tpl.id === 'station') {
+      addFeed('第 22 天 · 抵达北站一号线站台。绿皮军列引擎轰鸣，防线摇摇欲坠。', 'danger');
+      showToast('北站一片混乱。靠近陈锋、母女或军需箱做出抉择。', 'warn');
+    }
+    updateStatsUI();
+  }
+
+  // ===== Noise System =====
+  function emitNoise(x, y, radius, color = 'rgba(227,154,66,0.45)') {
+    state.noiseRipples.push({ x, y, r: 8, maxR: radius, alpha: 0.85, color });
+    if (!state.level) return;
+    state.level.enemies.forEach(e => {
+      const d = Math.hypot(e.x - x, e.y - y);
+      if (d <= radius) {
+        e.state = 'chase';
+        e.targetX = x;
+        e.targetY = y;
+        e.alertTimer = 4.5;
+      }
+    });
+  }
+
+  // ===== Interactions =====
+  function triggerInteract(obj) {
+    if (!obj || obj.done) return;
+    playTone(340, 0.06, 'sine', 0.04);
+
+    // --- Level 1: Hospital ---
+    if (obj.id === 'hosp_radio') {
+      obj.done = true;
+      state.hasRadio = true;
+      radioStatusEl.textContent = '已持有';
+      btnTune.disabled = false;
+      addItem('radio', '手摇收音机', '转动手柄，收听 FM 87.6', true, 1);
+      addItem('water', '瓶装水', '恢复体力与饱食', true, 1);
+      addFeed('在值班台找到一部手摇收音机和一瓶水。', 'radio');
+      if (state.origin === 'doctor') {
+        unlockLog('001');
+      }
+      objText.textContent = '已取得手摇收音机。可探查药房/储物间，或直接从东南消防梯撤离。';
+      showToast('取得手摇收音机！可按 [R] 试听频道。', 'radio');
+      return;
+    }
+
+    if (obj.id === 'hosp_pharma') {
+      openChoice({
+        kicker: '1-1 隔离区 · 支线抉择',
+        title: '反锁的二楼药房',
+        quote: '玻璃柜里还剩两盒旧世界抗生素。砸开柜门肯定会惊动大厅里的东西。',
+        body: '是否强行破开药柜带走药品？',
+        choices: [
+          {
+            title: '砸开玻璃，拿走抗生素（制造大噪音）',
+            desc: '获得 退烧药/抗生素 ×2，但声响会引来附近空壳。',
+            onSelect: () => {
+              obj.done = true;
+              state.flags.lootedPharma = true;
+              addItem('meds', '旧世界抗生素', '恢复生命并压低回响值', true, 2);
+              emitNoise(obj.x, obj.y, 320, 'rgba(184,74,57,0.7)');
+              playNoise(0.25, 0.08);
+              addFeed('玻璃碎裂的声音在走廊回荡，你抓起两盒抗生素！', 'danger');
+              showToast('警报：噪音吸引了附近空壳！', 'warn');
+            }
+          },
+          {
+            title: '保持安静，暂时离开',
+            desc: '不制造声音，保留潜行优势。',
+            onSelect: () => {}
+          }
+        ]
+      });
+      return;
+    }
+
+    if (obj.id === 'hosp_zhou') {
+      openChoice({
+        kicker: '1-1 隔离区 · 关键抉择',
+        title: '储物间门后的拍门声',
+        quote: '“外面是活人吗？求你……我是实习护士周宁，门把手从外面卡死了……”',
+        body: '门后传来急促的呼吸声。撬开门插销会耽误一点时间，也可能需要分给她一点补给。',
+        choices: [
+          {
+            title: '拉开门栓，救出实习护士周宁',
+            desc: '她会给你一条安全的后巷撤离建议；第一纪元将在水库农场重逢。',
+            onSelect: () => {
+              obj.done = true;
+              state.flags.savedZhou = true;
+              addItem('bandage', '医用绷带', '周宁塞给你的备用绷带', true, 1);
+              state.player.ec = Math.max(0, state.player.ec - 2);
+              addFeed('你救出了实习护士周宁。她留下一卷绷带，顺着后巷先撤向城东。', 'lore');
+              showToast('周宁获救：她会在未来的岁月里记住这一刻。');
+            }
+          },
+          {
+            title: '不冒险开门，悄然离开',
+            desc: '零消耗、零风险。',
+            onSelect: () => {
+              obj.done = true;
+              addFeed('你没有拧开门栓。门后的拍击声渐渐弱了下去。');
+            }
+          }
+        ]
+      });
+      return;
+    }
+
+    if (obj.id === 'hosp_exit') {
+      if (!state.hasRadio) {
+        showToast('先去大厅值班台拿上手摇收音机再撤离！', 'warn');
+        return;
+      }
+      openChoice({
+        kicker: '章节推进',
+        title: '离开第三人民医院',
+        quote: '夜色压了下来。远处高架桥上燃着不知何时能熄的火。',
+        body: '你带着手摇收音机翻出消防梯，按照微弱的信号线索，三天后摸到了城西南的旧公路加油站。',
+        choices: [
+          {
+            title: '前往 1-2 · 旧公路加油站（第 6 天 18:00）',
+            desc: '继续推进序章主线。',
+            onSelect: () => loadLevel(1)
+          }
+        ]
+      });
+      return;
+    }
+
+    // --- Level 2: Gas Station ---
+    if (obj.id === 'gas_stranger') {
+      openChoice({
+        kicker: '1-2 灯塔频率 · 遭遇',
+        title: '油泵旁抽油的幸存者',
+        quote: '“别动手！我就抽半桶。你也是听 87.6 来的？北站昨晚响了半宿枪。”',
+        body: '他手里攥着半桶 92 号汽油和一张手绘北站草图，看起来筋疲力尽。',
+        choices: [
+          {
+            title: '平分汽油，交换北站侧门情报',
+            desc: '获得 午餐肉罐头 ×1，对方平安离开，第一纪元将在流民营地「火盆」重逢。',
+            onSelect: () => {
+              obj.done = true;
+              state.flags.sharedGas = true;
+              addItem('can', '午餐肉罐头', '旧世界高热量食物', true, 1);
+              addFeed('你与路人平分了物资。他告诉你北站西侧检票口还没彻底封死。');
+              showToast('互助换来了一份北站情报。');
+            }
+          },
+          {
+            title: '举起武器驱赶他，独吞全部补给',
+            desc: '获得 午餐肉罐头 ×2、瓶装水 ×1，但对方怀恨而去。',
+            onSelect: () => {
+              obj.done = true;
+              state.flags.robbedStranger = true;
+              addItem('can', '午餐肉罐头', '旧世界高热量食物', true, 2);
+              addItem('water', '瓶装水', '恢复体力与饱食', true, 1);
+              state.player.ec = Math.min(100, state.player.ec + 4);
+              addFeed('你逼退了抽油的路人，拿走了他的背包。', 'danger');
+            }
+          }
+        ]
+      });
+      return;
+    }
+
+    if (obj.id === 'gas_antenna') {
+      obj.done = true;
+      state.hasAntenna = true;
+      addItem('antenna', '短波天线', '稳定接收 FM 87.6 灯塔信号', false, 1);
+      unlockLog('004');
+      unlockLog('007');
+      addFeed('在便利店后屋拆下完好的短波天线，并发现了便利店老板与林夏的草稿。', 'radio');
+      showToast('已取得短波天线！现在可以沿铁道线前往北站。', 'radio');
+      objText.textContent = '已取得短波天线。从东南铁道线前往「最后的列车 · 北站」。';
+      return;
+    }
+
+    if (obj.id === 'gas_beacon') {
+      openChoice({
+        kicker: '余温 · 微小善举',
+        title: '加油站外墙的暖橙箭头',
+        quote: '林夏留下的暖橙色油漆已经被雨水冲淡。墙角还有半罐没用完的喷漆。',
+        body: '花一点时间把路标重新描亮，留给后面沿着 87.6 走过来的幸存者吗？',
+        choices: [
+          {
+            title: '补画暖橙路标，并留下一份路牌记号',
+            desc: '累计「余温」印记，第三纪元林夏的记录本会记下这件事。',
+            onSelect: () => {
+              obj.done = true;
+              state.flags.leftBeacon = true;
+              addFeed('你在湿冷的砖墙上重新描亮了暖橙色箭头。', 'radio');
+              showToast('“加油站那头，有人替我续上了箭头。”', 'radio');
+            }
+          },
+          {
+            title: '天快黑了，不再停留',
+            desc: '直接继续赶路。',
+            onSelect: () => { obj.done = true; }
+          }
+        ]
+      });
+      return;
+    }
+
+    if (obj.id === 'gas_exit') {
+      if (!state.hasAntenna) {
+        showToast('还没拿到便利店后屋的短波天线！', 'warn');
+        return;
+      }
+      openChoice({
+        kicker: '章节推进',
+        title: '沿铁道线前往北站',
+        quote: '半个月后，FM 87.6 传来林夏压低的声音：“军方最后一班撤离列车今晚在北站发车。”',
+        body: '穿过废弃车阵与浓烟，你在第 22 天傍晚抵达了北站一号线站台。',
+        choices: [
+          {
+            title: '进入 1-3 · 最后的列车 · 北站（第 22 天）',
+            desc: '迎接序章最终抉择。',
+            onSelect: () => loadLevel(2)
+          }
+        ]
+      });
+      return;
+    }
+
+    // --- Level 3: Last Train ---
+    if (obj.id === 'st_log') {
+      obj.done = true;
+      unlockLog('014');
+      return;
+    }
+
+    if (obj.id === 'st_chen') {
+      if (state.holdout.active) { showToast('先守住检票口！'); return; }
+      openChoice({
+        kicker: '1-3 最后的列车 · 终局抉择 A',
+        title: '陈锋上校与三号车厢',
+        quote: '“空壳离站台还有四百米。放检票口外的人进来，全车四百人一起死。你要上车就丢下大包，现在上尾厢。”',
+        body: '登上撤离列车，你将随军方残部撤往「秩序守望机场」，安全度过序章，并与秩序守望建立初始信任。但检票口外的母女将被留在站台。',
+        choices: [
+          {
+            title: '跳上尾厢，随陈锋上校撤离',
+            desc: '秩序守望好感 +15｜直接落脚机场周边｜结束序章试玩。',
+            onSelect: () => {
+              state.flags.trainChoice = 'board';
+              playTone(220, 0.7, 'sawtooth', 0.05);
+              finishDemo();
+            }
+          },
+          {
+            title: '再看看站台上的其他人',
+            desc: '暂不登车。',
+            onSelect: () => {}
+          }
+        ]
+      });
+      return;
+    }
+
+    if (obj.id === 'st_mother') {
+      if (state.holdout.active) return;
+      openChoice({
+        kicker: '1-3 最后的列车 · 终局抉择 B',
+        title: '检票口外的母女',
+        quote: '“求你，就带她一个！她不占地方，她很听话……”',
+        body: '你可以把自己的登车名额让给这对母女，并在检票口替她们挡住冲上站台的空壳 20 秒，直到列车关门离站。',
+        choices: [
+          {
+            title: '让出名额，在站台守住检票口 20 秒（实战防守）',
+            desc: '击退逼近的空壳，护送母女上车。你将独自留在旧城废墟。',
+            onSelect: () => {
+              obj.done = true;
+              state.holdout.active = true;
+              state.holdout.timeLeft = 20;
+              state.holdout.spawnCd = 1.2;
+              timerPill.classList.add('show');
+              objText.textContent = '守住检票口！按 [Space] 击退空壳，坚持 20 秒直到列车发车！';
+              addFeed('你把母女推过沙袋缺口，转身面向涌来的空壳！', 'danger');
+              showToast('防守开始！用 [Space] 挥击击退空壳，坚持 20 秒！', 'warn');
+              playTone(180, 0.4, 'sawtooth', 0.06);
+            }
+          },
+          {
+            title: '退后一步，再做考虑',
+            desc: '暂不触发防守。',
+            onSelect: () => {}
+          }
+        ]
+      });
+      return;
+    }
+
+    if (obj.id === 'st_crate') {
+      if (state.holdout.active) { showToast('先守住检票口！'); return; }
+      openChoice({
+        kicker: '1-3 最后的列车 · 终局抉择 C',
+        title: '无人看守的侧翼军需箱',
+        quote: '防线全被吸引到了南侧检票口。这箱军用步枪与口粮够你在城外活过半个秋天。',
+        body: '趁乱夺取军需箱并独自撤离北站。秩序守望会将你记为敌对，但你保留全部家当，更快走向独立拾荒者路线。',
+        choices: [
+          {
+            title: '撬开军需箱，带着武器与口粮独自撤离',
+            desc: '秩序守望好感 -20｜获得军需启动物资｜结束序章试玩。',
+            onSelect: () => {
+              state.flags.trainChoice = 'loot';
+              playNoise(0.2, 0.06);
+              finishDemo();
+            }
+          },
+          {
+            title: '先不动它',
+            desc: '返回站台。',
+            onSelect: () => {}
+          }
+        ]
+      });
+      return;
+    }
+  }
+
+  // ===== Ending / Summary =====
+  function finishDemo(dead = false) {
+    state.ended = true;
+    state.paused = true;
+    timerPill.classList.remove('show');
+
+    const titleEl = document.getElementById('endTitle');
+    const kickerEl = document.getElementById('endKicker');
+    const quoteEl = document.getElementById('endQuote');
+    const statsEl = document.getElementById('endStats');
+    const echoesEl = document.getElementById('endEchoes');
+
+    if (dead) {
+      kickerEl.textContent = '角色倒下了 · 但世界仍在继续';
+      titleEl.textContent = '你没能熬过崩塌之月';
+      quoteEl.textContent = '“一个人活不过末日。但一个名字可以。” —— 在完整版中，你可以选择同伴或后代继承你的据点与遗志。';
+    } else {
+      kickerEl.textContent = '序章通关 · 即将步入第一纪元「灰烬」（第 1–3 年）';
+      if (state.flags.trainChoice === 'board') {
+        titleEl.textContent = '汽笛三声：你登上了最后的列车';
+        quoteEl.textContent = '铁轨在身后被炸断。列车驶向北方的「秩序守望机场」，陈锋上校记住了你的果断。第一个冬天正在逼近。';
+      } else if (state.flags.trainChoice === 'protect') {
+        titleEl.textContent = '汽笛三声：你把座位留给了明天';
+        quoteEl.textContent = '车门合拢前，那位母亲把一只停在 03:17 的旧银表塞进你掌心。列车远去，你独自站在空荡的北站，听见 FM 87.6 的沙沙声。';
+      } else {
+        titleEl.textContent = '汽笛三声：你选择了自己的路';
+        quoteEl.textContent = '你扛着军需箱消失在北站浓烟里。不靠军方，也不等救援——旧城废墟与铁桥商路，从此都是你的地盘。';
+      }
+    }
+
+    const originMap = { doctor: '急诊科医生', rider: '外卖骑手', swat: '退役特警' };
+    statsEl.innerHTML = `
+      <div class="summary-box"><div class="summary-label">角色背景</div><div class="summary-val">${originMap[state.origin]}</div></div>
+      <div class="summary-box"><div class="summary-label">击退空壳</div><div class="summary-val">${state.kills} 只</div></div>
+      <div class="summary-box"><div class="summary-label">收集日志</div><div class="summary-val">${state.logs.length} / 4 份</div></div>
+      <div class="summary-box"><div class="summary-label">当前回响值</div><div class="summary-val">${Math.ceil(state.player.ec)} / 100</div></div>
+    `;
+
+    const echoes = [];
+    if (state.flags.savedZhou) echoes.push('• 实习护士周宁存活：第一纪元将在水库农场重逢，第三纪元助力第三人民医院重亮手术灯。');
+    else echoes.push('• 医院储物间未被打开：第二纪元重返医院时，门后只剩一枚孤零零的实习胸牌。');
+
+    if (state.flags.sharedGas) echoes.push('• 加油站路人平安离开：第一纪元将在南荒流民营地「火盆」赠予地图手稿。');
+    else if (state.flags.robbedStranger) echoes.push('• 你驱赶了抽油路人：第一纪元铁桥商路可能遭遇怀恨的劫匪小队。');
+
+    if (state.flags.leftBeacon) echoes.push('• 续画了暖橙路标：第三纪元找到年迈林夏时，她会认出那个帮她续画箭头的人。');
+
+    if (state.flags.trainChoice === 'board') echoes.push('• 登上军列：秩序守望初始好感 +15，第一纪元优先解锁机场军方委托。');
+    if (state.flags.trainChoice === 'protect') echoes.push('• 护送母女上车：获得「停在 03:17 的旧银表」，第二纪元长大后的女孩会在铁桥镇认出你或你的继承者。');
+    if (state.flags.trainChoice === 'loot') echoes.push('• 夺取北站军需：秩序守望好感 -20，但开局自带重装步枪与口粮，更早建立独立据点。');
+
+    echoesEl.innerHTML = echoes.map(t => `<div style="font-size:12px;line-height:1.6;color:#cfc9be;margin-bottom:4px;">${t}</div>`).join('');
+    document.getElementById('endOverlay').classList.remove('hidden');
+  }
+
+  // ===== Physics & Collision =====
+  function circleRectCollide(cx, cy, cr, r) {
+    const closestX = Math.max(r.x, Math.min(cx, r.x + r.w));
+    const closestY = Math.max(r.y, Math.min(cy, r.y + r.h));
+    const dx = cx - closestX;
+    const dy = cy - closestY;
+    return dx * dx + dy * dy < cr * cr;
+  }
+
+  function moveWithWalls(entity, dx, dy) {
+    const walls = state.level.walls;
+    entity.x += dx;
+    for (const w of walls) {
+      if (circleRectCollide(entity.x, entity.y, entity.r, w)) {
+        entity.x -= dx;
+        break;
+      }
+    }
+    entity.y += dy;
+    for (const w of walls) {
+      if (circleRectCollide(entity.x, entity.y, entity.r, w)) {
+        entity.y -= dy;
+        break;
+      }
+    }
+  }
+
+  // ===== Combat =====
+  function performAttack() {
+    if (!state.started || state.paused || state.ended) return;
+    const p = state.player;
+    if (p.swingCooldown > 0 || p.st < 10) return;
+    p.swingTimer = 0.18;
+    p.swingCooldown = 0.38;
+    p.st = Math.max(0, p.st - 10);
+    playNoise(0.08, 0.05);
+    emitNoise(p.x, p.y, 175, 'rgba(227,154,66,0.4)');
+
+    let hitAny = false;
+    for (let i = state.level.enemies.length - 1; i >= 0; i--) {
+      const e = state.level.enemies[i];
+      const d = Math.hypot(e.x - p.x, e.y - p.y);
+      if (d <= 56) {
+        const angToE = Math.atan2(e.y - p.y, e.x - p.x);
+        let diff = Math.abs(angToE - p.angle);
+        if (diff > Math.PI) diff = Math.PI * 2 - diff;
+        if (diff <= 1.25 || d <= 26) {
+          e.hp -= p.dmg;
+          e.hurtFlash = 0.18;
+          e.state = 'chase';
+          e.targetX = p.x;
+          e.targetY = p.y;
+          // knockback with wall collision
+          const kb = state.origin === 'swat' ? 24 : 15;
+          e.r = 12;
+          moveWithWalls(e, Math.cos(angToE) * kb, Math.sin(angToE) * kb);
+          hitAny = true;
+          for (let k = 0; k < 6; k++) {
+            state.particles.push({
+              x: e.x, y: e.y,
+              vx: (Math.random() - 0.5) * 90,
+              vy: (Math.random() - 0.5) * 90,
+              life: 0.35, color: '#b84a39'
+            });
+          }
+          if (e.hp <= 0) {
+            state.level.enemies.splice(i, 1);
+            state.kills += 1;
+            addFeed('放倒了一只空壳。动作尽量放轻。');
+          }
+        }
+      }
+    }
+    if (hitAny) playTone(140, 0.08, 'square', 0.05);
+  }
+
+  // ===== Main Loop =====
+  let lastTime = performance.now();
+  let stepNoiseAcc = 0;
+
+  function update(dt) {
+    if (!state.started || state.paused || state.ended || !state.level) return;
+    const p = state.player;
+
+    // Input vector
+    let mx = 0, my = 0;
+    if (state.keys['w'] || state.keys['arrowup']) my -= 1;
+    if (state.keys['s'] || state.keys['arrowdown']) my += 1;
+    if (state.keys['a'] || state.keys['arrowleft']) mx -= 1;
+    if (state.keys['d'] || state.keys['arrowright']) mx += 1;
+
+    p.sneaking = Boolean(state.keys['shift']);
+    const moving = mx !== 0 || my !== 0;
+
+    if (moving) {
+      const len = Math.hypot(mx, my);
+      mx /= len; my /= len;
+      p.angle = Math.atan2(my, mx);
+      const spd = p.sneaking ? p.speed * 0.55 : p.speed;
+      moveWithWalls(p, mx * spd * dt, my * spd * dt);
+
+      stepNoiseAcc += dt;
+      if (!p.sneaking && stepNoiseAcc >= 0.45) {
+        stepNoiseAcc = 0;
+        const rad = state.origin === 'rider' ? 95 : 135;
+        emitNoise(p.x, p.y, rad, 'rgba(221,215,204,0.22)');
+      }
+      noiseStateEl.textContent = p.sneaking ? '声音：潜行（极轻）' : '声音：脚步声';
+    } else {
+      noiseStateEl.textContent = '声音：安静';
+    }
+
+    // Regen stamina & slow hunger drain
+    p.st = Math.min(p.maxSt, p.st + (moving ? 9 : 18) * dt);
+    p.hu = Math.max(0, p.hu - 0.16 * dt);
+    if (p.swingTimer > 0) p.swingTimer -= dt;
+    if (p.swingCooldown > 0) p.swingCooldown -= dt;
+    if (p.hurtTimer > 0) p.hurtTimer -= dt;
+
+    // Holdout mode (1-3 protect mother)
+    if (state.holdout.active) {
+      state.holdout.timeLeft -= dt;
+      state.holdout.spawnCd -= dt;
+      timerPill.textContent = `列车发车倒计时：${Math.max(0, state.holdout.timeLeft).toFixed(1)}s`;
+      if (state.holdout.spawnCd <= 0 && state.level.enemies.length < 6) {
+        state.holdout.spawnCd = 3.2;
+        const fromLeft = Math.random() < 0.5;
+        state.level.enemies.push({
+          x: fromLeft ? 75 : 880,
+          y: 535,
+          hp: 30, speed: 68, state: 'chase',
+          targetX: p.x, targetY: p.y,
+          homeX: 480, homeY: 500,
+          alertTimer: 10, hurtFlash: 0, atkCd: 0, label: '空壳'
+        });
+      }
+      if (state.holdout.timeLeft <= 0) {
+        state.holdout.active = false;
+        state.flags.trainChoice = 'protect';
+        addItem('watch', '停在 03:17 的旧银表', '母亲临别留下的纪念品', false, 1);
+        playTone(210, 0.75, 'sawtooth', 0.05);
+        finishDemo(false);
+        return;
+      }
+    }
+
+    // Enemies AI
+    state.level.enemies.forEach(e => {
+      if (e.hurtFlash > 0) e.hurtFlash -= dt;
+      if (e.atkCd > 0) e.atkCd -= dt;
+      const distP = Math.hypot(p.x - e.x, p.y - e.y);
+      const sightRange = p.sneaking ? 95 : 155;
+      if (distP < sightRange || state.holdout.active) {
+        e.state = 'chase';
+        e.targetX = p.x;
+        e.targetY = p.y;
+        e.alertTimer = 3.5;
+      } else if (e.alertTimer > 0) {
+        e.alertTimer -= dt;
+      } else {
+        e.state = 'idle';
+      }
+
+      if (e.state === 'chase') {
+        const dx = e.targetX - e.x;
+        const dy = e.targetY - e.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 20) {
+          const step = e.speed * dt;
+          const nx = (dx / d) * step;
+          const ny = (dy / d) * step;
+          e.r = 12;
+          moveWithWalls(e, nx, ny);
+        }
+        if (distP <= 26 && e.atkCd <= 0) {
+          e.atkCd = 1.05;
+          p.hp = Math.max(0, p.hp - 12);
+          p.ec = Math.min(100, p.ec + 3);
+          p.hurtTimer = 0.25;
+          playTone(95, 0.14, 'sawtooth', 0.07);
+          addFeed('你被空壳抓伤了！生命 -12，回响值 +3。', 'danger');
+          if (p.hp <= 0) {
+            finishDemo(true);
+            return;
+          }
+        }
+      }
+    });
+
+    // Noise ripples
+    for (let i = state.noiseRipples.length - 1; i >= 0; i--) {
+      const r = state.noiseRipples[i];
+      r.r += 240 * dt;
+      r.alpha = Math.max(0, 1 - r.r / r.maxR);
+      if (r.r >= r.maxR) state.noiseRipples.splice(i, 1);
+    }
+
+    // Particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+
+    // Nearby interactable check
+    let nearest = null;
+    let bestD = Infinity;
+    for (const o of state.level.interactables) {
+      if (o.done) continue;
+      const d = Math.hypot(o.x - p.x, o.y - p.y);
+      if (d <= o.r + 22 && d < bestD) {
+        bestD = d;
+        nearest = o;
+      }
+    }
+    state.nearbyInteract = nearest;
+    if (nearest) {
+      interactHint.textContent = `[E] ${nearest.label}`;
+      interactHint.classList.add('show');
+    } else {
+      interactHint.classList.remove('show');
+    }
+
+    updateStatsUI();
+  }
+
+  // ===== Render =====
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(240, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function draw() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const vw = rect.width;
+    const vh = rect.height;
+    ctx.clearRect(0, 0, vw, vh);
+    ctx.fillStyle = '#0d0f11';
+    ctx.fillRect(0, 0, vw, vh);
+
+    if (!state.level) return;
+    const lvl = state.level;
+    const p = state.player;
+
+    // Camera centered on player, clamped to world if viewport smaller
+    const scale = Math.min(1.08, Math.max(0.68, Math.min(vw / 780, vh / 520)));
+    ctx.save();
+    let camX = p.x - (vw / scale) / 2;
+    let camY = p.y - (vh / scale) / 2;
+    if (lvl.worldW * scale <= vw) camX = -(vw / scale - lvl.worldW) / 2;
+    else camX = Math.max(0, Math.min(lvl.worldW - vw / scale, camX));
+    if (lvl.worldH * scale <= vh) camY = -(vh / scale - lvl.worldH) / 2;
+    else camY = Math.max(0, Math.min(lvl.worldH - vh / scale, camY));
+
+    ctx.scale(scale, scale);
+    ctx.translate(-camX, -camY);
+
+    // Floor
+    ctx.fillStyle = lvl.floorColor;
+    ctx.fillRect(0, 0, lvl.worldW, lvl.worldH);
+
+    // Subtle tile lines
+    ctx.strokeStyle = lvl.gridColor;
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= lvl.worldW; x += 48) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, lvl.worldH); ctx.stroke();
+    }
+    for (let y = 0; y <= lvl.worldH; y += 48) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(lvl.worldW, y); ctx.stroke();
+    }
+
+    // Props
+    lvl.props.forEach(pr => {
+      ctx.fillStyle = pr.color;
+      ctx.fillRect(pr.x, pr.y, pr.w, pr.h);
+      ctx.strokeStyle = '#3b4147';
+      ctx.strokeRect(pr.x, pr.y, pr.w, pr.h);
+      ctx.fillStyle = '#8b867d';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(pr.label, pr.x + pr.w / 2, pr.y + pr.h / 2 + 4);
+    });
+
+    // Walls
+    lvl.walls.forEach(w => {
+      ctx.fillStyle = '#25292e';
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.strokeStyle = '#373d44';
+      ctx.strokeRect(w.x, w.y, w.w, w.h);
+    });
+
+    // Interactables
+    const t = performance.now() * 0.003;
+    lvl.interactables.forEach(o => {
+      if (o.done) return;
+      const pulse = 1 + Math.sin(t * 1.4) * 0.12;
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, o.r * 0.65 * pulse, 0, Math.PI * 2);
+      ctx.fillStyle = o.color + '26';
+      ctx.fill();
+      ctx.strokeStyle = o.color;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = o.color;
+      ctx.fill();
+
+      ctx.fillStyle = '#ddd7cc';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(o.label, o.x, o.y - o.r * 0.72 - 6);
+    });
+
+    // Noise Ripples
+    state.noiseRipples.forEach(r => {
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.strokeStyle = r.color;
+      ctx.globalAlpha = r.alpha;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+
+    // Flashlight cone
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    const grad = ctx.createRadialGradient(0, 0, 12, 0, 0, 220);
+    grad.addColorStop(0, 'rgba(227, 154, 66, 0.22)');
+    grad.addColorStop(1, 'rgba(227, 154, 66, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, 220, -0.48, 0.48);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Enemies (Hollows / 空壳)
+    lvl.enemies.forEach(e => {
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, 12, 0, Math.PI * 2);
+      ctx.fillStyle = e.hurtFlash > 0 ? '#f0d8c8' : (e.state === 'chase' ? '#9e3e30' : '#585c54');
+      ctx.fill();
+      ctx.strokeStyle = e.state === 'chase' ? '#e57b6a' : '#2f332e';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // faint cyan echo dot when alert
+      if (e.state === 'chase') {
+        ctx.beginPath();
+        ctx.arc(e.x, e.y - 18, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#4cc3c8';
+        ctx.fill();
+      }
+      ctx.fillStyle = '#a8a298';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(e.label, e.x, e.y + 23);
+    });
+
+    // Melee swing arc
+    if (p.swingTimer > 0) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.beginPath();
+      ctx.arc(0, 0, 44, -0.85, 0.85);
+      ctx.strokeStyle = '#e39a42';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Player
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.hurtTimer > 0 ? '#e06453' : (p.sneaking ? '#7b8a77' : '#d9d3c7');
+    ctx.fill();
+    ctx.strokeStyle = '#e39a42';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Direction indicator
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x + Math.cos(p.angle) * 18, p.y + Math.sin(p.angle) * 18);
+    ctx.strokeStyle = '#14171a';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Particles
+    state.particles.forEach(pt => {
+      ctx.fillStyle = pt.color;
+      ctx.globalAlpha = Math.max(0, pt.life * 2.5);
+      ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+      ctx.globalAlpha = 1;
+    });
+
+    ctx.restore();
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // ===== Controls =====
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    state.keys[k] = true;
+    if (k === ' ' && state.started && !state.paused) {
+      e.preventDefault();
+      performAttack();
+    } else if (k === 'e' && state.started && !state.paused) {
+      if (state.nearbyInteract) triggerInteract(state.nearbyInteract);
+    } else if (k === 'r' && state.started && !state.paused) {
+      tuneRadio();
+    }
+  });
+  window.addEventListener('keyup', e => {
+    state.keys[e.key.toLowerCase()] = false;
+  });
+
+  interactHint.addEventListener('click', () => {
+    if (state.nearbyInteract && !state.paused) triggerInteract(state.nearbyInteract);
+  });
+  btnTune.addEventListener('click', tuneRadio);
+  document.getElementById('btnRadioTop').addEventListener('click', tuneRadio);
+
+  // Touch bindings
+  document.querySelectorAll('.dpad .pad-btn').forEach(btn => {
+    const key = btn.dataset.key;
+    const down = ev => { ev.preventDefault(); state.keys[key] = true; };
+    const up = ev => { ev.preventDefault(); state.keys[key] = false; };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointerleave', up);
+    btn.addEventListener('pointercancel', up);
+  });
+  document.getElementById('touchAttack').addEventListener('pointerdown', e => { e.preventDefault(); performAttack(); });
+  document.getElementById('touchInteract').addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (state.nearbyInteract && !state.paused) triggerInteract(state.nearbyInteract);
+  });
+
+  // Top bar buttons
+  document.getElementById('btnSound').addEventListener('click', e => {
+    soundOn = !soundOn;
+    e.target.textContent = soundOn ? '音效：开' : '音效：关';
+  });
+
+  document.getElementById('btnLogs').addEventListener('click', () => {
+    const cont = document.getElementById('logsContainer');
+    if (state.logs.length === 0) {
+      cont.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:12px 0;">尚未收集到日志碎片。在探索过程中留意值班台、后屋与调度室。</div>';
+    } else {
+      cont.innerHTML = state.logs.map(id => `
+        <div class="log-card">
+          <div class="log-meta">${LOG_DB[id].title}</div>
+          <div class="log-text">“${LOG_DB[id].text}”</div>
+        </div>
+      `).join('');
+    }
+    state.paused = true;
+    document.getElementById('logsOverlay').classList.remove('hidden');
+  });
+
+  document.getElementById('btnCloseLogs').addEventListener('click', () => {
+    document.getElementById('logsOverlay').classList.add('hidden');
+    if (state.started && !state.ended) state.paused = false;
+  });
+
+  // Mobile sidebar toggle
+  const btnPanel = document.getElementById('btnPanelToggle');
+  const sidebar = document.getElementById('sidebar');
+  function checkMobileBtn() {
+    btnPanel.style.display = window.innerWidth <= 860 ? 'inline-block' : 'none';
+  }
+  window.addEventListener('resize', checkMobileBtn);
+  checkMobileBtn();
+  btnPanel.addEventListener('click', () => sidebar.classList.toggle('open'));
+
+  // Origin Selection & Start
+  document.querySelectorAll('.origin-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.origin-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      state.origin = card.dataset.origin;
+    });
+  });
+
+  function startNewGame() {
+    state.started = true;
+    state.paused = false;
+    state.ended = false;
+    state.hasRadio = false;
+    state.hasAntenna = false;
+    state.inventory = [];
+    state.logs = [];
+    state.kills = 0;
+    state.flags = {
+      savedZhou: false, lootedPharma: false,
+      sharedGas: false, robbedStranger: false,
+      leftBeacon: false, trainChoice: null
+    };
+    feedEl.innerHTML = '';
+    logCountEl.textContent = '0';
+    radioStatusEl.textContent = '未取得';
+    radioMsgEl.textContent = '只有沙沙的电流声。你还没有找到收音机。';
+    btnTune.disabled = true;
+
+    const p = state.player;
+    p.maxHp = state.origin === 'swat' ? 120 : 100;
+    p.hp = p.maxHp;
+    p.maxSt = state.origin === 'rider' ? 120 : 100;
+    p.st = p.maxSt;
+    p.hu = 85;
+    p.ec = 4;
+    p.speed = state.origin === 'rider' ? 168 : 145;
+    p.dmg = state.origin === 'swat' ? 24 : 18;
+
+    const roleNames = { doctor: '急诊科医生', rider: '外卖骑手', swat: '退役特警' };
+    document.getElementById('roleTag').textContent = roleNames[state.origin];
+
+    if (state.origin === 'doctor') {
+      addItem('bandage', '医用绷带', '医生包扎恢复更多生命', true, 2);
+      addItem('meds', '退烧药', '恢复生命并压低回响值', true, 1);
+    } else if (state.origin === 'rider') {
+      addItem('water', '瓶装水', '恢复体力与饱食', true, 2);
+      addItem('crowbar', '折叠撬棍', '顺手的防身工具', false, 1);
+    } else {
+      addItem('baton', '军用警棍', '近战伤害与击退提升', false, 1);
+      addItem('bandage', '医用绷带', '恢复生命', true, 1);
+    }
+
+    document.getElementById('startOverlay').classList.add('hidden');
+    document.getElementById('endOverlay').classList.add('hidden');
+    loadLevel(0);
+    resizeCanvas();
+  }
+
+  document.getElementById('btnStartGame').addEventListener('click', startNewGame);
+  document.getElementById('btnRestart').addEventListener('click', () => {
+    document.getElementById('endOverlay').classList.add('hidden');
+    document.getElementById('startOverlay').classList.remove('hidden');
+  });
+})();
+</script>
+</body>
+</html>
